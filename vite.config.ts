@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      workbox: {
+        globPatterns: ['**/*.{html,css,js,png,webp,woff2,svg,txt}'],
+        cleanupOutdatedCaches: true,
+      },
+      manifest: {
+        name: 'Little Atlas',
+        short_name: 'Little Atlas',
+        start_url: './',
+        display: 'standalone',
+        theme_color: '#10253f',
+        background_color: '#10253f',
+        icons: [192, 512, 512].map((size, i) => ({
+          src: size + '.png',
+          sizes: size + 'x' + size,
+          type: 'image/png',
+          purpose: i === 2 ? 'maskable' : 'any',
+        })),
+      },
+    }),
+  ],
+})
