@@ -1,30 +1,35 @@
+import { styleFor, type StyleId } from './globe/styles.ts'
 export type Mode = 'always' | 'tap' | 'off'
 export const defaults = {
   mode: 'tap' as Mode,
   speak: true,
   compass: true,
-  terrain: false,
+  style: 'basic' as StyleId,
   outlines: false,
   auto: false,
   reduced: null as boolean | null,
 }
 export type Preferences = typeof defaults
-export const key = 'little-atlas.v2'
+export const key = 'little-atlas.v3'
 export function read(): Preferences {
   const prefs = { ...defaults }
   try {
     const data = JSON.parse(
       localStorage.getItem(key) ??
+        localStorage.getItem('little-atlas.v2') ??
         localStorage.getItem('little-atlas.v1') ??
         '{}',
     )
+    prefs.style =
+      data?.style === undefined && data?.terrain === true
+        ? 'physical'
+        : styleFor(data?.style).id
     if (['always', 'tap', 'off'].includes(data?.mode)) prefs.mode = data.mode
     else if (typeof data?.labels === 'boolean')
       prefs.mode = data.labels ? 'always' : 'off'
     for (const k of [
       'speak',
       'compass',
-      'terrain',
       'outlines',
       'auto',
       'reduced',
