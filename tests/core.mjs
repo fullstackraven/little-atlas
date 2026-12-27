@@ -9,6 +9,9 @@ import {
   pick,
 } from '../src/globe/math.ts'
 import { read, save, key, defaults } from '../src/preferences.ts'
+import { readFileSync } from 'node:fs'
+import { identify, names, select } from '../src/globe/regions.ts'
+import { frame } from '../src/globe/framing.ts'
 
 test('geographic axes and round trips', () => {
   assert.deepEqual(position(0, 0).toArray(), [0, 0, 1])
@@ -50,6 +53,7 @@ test('tap excludes pinch, long press and drag', () => {
 test('independent layers persist and malformed preferences recover', () => {
   const storage = new Map()
   Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
     value: {
       getItem: (k) => storage.get(k),
       setItem: (k, v) => storage.set(k, v),
@@ -65,4 +69,131 @@ test('independent layers persist and malformed preferences recover', () => {
       save(prefs)
       assert.deepEqual(read(), prefs)
     }
+})
+
+const bytes = readFileSync(new URL('../public/regions.bin', import.meta.url))
+const map = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+test('land polygons, major islands and shared continental divides', () => {
+  for (const [name, points] of Object.entries({
+    'North America': [
+      [45, -103],
+      [70, -40],
+      [21, -78],
+      [9.3, -80],
+      [19.6, -155.5],
+      [60, -150],
+    ],
+    'South America': [
+      [-14, -57],
+      [8.7, -78.3],
+      [-34, -65],
+      [-0.5, -90.4],
+    ],
+    Europe: [
+      [51, 18],
+      [65, -18],
+      [55, 56],
+      [52, -1],
+      [41.6, 28],
+    ],
+    Asia: [
+      [55, 64],
+      [39, 32],
+      [27, 85],
+      [35, 139],
+      [30, 34],
+      [65, 178],
+      [0, 114],
+    ],
+    Africa: [
+      [6, 20],
+      [30, 31],
+      [-19, 47],
+      [11, 43],
+      [-30, 25],
+    ],
+    Australia: [
+      [-25, 134],
+      [-44, 170],
+      [-6, 145],
+    ],
+    Antarctica: [
+      [-80, 30],
+      [-84, -25],
+    ],
+  }))
+    for (const [lat, lon] of points)
+      assert.equal(names[identify(map, lat, lon)], name, lat + ',' + lon)
+})
+test('basins wrap at the antimeridian and polar caps override land or sea', () => {
+  for (const [lat, lon, name] of [
+    [0, -179, 'Pacific Ocean'],
+    [0, 179, 'Pacific Ocean'],
+    [0, 180, 'Pacific Ocean'],
+    [0, -180, 'Pacific Ocean'],
+    [-20, 80, 'Indian Ocean'],
+    [-50, 25, 'Indian Ocean'],
+    [-50, 10, 'Atlantic Ocean'],
+    [71, -8, 'Atlantic Ocean'],
+    [0, -30, 'Atlantic Ocean'],
+    [79, 10, 'Arctic Ocean'],
+    [-61, 10, 'Southern Ocean'],
+    [86, 120, 'North Pole'],
+    [-89, 0, 'South Pole'],
+  ])
+    assert.equal(names[identify(map, lat, lon)], name, lat + ',' + lon)
+})
+test('tap reveals independently and deselection, muted and off modes suppress speech', () => {
+  const point = position(6, 20)
+  const first = select(new Map(), 0, point, defaults)
+  assert.equal(first.announce, 'Africa')
+  const second = select(first.next, 1, position(51, 18), {
+    ...defaults,
+    speak: false,
+  })
+  assert.equal(second.announce, null)
+  assert.equal(second.next.size, 2)
+  assert.equal(second.next.get(0), point)
+  const removed = select(second.next, 0, point, defaults)
+  assert.deepEqual([...removed.next.keys()], [1])
+  assert.equal(removed.announce, null)
+  const off = select(second.next, 1, point, { ...defaults, mode: 'off' })
+  assert.equal(off.announce, null)
+  assert.equal(off.next.size, 0)
+})
+test('v1 migration respects hidden labels and existing layer preferences', () => {
+  const legacy = 'little-atlas.v1'
+  for (const labels of [false, true]) {
+    const store = new Map([
+      [legacy, JSON.stringify({ labels, compass: false, terrain: true })],
+    ])
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k) => store.get(k),
+        setItem: (k, v) => store.set(k, v),
+      },
+    })
+    const migrated = read()
+    assert.equal(migrated.mode, labels ? 'always' : 'off')
+    assert.equal(migrated.compass, false)
+    assert.equal(migrated.terrain, true)
+    save({ ...migrated, mode: 'tap', speak: false })
+    assert.equal(read().mode, 'tap')
+    assert.equal(read().speak, false)
+    assert.equal('labels' in read(), false)
+  }
+})
+test('default sphere fits across portrait and landscape sizes and zoom crosses the viewport', () => {
+  for (const [w, h] of [
+    [390, 844],
+    [375, 667],
+    [844, 390],
+    [768, 1024],
+    [1280, 820],
+  ]) {
+    const { r, x, y } = frame(w, h, 0, 0)
+    assert.ok(r + Math.abs(x) <= w / 2 && r + Math.abs(y) <= h / 2)
+    assert.ok(3.6 * r > h / 2 + Math.abs(y))
+  }
 })

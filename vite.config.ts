@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        globPatterns: ['**/*.{html,css,js,png,webp,woff2,svg,txt}'],
+        globPatterns: ['**/*.{html,css,js,png,webp,woff2,svg,txt,bin}'],
         cleanupOutdatedCaches: true,
       },
       manifest: {

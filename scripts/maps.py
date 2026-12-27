@@ -1,5 +1,6 @@
 """Run from repository root with extracted Natural Earth files in /tmp."""
 import struct
+from regions import write_regions
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 W,H=4096,2048
@@ -19,11 +20,13 @@ with open('/tmp/ne_50m_land.shp','rb') as f:
    ImageDraw.Draw(land).polygon(ring,255)
    if b-a>15:
     ImageDraw.Draw(lines).line(ring,255,3)
-for path in [
+divides = [
  [(66,69),(65,67),(61,64),(59,61),(59,56),(59,54),(58,51),(55,51.7),(51,51),(51.9,47),(49,44),(47.8,42.5),(45,42.6),(42,43.3),(39,44.2)],
  [(29,41.4),(29,41),(28.5,40.7),(26.7,40.4),(26.2,40)],
  [(32.3,31.3),(32.35,30.6),(32.55,29.9)],
- [(-79,9.4),(-79.6,8.9)]]:
+ [(-79,9.4),(-79.6,8.9)]]
+write_regions(land,xy,divides)
+for path in divides:
  ImageDraw.Draw(lines).line([xy(*p) for p in path],255,3)
 ImageDraw.Draw(lines).rectangle((0,H-3,W,H),0)
 for x in [0,W-1]:ImageDraw.Draw(lines).line((x,0,x,H),0,4)
@@ -51,5 +54,9 @@ def save(name,color):
 hyp=read('HYP')
 value=Image.fromarray(hyp.mean(2).astype('uint8'))
 detail=blur(value,0)-blur(value,5)
-save('relief',mix(base,(hyp-160)*1.55+155,.62*np.ones_like(r))+detail[...,None]*430)
+# Enhance interior hillshade at two scales. Leave water and shore transitions alone.
+interior=np.clip((blur(coast,4)-.8)*5,0,1)
+broad=blur(value,5)-blur(value,16)
+enhanced=detail*430+interior*(detail*210+broad*105)
+save('relief',mix(base,(hyp-160)*1.55+155,.62*np.ones_like(r))+enhanced[...,None])
 save('earth',base+detail[...,None]*115)

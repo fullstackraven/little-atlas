@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Earth,
@@ -7,18 +7,12 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Compass,
-  Layers,
-  Tag,
-  X,
-  Mountain,
   Hand,
   Check,
   Info,
-  Map as MapIcon,
 } from 'lucide-react'
 import { Globe } from './globe/Globe'
-import { read, save, type Preferences } from './preferences'
+import { read, save, type Mode, type Preferences } from './preferences'
 import './style.css'
 
 const tabs = [
@@ -27,10 +21,10 @@ const tabs = [
   ['Discover', Telescope],
 ] as const
 type Page = (typeof tabs)[number][0] | 'Settings' | 'About'
-type Toggle = (key: keyof Preferences) => void
+type Toggle = (key: Exclude<keyof Preferences, 'mode'>) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
-  ['labels', 'Show labels'],
+  ['speak', 'Speak geographic names'],
   ['compass', 'Show compass'],
   ['terrain', 'Physical Terrain'],
   ['outlines', 'Continent Outlines'],
@@ -43,17 +37,14 @@ function Switch({
   on,
   press,
   detail,
-  icon: Icon,
 }: {
   label: string
   on: boolean
   press: () => void
   detail?: string
-  icon?: typeof Earth
 }) {
   return (
     <button role="switch" aria-checked={on} className="row" onClick={press}>
-      {Icon && <Icon />}
       <span>
         {label}
         {detail && <small>{detail}</small>}
@@ -62,86 +53,34 @@ function Switch({
     </button>
   )
 }
-function Panel({
-  prefs,
-  toggle,
-  title,
-  description,
-}: Options & { title: string; description: string }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+const modes = [
+  ['always', 'Always visible', 'Automatically display geographic names.'],
+  [
+    'tap',
+    'Tap to reveal',
+    'Tap continents, oceans and poles to discover their names.',
+  ],
+  ['off', 'Off', 'Explore Earth without geographic labels.'],
+] as const
+function Welcome() {
   return (
-    <section className="panel">
-      <div className="summary">
+    <>
+      <div className="hint">
+        <Hand size={17} />
+        <span className="desktop">Drag to explore　•　Scroll to zoom</span>
+        <span className="mobile">Swipe to explore　•　Pinch to zoom</span>
+      </div>
+      <section className="panel summary">
         <div className="badge">
           <Earth />
         </div>
         <div>
           <strong>YOU’RE EXPLORING</strong>
-          <h1>{title}</h1>
+          <h1>Planet Earth</h1>
         </div>
-        <p>{description}</p>
-      </div>
-      <div className="actions">
-        {(
-          [
-            ['labels', Tag, 'Labels'],
-            ['compass', Compass, 'Compass'],
-          ] as const
-        ).map(([key, Icon, label]) => (
-          <button
-            key={key}
-            aria-pressed={prefs[key]}
-            onClick={() => toggle(key)}
-          >
-            <Icon />
-            {label}
-            {prefs[key] && <Check className="check" />}
-          </button>
-        ))}
-        <button
-          aria-haspopup="dialog"
-          onClick={() => dialog.current?.showModal()}
-        >
-          <Layers />
-          Layers
-          {(prefs.outlines || prefs.terrain) && <Check className="check" />}
-        </button>
-      </div>
-      <dialog
-        ref={dialog}
-        aria-labelledby="layers"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close()
-        }}
-      >
-        <div className="sheet">
-          <div className="heading">
-            <Layers />
-            <h2 id="layers">Layers</h2>
-            <button
-              aria-label="Close layers"
-              onClick={() => dialog.current?.close()}
-            >
-              <X />
-            </button>
-          </div>
-          <Switch
-            icon={Mountain}
-            label="Physical Terrain"
-            detail="Mountains, hills, plains and elevation."
-            on={prefs.terrain}
-            press={() => toggle('terrain')}
-          />
-          <Switch
-            icon={MapIcon}
-            label="Continent Outlines"
-            detail="Show the boundaries of the seven continents."
-            on={prefs.outlines}
-            press={() => toggle('outlines')}
-          />
-        </div>
-      </dialog>
-    </section>
+        <p>Seven continents. Five oceans. One incredible planet.</p>
+      </section>
+    </>
   )
 }
 function Secondary({
@@ -149,7 +88,12 @@ function Secondary({
   go,
   prefs,
   toggle,
-}: Options & { page: Page; go: (p: Page) => void }) {
+  choose,
+}: Options & {
+  choose: (mode: Mode) => void
+  page: Page
+  go: (p: Page) => void
+}) {
   if (page === 'Learn' || page === 'Discover') {
     const learn = page === 'Learn',
       Icon = learn ? BookOpen : Telescope
@@ -178,6 +122,23 @@ function Secondary({
       </div>
       {page === 'Settings' ? (
         <>
+          <fieldset>
+            <legend>Geographic labels</legend>
+            {modes.map(([mode, title, hint]) => (
+              <label key={mode} className="row">
+                <span>
+                  {title}
+                  <small>{hint}</small>
+                </span>
+                <input
+                  type="radio"
+                  name="labels"
+                  checked={prefs.mode === mode}
+                  onChange={() => choose(mode)}
+                />
+              </label>
+            ))}
+          </fieldset>
           {['Exploration', 'Accessibility'].map((section, i) => (
             <section key={section}>
               <h3>{section}</h3>
@@ -233,6 +194,9 @@ function Secondary({
 function App() {
   const [page, go] = useState<Page>('Explore'),
     [saved, set] = useState(read)
+  const [intro, setIntro] = useState(true)
+  const navigate = useCallback((reset: boolean) => setIntro(reset), [])
+  const explore = page === 'Explore'
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -247,7 +211,13 @@ function App() {
   const toggle: Toggle = (k) => set({ ...saved, [k]: !prefs[k] })
   return (
     <>
-      <main className={page === 'Explore' ? 'explore' : ''}>
+      <main className={explore ? 'explore' : ''} data-reduced={prefs.reduced}>
+        <Globe
+          prefs={prefs}
+          active={explore}
+          navigate={navigate}
+          terrain={() => toggle('terrain')}
+        />
         <header>
           <img width="58" alt="" src="./mark.svg" />
           <div>
@@ -264,24 +234,15 @@ function App() {
             </button>
           )}
         </header>
-        {page === 'Explore' ? (
-          <>
-            <Globe prefs={prefs} />
-            <div className="hint">
-              <Hand size={17} />
-              <span className="desktop">
-                Drag to explore　•　Scroll to zoom
-              </span>
-              <span className="mobile">Swipe to explore　•　Pinch to zoom</span>
-            </div>
-            <Panel
-              {...{ prefs, toggle }}
-              title="Planet Earth"
-              description="Seven continents. Five oceans. One incredible planet."
-            />
-          </>
+        {explore ? (
+          <div className="invitation" aria-hidden={!intro}>
+            <Welcome />
+          </div>
         ) : (
-          <Secondary {...{ page, go, prefs, toggle }} />
+          <Secondary
+            {...{ page, go, prefs, toggle }}
+            choose={(mode) => set({ ...saved, mode })}
+          />
         )}
       </main>
       <nav aria-label="Main">
