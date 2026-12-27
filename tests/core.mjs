@@ -1,6 +1,19 @@
+import {
+  maxZoom,
+  dragRate,
+  cameraDepth,
+  surfaceDirection,
+} from '../src/globe/zoom.ts'
+import { Narrator, recordings, preferredVoice } from '../src/globe/speech.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Mesh, OrthographicCamera, SphereGeometry, Vector3 } from 'three'
+import {
+  Mesh,
+  Quaternion,
+  OrthographicCamera,
+  SphereGeometry,
+  Vector3,
+} from 'three'
 import {
   coordinates,
   position,
@@ -194,6 +207,131 @@ test('default sphere fits across portrait and landscape sizes and zoom crosses t
   ]) {
     const { r, x, y } = frame(w, h, 0, 0)
     assert.ok(r + Math.abs(x) <= w / 2 && r + Math.abs(y) <= h / 2)
-    assert.ok(3.6 * r > h / 2 + Math.abs(y))
+    assert.ok(maxZoom * r > h / 2 + Math.abs(y))
   }
+})
+
+test('regional zoom preserves the pinch anchor, slows angular movement and stays in the frustum', () => {
+  const { r } = frame(1000, 820, 0, 0)
+  assert.equal(maxZoom, 12)
+  assert.ok(dragRate(r * maxZoom, maxZoom) < dragRate(r, 1) / 12)
+  const anchor = surfaceDirection(72, -45, r)
+  const q = new Quaternion().setFromUnitVectors(
+    anchor,
+    surfaceDirection(72, -45, r * maxZoom),
+  )
+  const moved = anchor
+    .clone()
+    .applyQuaternion(q)
+    .multiplyScalar(r * maxZoom)
+  assert.ok(Math.abs(moved.x - 72) < 1e-8 && Math.abs(moved.y + 45) < 1e-8)
+  const mesh = new Mesh(new SphereGeometry(1, 256, 160))
+  const camera = new OrthographicCamera(
+    -500,
+    500,
+    410,
+    -410,
+    1,
+    cameraDepth * 2,
+  )
+  camera.position.z = cameraDepth
+  mesh.scale.setScalar(r * maxZoom)
+  mesh.quaternion.setFromUnitVectors(position(44, -85), new Vector3(0, 0, 1))
+  assert.ok(
+    cameraDepth - r * maxZoom > camera.near &&
+      cameraDepth + r * maxZoom < camera.far,
+  )
+  const p = pick(
+    500,
+    410,
+    { left: 0, top: 0, width: 1000, height: 820 },
+    camera,
+    mesh,
+  )
+  const { lat, lon } = coordinates(p)
+  assert.equal(names[identify(map, lat, lon)], 'North America')
+  assert.ok(Math.abs(lat - 44) < 0.001 && Math.abs(lon + 85) < 0.001)
+})
+test('each stable region ID has its own bundled MP3', () => {
+  assert.equal(recordings.length, names.length)
+  names.forEach((name, id) => {
+    assert.ok(
+      recordings[id].endsWith(
+        '/' + name.toLowerCase().replaceAll(' ', '-') + '.mp3',
+      ),
+    )
+    assert.ok(
+      readFileSync(
+        new URL('../public/audio/geography/' + recordings[id], import.meta.url),
+      ).length > 1000,
+    )
+  })
+})
+test('narration replaces active audio, ignores stale loads and falls back to local enhanced English', async (t) => {
+  const events = []
+  const voices = [
+    { name: 'Natural', localService: false, lang: 'en-US' },
+    { name: 'Basic', localService: true, lang: 'en-US' },
+    { name: 'Enhanced', localService: true, lang: 'en-US' },
+  ]
+  assert.equal(preferredVoice(voices), voices[2])
+  assert.equal(preferredVoice(voices.slice(0, 1)), undefined)
+  let available = [],
+    finish
+  const synth = Object.assign(new EventTarget(), {
+    getVoices: () => available,
+    cancel() {},
+    speak: (u) => events.push(u.text, u.voice.name, u.rate),
+  })
+  const mock = {
+    window: { speechSynthesis: synth },
+    SpeechSynthesisUtterance: class {
+      constructor(text) {
+        this.text = text
+      }
+    },
+    AudioContext: class {
+      state = 'running'
+      createBufferSource() {
+        return {
+          connect() {},
+          start() {
+            events.push('play')
+          },
+          stop() {
+            events.push('stop')
+          },
+        }
+      }
+      decodeAudioData(bytes) {
+        return bytes
+      }
+      close() {}
+    },
+    fetch: async (url) =>
+      url.includes('africa')
+        ? new Promise((resolve) => {
+            finish = resolve
+          })
+        : new Response('', { status: url.includes('asia') ? 404 : 200 }),
+  }
+  for (const [key, value] of Object.entries(mock)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, key, original)
+      else delete globalThis[key]
+    })
+  }
+  const player = new Narrator()
+  player.prepare()
+  available = voices
+  synth.dispatchEvent(new Event('voiceschanged'))
+  const stale = player.play(0, 'Africa', '/')
+  await player.play(1, 'Europe', '/')
+  finish(new Response(''))
+  await stale
+  await player.play(2, 'Asia', '/')
+  assert.deepEqual(events, ['play', 'stop', 'Asia', 'Enhanced', 0.93])
+  player.dispose()
 })

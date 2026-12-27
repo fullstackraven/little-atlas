@@ -58,5 +58,7 @@ detail=blur(value,0)-blur(value,5)
 interior=np.clip((blur(coast,4)-.8)*5,0,1)
 broad=blur(value,5)-blur(value,16)
 enhanced=detail*430+interior*(detail*210+broad*105)
-save('relief',mix(base,(hyp-160)*1.55+155,.62*np.ones_like(r))+enhanced[...,None])
+# Roll off extremes in steep mountains before quantizing the terrain map.
+shoulder = 100 * np.tanh(enhanced / 100)
+save('relief',mix(base,(hyp-160)*1.35+155,.62*np.ones_like(r))+shoulder[...,None])
 save('earth',base+detail[...,None]*115)

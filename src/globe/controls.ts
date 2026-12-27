@@ -1,5 +1,6 @@
 import { Euler, Mesh, Quaternion, Vector2, Vector3, type Camera } from 'three'
 import { pick, isTap, rad } from './math'
+import { maxZoom, surfaceDirection, dragRate } from './zoom'
 const X = new Vector3(1, 0, 0),
   Y = new Vector3(0, 1, 0),
   Z = new Vector3(0, 0, 1)
@@ -40,13 +41,23 @@ export function controls(
     if (lastHit) tap(lastHit)
     cancelTap()
   }
+  let pivot: Vector2 | undefined
+  function focus(clientX: number, clientY: number) {
+    const rect = el.getBoundingClientRect()
+    const offset = new Vector2(
+      clientX - rect.left - rect.width / 2 - earth.position.x,
+      rect.top + rect.height / 2 - clientY - earth.position.y,
+    )
+    pivot = offset.length() < earth.scale.x ? offset : undefined
+  }
   function stop() {
+    pivot = undefined
     goal = null
     speed.set(0, 0)
     draw()
   }
   function scale(value: number) {
-    target = Math.min(3.6, Math.max(1, value))
+    target = Math.min(maxZoom, Math.max(1, value))
     draw()
   }
   function rotate(x: number, y: number) {
@@ -91,16 +102,16 @@ export function controls(
         scale(target / 1.3)
         break
       case 'ArrowLeft':
-        rotate(-0.15, 0)
+        rotate(-0.15 / zoom, 0)
         break
       case 'ArrowRight':
-        rotate(0.15, 0)
+        rotate(0.15 / zoom, 0)
         break
       case 'ArrowUp':
-        rotate(0, -0.15)
+        rotate(0, -0.15 / zoom)
         break
       case 'ArrowDown':
-        rotate(0, 0.15)
+        rotate(0, 0.15 / zoom)
         break
       default:
         return false
@@ -124,6 +135,7 @@ export function controls(
       cancelTap()
       navigate(false)
       stop()
+      focus(e.clientX, e.clientY)
       scale(
         target *
           Math.exp(
@@ -148,7 +160,11 @@ export function controls(
       began = prev = e.timeStamp
       pinch = pointers.size > 1
       drag = false
-      if (pinch) cancelTap()
+      if (pinch) {
+        cancelTap()
+        const [a, b] = pointers.values()
+        focus((a.x + b.x) / 2, (a.y + b.y) / 2)
+      }
     },
     opts,
   )
@@ -183,7 +199,7 @@ export function controls(
       const d = next
         .clone()
         .sub(p)
-        .multiplyScalar(1.12 / earth.scale.x)
+        .multiplyScalar(dragRate(earth.scale.x, zoom))
       rotate(d.x, d.y)
       speed
         .lerp(d.multiplyScalar(1000 / Math.max(8, e.timeStamp - prev)), 0.55)
@@ -259,10 +275,20 @@ export function controls(
           goal = null
         } else draw()
       }
+      const previous = zoom
       if (Math.abs(target - zoom) > 0.001) {
         zoom += (target - zoom) * t
         draw()
       } else zoom = target
+      if (pivot && previous !== zoom) {
+        const { x, y } = pivot
+        const before = surfaceDirection(x, y, earth.scale.x)
+        const after = surfaceDirection(x, y, (earth.scale.x * zoom) / previous)
+        q.premultiply(
+          new Quaternion().setFromUnitVectors(before, after),
+        ).normalize()
+        if (target === zoom) pivot = undefined
+      }
       if (!pointers.size && !goal && !reduced && !document.hidden) {
         if (speed.length() > 0.01) {
           rotate(speed.x * dt, speed.y * dt)

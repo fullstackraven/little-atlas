@@ -175,11 +175,19 @@ function Secondary({
             Made with public-domain Natural Earth land shapes, Natural Earth II
             and cross-blended hypsometric relief at 1:50 million. Terrain colors
             and shadows are enhanced to help you see mountains and valleys.
+            Lakes and rivers use Natural Earth data at 1:10 million. Rivers
+            appear wider so you can follow their paths. Lake Eyre’s pale blue
+            shows where water sometimes collects.
           </p>
           <p>
             Continental boundaries are approximate. We follow the Urals, Ural
             River, Caspian Sea, Greater Caucasus and Turkish Straits, and the
             Suez and Panama canals.
+          </p>
+          <h3>Geographic names</h3>
+          <p>
+            An AI-generated voice reads the names. You can turn it off in
+            Settings.
           </p>
           <h3>Privacy</h3>
           <p>
