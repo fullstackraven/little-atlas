@@ -10,7 +10,14 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { Mesh, ShaderMaterial, SphereGeometry, TextureLoader } from 'three'
+import {
+  RedFormat,
+  RGFormat,
+  LinearFilter,
+  Mesh,
+  ShaderMaterial,
+  SphereGeometry,
+} from 'three'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { controls, northAngle } from './controls'
 import { visible, coordinates } from './math'
@@ -18,9 +25,11 @@ import { labels } from './labels'
 import { fragmentShader, vertexShader } from './paint'
 import type { Preferences } from '../preferences'
 
+import { cameraDepth } from './zoom'
+import { AtlasLoader } from './AtlasLoader'
 import { frame } from './framing'
 import { identify, select, type Revealed } from './regions'
-import { say } from './speech'
+import { Narrator } from './speech'
 import type { Vector3 } from 'three'
 
 let regions: DataView | undefined
@@ -71,14 +80,34 @@ function Earth({
     tapRef.current = tap
   }, [tap])
   const earth = useRef<Mesh<SphereGeometry, ShaderMaterial>>(null)
-  const [base, relief, edges] = useLoader(
-    TextureLoader,
-    ['earth.webp', 'relief.webp', 'edges.png'].map(
+  const [base, relief, edges, water, detail] = useLoader(
+    AtlasLoader,
+    ['earth.webp', 'relief.webp', 'edges.png', 'water.webp', 'detail.jpg'].map(
       (s) => import.meta.env.BASE_URL + s,
     ),
+    (loader) => {
+      const memory = (navigator as Navigator & { deviceMemory?: number })
+        .deviceMemory
+      const width =
+        memory && memory <= 4
+          ? 4096
+          : matchMedia('(pointer: coarse)').matches
+            ? 6144
+            : 8192
+      loader.limit = Math.min(width, gl.capabilities.maxTextureSize)
+    },
   )
+  // Upload only the channels sampled by the shader. Three caps image size
+  // to MAX_TEXTURE_SIZE on smaller WebGL 2 devices.
+  edges.format = RedFormat
+  // ImageBitmap ignores WebGL unpack flip. Use top-origin UVs for both paths.
+  water.flipY = detail.flipY = false
+  water.format = RGFormat
+  detail.format = RedFormat
+  detail.generateMipmaps = false
+  detail.minFilter = LinearFilter
   const geometry = useMemo(
-    () => new SphereGeometry(1, 128, 80).rotateY(-Math.PI / 2),
+    () => new SphereGeometry(1, 256, 160).rotateY(-Math.PI / 2),
     [],
   )
   const uniforms = useMemo(
@@ -86,10 +115,13 @@ function Earth({
       baseMap: { value: base },
       relief: { value: relief },
       edges: { value: edges },
+      hydro: { value: water },
+      fine: { value: detail },
+      magnification: { value: 1 },
       amount: { value: 0 },
       outlines: { value: 0 },
     }),
-    [base, relief, edges],
+    [base, relief, edges, water, detail],
   )
   useEffect(() => {
     const el = host.current!,
@@ -139,6 +171,7 @@ function Earth({
       a.value += diff * (1 - Math.exp(-10 * dt))
       invalidate()
     }
+    mesh.material.uniforms.magnification.value = zoom
     mesh.material.uniforms.outlines.value = +prefs.outlines
     const compass = el.parentElement!.querySelector<HTMLElement>('.dial')
     if (compass) {
@@ -216,14 +249,16 @@ function View({ prefs, active, navigate, terrain }: Props) {
   const [message, status] = useState('Loading Earth…')
   const [revealed, setRevealed] = useState<Revealed>(() => new Map())
   const last = useRef(revealed)
+  const [narrator] = useState(() => new Narrator())
+  useEffect(() => () => narrator.dispose(), [narrator])
   useEffect(() => {
-    if (!active || !prefs.speak || prefs.mode === 'off') say(null)
+    if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
     if (prefs.mode === 'off' && last.current.size) {
       last.current = new Map()
       setRevealed(last.current)
     }
-  }, [active, prefs.mode, prefs.speak])
+  }, [active, prefs.mode, prefs.speak, narrator])
   function tap(point: Vector3) {
     if (!active || !regions || prefs.mode === 'off') return
     const { lat, lon } = coordinates(point)
@@ -238,13 +273,17 @@ function View({ prefs, active, navigate, terrain }: Props) {
       last.current = next
       setRevealed(next)
     }
-    if (prefs.speak) say(announce)
+    if (announce) void narrator.play(id, announce, import.meta.env.BASE_URL)
+    else narrator.stop()
   }
   const send = (key: string) => input.current?.command(key)
   return (
     <div className="scene" inert={!active} aria-hidden={!active}>
       <div
         ref={host}
+        onPointerUp={() => {
+          if (active && prefs.speak && prefs.mode !== 'off') narrator.prepare()
+        }}
         className="surface"
         tabIndex={0}
         role="application"
@@ -252,7 +291,11 @@ function View({ prefs, active, navigate, terrain }: Props) {
       >
         <Canvas
           orthographic
-          camera={{ position: [0, 0, 16000], near: 1, far: 32000 }}
+          camera={{
+            position: [0, 0, cameraDepth],
+            near: 1,
+            far: cameraDepth * 2,
+          }}
           gl={{ antialias: true, alpha: true }}
           frameloop="demand"
           dpr={[1, 1.75]}
