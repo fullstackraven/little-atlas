@@ -13,6 +13,8 @@ export function controls(
   earth: Mesh,
   camera: Camera,
   draw: () => void,
+  navigate: (reset: boolean) => void,
+  tap: (point: Vector3) => void,
 ) {
   const pointers = new Map<number, Vector2>(),
     speed = new Vector2()
@@ -23,10 +25,21 @@ export function controls(
     prev = 0,
     pinch = false,
     drag = false,
-    lastTap = 0,
+    suppressTap = false,
+    pending: ReturnType<typeof setTimeout> | undefined,
+    lastHit: Vector3 | undefined,
     lastPoint = new Vector2()
   const start = new Vector2()
   const q = earth.quaternion.copy(initial)
+  function cancelTap() {
+    clearTimeout(pending)
+    pending = undefined
+    lastHit = undefined
+  }
+  function commitTap() {
+    if (lastHit) tap(lastHit)
+    cancelTap()
+  }
   function stop() {
     goal = null
     speed.set(0, 0)
@@ -43,7 +56,23 @@ export function controls(
     draw()
   }
   function command(key: string) {
+    if (
+      ![
+        'Home',
+        'north',
+        '+',
+        '=',
+        '-',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+      ].includes(key)
+    )
+      return false
+    cancelTap()
     stop()
+    navigate(key === 'Home')
     switch (key) {
       case 'north':
         goal = q
@@ -91,6 +120,9 @@ export function controls(
     'wheel',
     (e) => {
       e.preventDefault()
+      if (!e.deltaY) return
+      cancelTap()
+      navigate(false)
       stop()
       scale(
         target *
@@ -105,6 +137,10 @@ export function controls(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return
+      suppressTap =
+        speed.length() > 0.02 || !!goal || Math.abs(target - zoom) > 0.01
+      // Delay commitment until a possible second tap has finished.
+      clearTimeout(pending)
       stop()
       el.setPointerCapture(e.pointerId)
       pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
@@ -112,6 +148,7 @@ export function controls(
       began = prev = e.timeStamp
       pinch = pointers.size > 1
       drag = false
+      if (pinch) cancelTap()
     },
     opts,
   )
@@ -129,18 +166,24 @@ export function controls(
         if (pointers.size === 2) {
           const old = distance()
           p.copy(next)
-          if (old > 1) scale((target * distance()) / old)
+          if (old > 1 && Math.abs(distance() - old) > 0.1) {
+            if (!drag) navigate(false)
+            drag = true
+            scale((target * distance()) / old)
+          }
         }
         return
       }
       if (!drag && start.distanceTo(next) < 7) return
+      if (!drag) {
+        cancelTap()
+        navigate(false)
+      }
       drag = true
       const d = next
         .clone()
         .sub(p)
-        .multiplyScalar(
-          2.5 / (Math.min(el.clientHeight, el.clientWidth) * zoom),
-        )
+        .multiplyScalar(1.12 / earth.scale.x)
       rotate(d.x, d.y)
       speed
         .lerp(d.multiplyScalar(1000 / Math.max(8, e.timeStamp - prev)), 0.55)
@@ -157,14 +200,12 @@ export function controls(
     if (
       e.type === 'pointerup' &&
       !drag &&
+      !suppressTap &&
       isTap(start.distanceTo(end), pinch, e.timeStamp - began)
     ) {
-      if (
-        lastTap &&
-        e.timeStamp - lastTap < 350 &&
-        end.distanceTo(lastPoint) < 30
-      ) {
-        const p = pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
+      const p = pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
+      if (pending && end.distanceTo(lastPoint) < 30) {
+        cancelTap()
         if (p) {
           goal = q
             .clone()
@@ -174,14 +215,17 @@ export function controls(
                 Z,
               ),
             )
+          navigate(false)
           scale(target * 1.65)
         }
-        lastTap = 0
       } else {
-        lastTap = e.timeStamp
+        if (pending) commitTap()
+        if (!p) return
+        lastHit = p.normalize()
         lastPoint = end
+        pending = setTimeout(commitTap, 350)
       }
-    } else lastTap = 0
+    } else cancelTap()
     draw()
   }
   for (const event of [
@@ -190,10 +234,21 @@ export function controls(
     'lostpointercapture',
   ] as const)
     el.addEventListener(event, up, opts)
-  document.addEventListener('visibilitychange', draw, opts)
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) cancelTap()
+      draw()
+    },
+    opts,
+  )
   return {
     command,
-    dispose: () => abort.abort(),
+    cancelTap,
+    dispose: () => {
+      cancelTap()
+      abort.abort()
+    },
     step(dt: number, reduced: boolean, auto: boolean) {
       const t = reduced ? 1 : 1 - Math.exp(-dt * 13)
       if (reduced) speed.set(0, 0)

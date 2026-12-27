@@ -3,6 +3,7 @@ import {
   Component,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,19 +13,63 @@ import {
 import { Mesh, ShaderMaterial, SphereGeometry, TextureLoader } from 'three'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { controls, northAngle } from './controls'
-import { visible } from './math'
+import { visible, coordinates } from './math'
 import { labels } from './labels'
 import { fragmentShader, vertexShader } from './paint'
 import type { Preferences } from '../preferences'
 
-type Props = { prefs: Preferences }
-type Engine = Props & {
+import { frame } from './framing'
+import { identify, select, type Revealed } from './regions'
+import { say } from './speech'
+import type { Vector3 } from 'three'
+
+let regions: DataView | undefined
+fetch(import.meta.env.BASE_URL + 'regions.bin')
+  .then(async (response) => {
+    if (response.ok) regions = new DataView(await response.arrayBuffer())
+  })
+  .catch(() => {
+    /* Globe navigation still works if the dataset cannot be loaded. */
+  })
+
+type Props = {
+  prefs: Preferences
+  active: boolean
+  navigate: (reset: boolean) => void
+  terrain: () => void
+}
+type Engine = Omit<Props, 'terrain'> & {
+  revealed: Revealed
+  tap: (point: Vector3) => void
   host: RefObject<HTMLDivElement | null>
   input: RefObject<ReturnType<typeof controls> | null>
   status: (s: string) => void
 }
-function Earth({ prefs, host, input, status }: Engine) {
+function Earth({
+  prefs,
+  host,
+  input,
+  status,
+  active,
+  navigate,
+  tap,
+  revealed,
+}: Engine) {
   const { camera, gl, invalidate } = useThree()
+  const size = useThree((state) => state.size)
+  const layout = useMemo(() => {
+    const style = getComputedStyle(document.documentElement)
+    return frame(
+      size.width,
+      size.height,
+      parseFloat(style.getPropertyValue('--top')) || 0,
+      parseFloat(style.getPropertyValue('--safe')) || 0,
+    )
+  }, [size])
+  const tapRef = useRef(tap)
+  useLayoutEffect(() => {
+    tapRef.current = tap
+  }, [tap])
   const earth = useRef<Mesh<SphereGeometry, ShaderMaterial>>(null)
   const [base, relief, edges] = useLoader(
     TextureLoader,
@@ -49,7 +94,14 @@ function Earth({ prefs, host, input, status }: Engine) {
   useEffect(() => {
     const el = host.current!,
       canvas = gl.domElement
-    const engine = controls(el, earth.current!, camera, invalidate)
+    const engine = controls(
+      el,
+      earth.current!,
+      camera,
+      invalidate,
+      navigate,
+      (p) => tapRef.current(p),
+    )
     input.current = engine
     const ready = () => {
       status('')
@@ -67,16 +119,17 @@ function Earth({ prefs, host, input, status }: Engine) {
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', ready)
     }
-  }, [camera, gl, host, input, invalidate, status])
-  useEffect(() => invalidate(), [prefs, invalidate])
+  }, [camera, gl, host, input, invalidate, status, navigate])
+  useEffect(() => invalidate(), [prefs, active, revealed, invalidate])
   useFrame(({ size }, delta) => {
     const mesh = earth.current,
       el = host.current
-    if (!mesh || !el || !input.current) return
+    if (!active || !mesh || !el || !input.current) return
     const dt = Math.min(delta, 0.045),
       reduced = !!prefs.reduced
     const zoom = input.current.step(dt, reduced, prefs.auto)
-    const radius = Math.min(size.width, size.height) * 0.465 * zoom
+    const radius = layout.r * zoom
+    mesh.position.set(layout.x, layout.y, 0)
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     const a = mesh.material.uniforms.amount,
@@ -94,19 +147,34 @@ function Earth({ prefs, host, input, status }: Engine) {
       compass.style.visibility = angle === null ? 'hidden' : 'visible'
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
-    if (!prefs.labels) return
+    if (prefs.mode === 'off') return
     const occupied: number[][] = []
     const font = Math.max(10, Math.min(16, 10 + radius * 0.012))
-    el.querySelectorAll<HTMLElement>('.place').forEach((node, i) => {
-      const { point, name } = labels[i],
-        p = point.clone().applyQuaternion(mesh.quaternion)
-      const x = p.x * radius,
-        y = -p.y * radius
-      const w = font * (name.includes(' ') ? 3 : 4)
+    const nodes = el.querySelectorAll<HTMLElement>('.place')
+    // Newest selection gets first choice of space. Hidden anchors stay selected.
+    const automatic = prefs.mode === 'always'
+    const order = automatic ? labels.keys() : [...revealed.keys()].reverse()
+    if (!automatic)
+      nodes.forEach((node, id) => {
+        if (!revealed.has(id)) node.hidden = true
+      })
+    for (const i of order) {
+      const node = nodes[i]
+      if (!node) continue
+      const { point: anchor, name } = labels[i]
+      const point = prefs.mode === 'always' ? anchor : revealed.get(i)
+      if (!point) continue
+      const p = point.clone().applyQuaternion(mesh.quaternion)
+      const px = layout.x + p.x * radius,
+        py = -layout.y - p.y * radius
+      const limitX = size.width / 2 - font * (name.includes(' ') ? 3 : 4)
+      const limitY = size.height / 2 - font * 1.4
+      const x = Math.max(-limitX, Math.min(limitX, px))
+      const y = Math.max(-limitY, Math.min(limitY, py))
       const show =
-        visible(point, mesh, camera, 0.4) &&
-        Math.abs(x) + w < size.width / 2 &&
-        Math.abs(y) + font * 1.4 < size.height / 2 &&
+        visible(point, mesh, camera, automatic ? 0.4 : 0) &&
+        Math.abs(px) < (automatic ? limitX : size.width / 2) &&
+        Math.abs(py) < (automatic ? limitY : size.height / 2) &&
         !occupied.some(
           ([a, b]) =>
             Math.abs(x - a) < font * 7 && Math.abs(y - b) < font * 2.8,
@@ -118,7 +186,7 @@ function Earth({ prefs, host, input, status }: Engine) {
         node.style.transform =
           'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)'
       }
-    })
+    }
   })
   return (
     <mesh ref={earth} geometry={geometry}>
@@ -142,32 +210,69 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-function View({ prefs }: Props) {
+function View({ prefs, active, navigate, terrain }: Props) {
   const host = useRef<HTMLDivElement>(null),
     input = useRef<ReturnType<typeof controls> | null>(null)
   const [message, status] = useState('Loading Earth…')
+  const [revealed, setRevealed] = useState<Revealed>(() => new Map())
+  const last = useRef(revealed)
+  useEffect(() => {
+    if (!active || !prefs.speak || prefs.mode === 'off') say(null)
+    if (!active) input.current?.cancelTap()
+    if (prefs.mode === 'off' && last.current.size) {
+      last.current = new Map()
+      setRevealed(last.current)
+    }
+  }, [active, prefs.mode, prefs.speak])
+  function tap(point: Vector3) {
+    if (!active || !regions || prefs.mode === 'off') return
+    const { lat, lon } = coordinates(point)
+    const id = identify(regions, lat, lon)
+    const { next, announce } = select(
+      last.current,
+      id,
+      id >= 12 ? labels[id].point : point,
+      prefs,
+    )
+    if (prefs.mode === 'tap') {
+      last.current = next
+      setRevealed(next)
+    }
+    if (prefs.speak) say(announce)
+  }
   const send = (key: string) => input.current?.command(key)
   return (
-    <div className="scene">
+    <div className="scene" inert={!active} aria-hidden={!active}>
       <div
         ref={host}
         className="surface"
         tabIndex={0}
         role="application"
-        aria-label="Interactive Earth. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view."
+        aria-label="Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view."
       >
         <Canvas
           orthographic
-          camera={{ position: [0, 0, 3000], near: 1, far: 6000 }}
+          camera={{ position: [0, 0, 16000], near: 1, far: 32000 }}
           gl={{ antialias: true, alpha: true }}
           frameloop="demand"
           dpr={[1, 1.75]}
         >
           <Suspense fallback={null}>
-            <Earth {...{ prefs, host, input, status }} />
+            <Earth
+              {...{
+                prefs,
+                host,
+                input,
+                status,
+                active,
+                navigate,
+                tap,
+                revealed,
+              }}
+            />
           </Suspense>
         </Canvas>
-        {prefs.labels &&
+        {prefs.mode !== 'off' &&
           labels.map(({ name }) => (
             <span
               hidden
@@ -183,37 +288,49 @@ function View({ prefs }: Props) {
           </p>
         )}
       </div>
-      {prefs.compass && (
+      <div className="rail">
         <button
-          className="north round"
-          aria-label="Face north"
-          onClick={() => send('north')}
+          className="terrain"
+          aria-label="Physical terrain"
+          title="Physical terrain"
+          aria-pressed={prefs.terrain}
+          onClick={terrain}
         >
-          <span className="dial">
-            N
-            <svg viewBox="0 0 24 38">
-              <path fill="#ff866a" d="M12 0 3 22 12 17 21 22Z" />
-              <path fill="white" d="M12 38 3 22 12 17 21 22Z" />
-            </svg>
-          </span>
+          <img src="./terrain.svg" alt="" />
         </button>
-      )}
-      <div className="tools">
-        <div>
-          <button aria-label="Zoom in" onClick={() => send('+')}>
-            <Plus />
+        {prefs.compass && (
+          <button
+            className="north round"
+            aria-label="Face north"
+            onClick={() => send('north')}
+          >
+            <span className="dial">
+              N
+              <svg viewBox="0 0 24 38">
+                <path fill="#ff866a" d="M12 0 3 22 12 17 21 22Z" />
+                <path fill="white" d="M12 38 3 22 12 17 21 22Z" />
+              </svg>
+            </span>
           </button>
-          <button aria-label="Zoom out" onClick={() => send('-')}>
-            <Minus />
-          </button>
-        </div>
+        )}
         <button
+          className="round"
           aria-label="Reset globe"
           title="Reset globe"
           onClick={() => send('Home')}
         >
-          <RotateCcw size={20} />
+          <RotateCcw size={21} />
         </button>
+        <div className="tools">
+          <div>
+            <button aria-label="Zoom in" onClick={() => send('+')}>
+              <Plus />
+            </button>
+            <button aria-label="Zoom out" onClick={() => send('-')}>
+              <Minus />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -231,6 +348,7 @@ function supportsWebGL() {
 const supported = supportsWebGL()
 
 export function Globe(props: Props) {
+  if (!supported && !props.active) return null
   if (!supported)
     return (
       <p className="status" role="status">
