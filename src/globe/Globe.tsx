@@ -1,3 +1,6 @@
+import { Appearance } from './appearance'
+import { StylePicker } from './StylePicker'
+import type { StyleId } from './styles'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import {
   Component,
@@ -11,6 +14,8 @@ import {
   type RefObject,
 } from 'react'
 import {
+  RepeatWrapping,
+  BufferGeometry,
   RedFormat,
   RGFormat,
   LinearFilter,
@@ -45,9 +50,10 @@ type Props = {
   prefs: Preferences
   active: boolean
   navigate: (reset: boolean) => void
-  terrain: () => void
+  choose: (id: StyleId) => void
 }
-type Engine = Omit<Props, 'terrain'> & {
+type Engine = Omit<Props, 'choose'> & {
+  failed: (previous: StyleId) => void
   revealed: Revealed
   tap: (point: Vector3) => void
   host: RefObject<HTMLDivElement | null>
@@ -55,6 +61,7 @@ type Engine = Omit<Props, 'terrain'> & {
   status: (s: string) => void
 }
 function Earth({
+  failed,
   prefs,
   host,
   input,
@@ -79,7 +86,7 @@ function Earth({
   useLayoutEffect(() => {
     tapRef.current = tap
   }, [tap])
-  const earth = useRef<Mesh<SphereGeometry, ShaderMaterial>>(null)
+  const earth = useRef<Mesh<BufferGeometry, ShaderMaterial>>(null)
   const [base, relief, edges, water, detail] = useLoader(
     AtlasLoader,
     ['earth.webp', 'relief.webp', 'edges.png', 'water.webp', 'detail.jpg'].map(
@@ -106,10 +113,23 @@ function Earth({
   detail.format = RedFormat
   detail.generateMipmaps = false
   detail.minFilter = LinearFilter
+  for (const texture of [base, relief, edges, water, detail])
+    texture.wrapS = RepeatWrapping
   const geometry = useMemo(
     () => new SphereGeometry(1, 256, 160).rotateY(-Math.PI / 2),
     [],
   )
+  const appearance = useMemo(() => new Appearance(geometry), [geometry])
+  const failure = useRef(failed)
+  useLayoutEffect(() => {
+    failure.current = failed
+  }, [failed])
+  useEffect(() => () => appearance.dispose(), [appearance])
+  useEffect(() => {
+    void appearance.switchTo(prefs.style, invalidate, (id) =>
+      failure.current(id),
+    )
+  }, [appearance, prefs.style, invalidate])
   const uniforms = useMemo(
     () => ({
       baseMap: { value: base },
@@ -118,7 +138,11 @@ function Earth({
       hydro: { value: water },
       fine: { value: detail },
       magnification: { value: 1 },
-      amount: { value: 0 },
+      kind: { value: 0 },
+      oldKind: { value: 0 },
+      blend: { value: 1 },
+      atlas: { value: base },
+      oldAtlas: { value: base },
       outlines: { value: 0 },
     }),
     [base, relief, edges, water, detail],
@@ -164,13 +188,7 @@ function Earth({
     mesh.position.set(layout.x, layout.y, 0)
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
-    const a = mesh.material.uniforms.amount,
-      diff = Number(prefs.terrain) - a.value
-    if (Math.abs(diff) < 0.002 || reduced) a.value = Number(prefs.terrain)
-    else {
-      a.value += diff * (1 - Math.exp(-10 * dt))
-      invalidate()
-    }
+    if (appearance.update(mesh, dt, reduced)) invalidate()
     mesh.material.uniforms.magnification.value = zoom
     mesh.material.uniforms.outlines.value = +prefs.outlines
     const compass = el.parentElement!.querySelector<HTMLElement>('.dial')
@@ -198,8 +216,9 @@ function Earth({
       const point = prefs.mode === 'always' ? anchor : revealed.get(i)
       if (!point) continue
       const p = point.clone().applyQuaternion(mesh.quaternion)
-      const px = layout.x + p.x * radius,
-        py = -layout.y - p.y * radius
+      const surfaceRadius = radius * appearance.distance(point, mesh)
+      const px = layout.x + p.x * surfaceRadius,
+        py = -layout.y - p.y * surfaceRadius
       const limitX = size.width / 2 - font * (name.includes(' ') ? 3 : 4)
       const limitY = size.height / 2 - font * 1.4
       const x = Math.max(-limitX, Math.min(limitX, px))
@@ -243,9 +262,20 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-function View({ prefs, active, navigate, terrain }: Props) {
+function View({ prefs, active, navigate, choose }: Props) {
   const host = useRef<HTMLDivElement>(null),
     input = useRef<ReturnType<typeof controls> | null>(null)
+  const [problem, report] = useState(false)
+  useEffect(() => {
+    if (problem) {
+      const timeout = setTimeout(() => report(false), 3500)
+      return () => clearTimeout(timeout)
+    }
+  }, [problem])
+  function failed(previous: StyleId) {
+    choose(previous)
+    report(true)
+  }
   const [message, status] = useState('Loading Earth…')
   const [revealed, setRevealed] = useState<Revealed>(() => new Map())
   const last = useRef(revealed)
@@ -311,6 +341,7 @@ function View({ prefs, active, navigate, terrain }: Props) {
                 navigate,
                 tap,
                 revealed,
+                failed,
               }}
             />
           </Suspense>
@@ -332,15 +363,12 @@ function View({ prefs, active, navigate, terrain }: Props) {
         )}
       </div>
       <div className="rail">
-        <button
-          className="terrain"
-          aria-label="Physical terrain"
-          title="Physical terrain"
-          aria-pressed={prefs.terrain}
-          onClick={terrain}
-        >
-          <img src="./terrain.svg" alt="" />
-        </button>
+        <StylePicker value={prefs.style} choose={choose} />
+        {problem && (
+          <p role="status" className="style-error">
+            Couldn't load that style. Please try again.
+          </p>
+        )}
         {prefs.compass && (
           <button
             className="north round"

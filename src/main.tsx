@@ -21,12 +21,11 @@ const tabs = [
   ['Discover', Telescope],
 ] as const
 type Page = (typeof tabs)[number][0] | 'Settings' | 'About'
-type Toggle = (key: Exclude<keyof Preferences, 'mode'>) => void
+type Toggle = (key: Exclude<keyof Preferences, 'mode' | 'style'>) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
   ['speak', 'Speak geographic names'],
   ['compass', 'Show compass'],
-  ['terrain', 'Physical Terrain'],
   ['outlines', 'Continent Outlines'],
   ['auto', 'Automatic globe rotation'],
   ['reduced', 'Reduced motion'],
@@ -142,7 +141,7 @@ function Secondary({
           {['Exploration', 'Accessibility'].map((section, i) => (
             <section key={section}>
               <h3>{section}</h3>
-              {settings.slice(i ? 5 : 0, i ? 6 : 5).map(([key, label]) => (
+              {settings.slice(i ? 4 : 0, i ? 5 : 4).map(([key, label]) => (
                 <Switch
                   key={key}
                   label={label}
@@ -184,6 +183,15 @@ function Secondary({
             River, Caspian Sea, Greater Caucasus and Turkish Straits, and the
             Suez and Panama canals.
           </p>
+          <p>
+            Countries follows Natural Earth’s map of who governs each area. Some
+            borders are disputed. Clay and Geometric Earth exaggerate heights
+            using NOAA elevation data.
+          </p>
+          <p>
+            Earth After Dark uses NASA Earth Observatory’s 2016 Black Marble
+            lights. A bright place doesn't always mean more people live there.
+          </p>
           <h3>Geographic names</h3>
           <p>
             An AI-generated voice reads the names. You can turn it off in
@@ -224,7 +232,7 @@ function App() {
           prefs={prefs}
           active={explore}
           navigate={navigate}
-          terrain={() => toggle('terrain')}
+          choose={(style) => set((previous) => ({ ...previous, style }))}
         />
         <header>
           <img width="58" alt="" src="./mark.svg" />

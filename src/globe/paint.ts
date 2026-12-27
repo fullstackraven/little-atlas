@@ -1,37 +1,137 @@
 export const vertexShader = `
- varying vec2 mapUV;
- varying vec3 facing;
+ attribute vec2 centerUV;
+ varying vec2 mapUV, faceUV;
+ varying vec3 facing, facet, east, north;
  void main(){
   mapUV=uv;
-  facing=normalMatrix*normal;
+  faceUV=centerUV;
+  vec3 radial=normalize(position);
+  vec3 tangent=normalize(vec3(radial.z,0.,-radial.x)+vec3(.000001,0.,0.));
+  east=normalize(normalMatrix*tangent);
+  north=normalize(normalMatrix*cross(radial,tangent));
+  facing=normalize(normalMatrix*radial);
+  facet=normalize(normalMatrix*normal);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`
+
 export const fragmentShader = `
- varying vec2 mapUV;
- varying vec3 facing;
- uniform sampler2D baseMap, relief, edges, hydro, fine;
- uniform float amount, outlines,magnification;
- void main(){
-  vec3 n=normalize(facing);
-  vec3 color=mix(texture2D(baseMap,mapUV).rgb,texture2D(relief,mapUV).rgb,amount);
-  // One UV for both surfaces, relief residuals, rivers, lakes and outlines.
-  vec2 regionalUV=vec2(mapUV.x,1.-mapUV.y);
-  float local=smoothstep(3.,10.,magnification);
-  if(local>0.){
-    float ridge=texture2D(fine,regionalUV).r-128./255.;
-    color+=ridge*local*mix(.42,1.15,amount);
-  }
-  vec2 water=texture2D(hydro,regionalUV).rg;
-  float river=smoothstep(.025,.68,water.g)*smoothstep(1.,4.,magnification);
-  float lake=smoothstep(.07,.82,water.r);
-  color=mix(color,vec3(.11,.49,.78),river*.94);
-  color=mix(color,mix(vec3(.32,.76,.84),vec3(.13,.54,.82),water.r),lake);
-  float light=dot(n,normalize(vec3(-.45,.64,.85)));
+ varying vec2 mapUV, faceUV;
+ varying vec3 facing, facet, east, north;
+ uniform sampler2D baseMap, relief, edges, hydro, fine, atlas, oldAtlas;
+ uniform float outlines,magnification,blend;
+ uniform int kind,oldKind;
+ const vec3 sun=vec3(-.45,.64,.85);
+
+ vec3 atmosphere(vec3 color, vec3 n){
+  float rim=1.-max(n.z,0.);
+  return mix(color,vec3(.05,.23,.43),.37*rim*rim)+vec3(.43,.7,.85)*pow(rim,5.);
+ }
+ vec3 daylight(vec3 color, vec3 n){
+  float light=dot(n,normalize(sun));
   color*=.77+.32*light;
   color+=vec3(.05,.1,.13)*max(light-.4,0.);
-  color=mix(color,vec3(.05,.23,.43),.37*pow(1.-max(n.z,0.),2.));
-  color+=vec3(.43,.7,.85)*pow(1.-max(n.z,0.),5.);
-  float edge=texture2D(edges,mapUV).r;
+  return atmosphere(color,n);
+ }
+
+ // Soft modeling marks in the clay, attached to the geographic surface.
+ float grain(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec4 a=fract(sin(dot(i,vec2(41.3,289.1))+vec4(0.,41.3,289.1,330.4))*4375.);
+  return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y)-.5;
+ }
+ vec3 clay(sampler2D field,vec2 uv,vec3 data,vec3 base,vec3 n,float water){
+  vec2 stepUV=vec2(1./2048.,1./1024.);
+  vec2 dx=vec2(stepUV.x*1.65,0.),dy=vec2(0.,stepUV.y*1.65);
+  vec2 slope=vec2(texture2D(field,uv-dx).b-texture2D(field,uv+dx).b,
+                  texture2D(field,uv-dy).b-texture2D(field,uv+dy).b);
+  vec2 p=uv*vec2(810.,405.);
+  float press=grain(p*.32);
+  float tooth=grain(p*3.);
+  slope+=.028*vec2(press+tooth*.35,grain(p*.39+3.));
+  vec3 bump=normalize(n+3.9*(east*slope.x+north*slope.y));
+  float sunlit=dot(bump,normalize(sun));
+  float land=smoothstep(.19,.76,data.r);
+  vec3 ground=mix(vec3(.34,.69,.26),vec3(.73,.84,.31),smoothstep(.24,.74,base.r));
+  ground=mix(ground,vec3(1.,.73,.32),smoothstep(.67,.92,base.r));
+  ground=mix(ground,vec3(.68,.38,.19),smoothstep(.17,.55,data.g));
+  float ice=max(smoothstep(.73,.92,base.b)*smoothstep(.74,.91,base.r),smoothstep(.59,.84,data.g));
+  ground=mix(ground,vec3(1.,.96,.86),ice);
+  vec3 sea=vec3(.105,.51,.79)+vec3(.02,.06,.07)*press;
+  float shadow=texture2D(field,uv+vec2(-.002,.006)).b;
+  sea*=1.-.86*shadow;
+  sea+=vec3(.03,.12,.10)*smoothstep(.01,.17,data.b);
+  vec3 color=mix(sea,ground,land*(1.-water));
+  color*=.79+.31*sunlit+.06*press+.029*tooth;
+  color+=vec3(.09,.06,.025)*max(sunlit,0.);
+  return mix(color,atmosphere(color,n),.42);
+ }
+
+ vec3 paint(int id,sampler2D field,vec2 uv,vec3 n,vec3 base,vec2 water,float local){
+  float river=smoothstep(.025,.68,water.g)*smoothstep(1.,4.,magnification);
+  float lake=smoothstep(.07,.82,water.r);
+  float wet=max(lake,river*.94);
+  vec3 blue=mix(vec3(.32,.76,.84),vec3(.13,.54,.82),water.r);
+  vec3 data=texture2D(field,uv).rgb;
+  if(id==5){
+    float rim=1.-max(n.z,0.);
+    vec3 sea=vec3(.027,.078,.174);
+    vec3 land=vec3(.094,.187,.30)+base*.085;
+    vec3 dark=mix(sea,land,data.g*(1.-wet*.84));
+    dark+=vec3(.04,.12,.20)*pow(rim,2.)+vec3(.14,.42,.72)*pow(rim,6.);
+    float halo=texture2D(field,uv,2.3).r;
+    float lights=smoothstep(.004,.62,data.r);
+    return dark+vec3(.89,.49,.115)*sqrt(lights)+vec3(.66,.36,.06)*halo+vec3(.12,.29,.44)*lights*lights;
+  }
+  if(id==3)return clay(field,uv,data,base,n,wet);
+  if(id==4){
+    vec3 f=normalize(facet);
+    // During the outgoing fade the replacement mesh may have no face attributes.
+    vec2 center=kind==4 ? faceUV : uv;
+    vec3 tile=texture2D(baseMap,center,1.8).rgb;
+    vec2 sampleLand=texture2D(field,center).rg;
+    float level=sampleLand.g;
+    float variance=kind==4 ? fract(dot(center,vec2(437.81,296.21)))-.5 : 0.;
+    vec3 ocean=mix(vec3(.057,.40,.73),vec3(.18,.68,.83),.45+variance*.68);
+    vec3 ground=mix(vec3(.20,.60,.39),vec3(.65,.81,.32),smoothstep(.19,.72,tile.r));
+    ground=mix(ground,vec3(.97,.72,.36),smoothstep(.65,.95,tile.r));
+    ground=mix(ground,vec3(.65,.42,.32),smoothstep(.17,.6,level));
+    float ice=max(smoothstep(.65,.87,tile.b)*smoothstep(.71,.87,tile.r),smoothstep(.62,.86,level));
+    ground=mix(ground,vec3(.93,.97,1.),ice);
+    // Smaller features retain their own land and water masks across each face.
+    vec3 edgeColor=mix(vec3(.47,.73,.32),vec3(.92,.94,.96),smoothstep(.72,.89,base.b));
+    ground=mix(edgeColor,ground,smoothstep(.10,.8,sampleLand.r));
+    float coast=smoothstep(.25,.68,data.r);
+    vec3 surface=mix(ocean,ground,coast*(1.-wet));
+    float folded=dot(f,normalize(sun));
+    surface*=.80+.34*folded+.17*variance;
+    return mix(surface,atmosphere(surface,n),.6);
+  }
+  vec3 color=base;
+  if(id==2){
+    float coverage=smoothstep(.035,.34,max(max(data.r,data.g),data.b));
+    vec3 ocean=mix(vec3(.21,.57,.79),vec3(.38,.76,.84),smoothstep(.48,.85,base.g));
+    color=mix(ocean,data*(.94+.09*base.g),coverage);
+  }else{
+    if(id==1)color=texture2D(relief,uv).rgb;
+    if(local>0.){
+      float ridge=texture2D(fine,vec2(uv.x,1.-uv.y)).r-128./255.;
+      color+=ridge*local*(id==1?1.15:.42);
+    }
+  }
+  color=mix(color,vec3(.11,.49,.78),river*.94);
+  color=mix(color,blue,lake);
+  return daylight(color,n);
+ }
+ void main(){
+  vec3 n=normalize(facing);
+  vec2 uv=mapUV;
+  vec3 base=texture2D(baseMap,uv).rgb;
+  vec2 water=texture2D(hydro,vec2(uv.x,1.-uv.y)).rg;
+  float local=smoothstep(3.,10.,magnification);
+  vec3 color=paint(kind,atlas,uv,n,base,water,local);
+  if(blend<1.) color=mix(paint(oldKind,oldAtlas,uv,n,base,water,local),color,smoothstep(0.,1.,blend));
+  float edge=texture2D(edges,uv).r;
   color=mix(color,vec3(1.,.98,.89),outlines*smoothstep(.04+.58*local,.6+.3*local,edge));
   gl_FragColor=vec4(color,1.);
  }`

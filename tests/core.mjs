@@ -5,6 +5,7 @@ import {
   surfaceDirection,
 } from '../src/globe/zoom.ts'
 import { Narrator, recordings, preferredVoice } from '../src/globe/speech.ts'
+import { styles, styleFor, preview, resolveStyle } from '../src/globe/styles.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -76,9 +77,9 @@ test('independent layers persist and malformed preferences recover', () => {
     storage.set(key, invalid)
     assert.deepEqual(read(), defaults)
   }
-  for (const terrain of [true, false])
+  for (const { id: style } of styles)
     for (const outlines of [true, false]) {
-      const prefs = { ...defaults, terrain, outlines }
+      const prefs = { ...defaults, style, outlines }
       save(prefs)
       assert.deepEqual(read(), prefs)
     }
@@ -190,7 +191,7 @@ test('v1 migration respects hidden labels and existing layer preferences', () =>
     const migrated = read()
     assert.equal(migrated.mode, labels ? 'always' : 'off')
     assert.equal(migrated.compass, false)
-    assert.equal(migrated.terrain, true)
+    assert.equal(migrated.style, 'physical')
     save({ ...migrated, mode: 'tap', speak: false })
     assert.equal(read().mode, 'tap')
     assert.equal(read().speak, false)
@@ -334,4 +335,91 @@ test('narration replaces active audio, ignores stale loads and falls back to loc
   await player.play(2, 'Asia', '/')
   assert.deepEqual(events, ['play', 'stop', 'Asia', 'Enhanced', 0.93])
   player.dispose()
+})
+
+test('registry has six distinct working styles, previews and no placeholders', () => {
+  assert.deepEqual(
+    styles.map((s) => s.id),
+    ['basic', 'physical', 'countries', 'clay', 'geometric', 'night'],
+  )
+  assert.equal(new Set(styles.map((s) => s.shader)).size, 6)
+  const previews = new Set()
+  for (const style of styles) {
+    assert.equal(styleFor(style.id), style)
+    if (style.texture)
+      assert.ok(
+        readFileSync(
+          new URL('../public/styles/' + style.texture, import.meta.url),
+        ).length > 0,
+      )
+    previews.add(
+      readFileSync(
+        new URL('../public/' + preview(style.id), import.meta.url),
+      ).toString('base64'),
+    )
+  }
+  assert.equal(previews.size, 6)
+  assert.equal(styleFor('unknown').id, 'basic')
+})
+
+test('v2 upgrade removes the terrain flag and preserves overlays', () => {
+  for (const terrain of [true, false]) {
+    const old = {
+      terrain,
+      compass: false,
+      mode: 'off',
+      outlines: true,
+      speak: false,
+      reduced: true,
+      auto: true,
+    }
+    const storage = new Map([['little-atlas.v2', JSON.stringify(old)]])
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k) => storage.get(k),
+        setItem: (k, v) => storage.set(k, v),
+      },
+    })
+    const next = read()
+    assert.equal(next.style, terrain ? 'physical' : 'basic')
+    assert.ok(!('terrain' in next))
+    for (const key of [
+      'mode',
+      'compass',
+      'outlines',
+      'speak',
+      'reduced',
+      'auto',
+    ])
+      assert.equal(next[key], old[key])
+    save({ ...next, style: 'removed' })
+    assert.equal(read().style, 'basic')
+  }
+})
+
+test('only a ready current selection can replace the globe, stale resources are released', async () => {
+  const disposed = []
+  const release = (asset) => disposed.push(asset)
+  const ok = async (style) => style.id
+  const failure = async () => {
+    throw new Error('offline')
+  }
+  assert.deepEqual(await resolveStyle('night', ok, () => true, release), {
+    status: 'ready',
+    asset: 'night',
+  })
+  assert.equal(
+    (await resolveStyle('clay', ok, () => false, release)).status,
+    'stale',
+  )
+  assert.equal(
+    (await resolveStyle('countries', failure, () => true, release)).status,
+    'failed',
+  )
+  assert.equal(
+    (await resolveStyle('night', failure, () => false, release)).status,
+    'stale',
+  )
+  assert.deepEqual(disposed, ['clay'])
 })
