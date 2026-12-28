@@ -1,4 +1,18 @@
 import { world, type Entry } from './knowledge.ts'
+import photos from './photos.json' with { type: 'json' }
+export type Photograph = {
+  file: string
+  fit?: string
+  alt: string
+  caption: string
+  location: string
+  credit: string
+  source: string
+  title: string
+  license: string
+  licenseUrl: string
+}
+export type Destination = Entry & { gallery: Photograph[] }
 const mountains = 'Mountains',
   rivers = 'Rivers',
   lakes = 'Lakes',
@@ -38,7 +52,7 @@ function place(
     sources: [article.startsWith('https:') ? article : reference + article],
   }
 }
-export const places: Entry[] = [
+const entries: Entry[] = [
   place(
     'everest',
     'Mount Everest',
@@ -340,3 +354,8 @@ export const places: Entry[] = [
     'Forest elephants help new trees grow by spreading seeds from the fruit they eat.',
   ),
 ]
+
+export const places: Destination[] = entries.map((entry) => ({
+  ...entry,
+  gallery: photos[entry.id as keyof typeof photos],
+}))

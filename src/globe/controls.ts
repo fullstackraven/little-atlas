@@ -273,10 +273,10 @@ export function controls(
     cancelVisit() {
       if (flight) stop()
     },
-    visit(destination: Target) {
+    visit(destination: Target, arrive?: () => void) {
       stop()
       cancelTap()
-      flight = new Flight(q, zoom, destination)
+      flight = new Flight(q, zoom, destination, arrive)
     },
     command,
     cancelTap,

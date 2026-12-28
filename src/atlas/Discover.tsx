@@ -49,7 +49,7 @@ export function Discover({ id, open, visit }: BookProps) {
         <h1 tabIndex={-1}>{place.name}</h1>
         <p>{place.intro}</p>
         <div className="actions">
-          <Visit trip={place} visit={visit}>
+          <Visit trip={{ ...place, destination: place }} visit={visit}>
             Visit this place
           </Visit>
           <Listen

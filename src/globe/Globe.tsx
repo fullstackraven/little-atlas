@@ -1,3 +1,5 @@
+import { Arrival } from '../atlas/Arrival'
+import type { Destination } from '../atlas/destinations'
 import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
@@ -6,6 +8,7 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import {
   Component,
   Suspense,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -78,6 +81,7 @@ type Props = {
   choose: (id: StyleId) => void
 }
 type Engine = Omit<Props, 'choose'> & {
+  arrive: (place: Destination) => void
   failed: (previous: StyleId) => void
   selectedPoint?: Vector3
   selected?: number
@@ -89,6 +93,7 @@ type Engine = Omit<Props, 'choose'> & {
 }
 function Earth({
   trip,
+  arrive,
   failed,
   prefs,
   host,
@@ -103,7 +108,7 @@ function Earth({
 }: Engine) {
   const { camera, gl, invalidate } = useThree()
   const size = useThree((state) => state.size)
-  const layout = useMemo(() => {
+  const framing = useMemo(() => {
     const style = getComputedStyle(document.documentElement)
     return frame(
       size.width,
@@ -112,6 +117,7 @@ function Earth({
       parseFloat(style.getPropertyValue('--safe')) || 0,
     )
   }, [size])
+  const lift = useRef(0)
   const tapRef = useRef(tap)
   useLayoutEffect(() => {
     tapRef.current = tap
@@ -212,9 +218,13 @@ function Earth({
     [prefs, active, selected, selectedPoint, revealed, invalidate],
   )
   useEffect(() => {
-    if (trip) input.current?.visit(trip)
-    else input.current?.cancelVisit()
-  }, [trip, input])
+    const controls = input.current
+    if (!controls) return
+    const place = trip?.destination
+    if (trip) controls.visit(trip, place ? () => arrive(place) : undefined)
+    else controls.cancelVisit()
+    return () => controls.cancelVisit()
+  }, [trip, input, arrive])
   const guides = guideLabels[prefs.overlay]
   const destination = useMemo(
     () => (trip?.name ? position(trip.lat, trip.lon) : null),
@@ -239,6 +249,20 @@ function Earth({
     const dt = Math.min(delta, 0.045),
       reduced = !!prefs.reduced
     const zoom = input.current.step(dt, reduced, prefs.auto)
+    // Leave the marker above the portrait sheet throughout the visit.
+    const side =
+      size.width >= 960 || (size.height <= 540 && size.width > size.height)
+    const target =
+      trip?.destination && !side
+        ? Math.max(0, size.height * 0.2 - framing.y)
+        : 0
+    const diff = target - lift.current
+    if (reduced || Math.abs(diff) < 0.1) lift.current = target
+    else {
+      lift.current += diff * (1 - Math.exp(-dt * 10))
+      invalidate()
+    }
+    const layout = { ...framing, y: framing.y + lift.current }
     const radius = layout.r * zoom
     mesh.position.set(layout.x, layout.y, 0)
     mesh.scale.setScalar(radius)
@@ -258,7 +282,7 @@ function Earth({
     let hasInfo = false
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
-    const pin = el.querySelector<HTMLElement>('.pin')
+    const pin = el.parentElement!.querySelector<HTMLElement>('.pin')
     if (pin && destination) {
       const local = destination.clone().applyQuaternion(mesh.quaternion)
       const r = radius * appearance.distance(destination, mesh)
@@ -432,7 +456,22 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
   useEffect(() => {
     input.current?.cancelTap()
   }, [group])
-  const [card, open] = useState<Entry>()
+  const [card, open] = useState<Entry | Destination>()
+  const onNavigate = useCallback(
+    (reset: boolean) => {
+      open(undefined)
+      navigate(reset)
+    },
+    [navigate],
+  )
+  const arrive = useCallback((place: Destination) => {
+    narrator.stop()
+    open(place)
+  }, [])
+  useLayoutEffect(() => {
+    open(undefined)
+    if (!active) input.current?.cancelVisit()
+  }, [active, trip])
   const [focus, mark] = useState<{
     group: string
     id: number
@@ -452,6 +491,7 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
     }
   }, [active, prefs.mode, prefs.speak])
   function tap(point: Vector3) {
+    open(undefined)
     if (!active || prefs.mode === 'off') return
     const { lat, lon } = coordinates(point)
     const id = featureAt(prefs.style, regions, polygons, lat, lon)
@@ -502,12 +542,13 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             <Earth
               {...{
                 trip,
-                prefs,
+                prefs: card ? { ...prefs, auto: false } : prefs,
+                arrive,
                 host,
                 input,
                 status,
                 active,
-                navigate,
+                navigate: onNavigate,
                 tap,
                 selected,
                 selectedPoint:
@@ -531,18 +572,32 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
               {name}
             </span>
           ))}
-        {trip?.name && prefs.mode !== 'off' && (
-          <span hidden className="pin">
-            {trip.name}
-          </span>
-        )}
         {message && (
           <p role="status" className="status">
             {message}
           </p>
         )}
       </div>
-      {active && selected !== undefined && prefs.mode !== 'off' && (
+      {trip?.name &&
+        prefs.mode !== 'off' &&
+        (trip.destination ? (
+          <button
+            hidden
+            className="pin"
+            aria-label={'Show photos of ' + trip.name}
+            onClick={() => {
+              input.current?.cancelVisit()
+              arrive(trip.destination!)
+            }}
+          >
+            {trip.name}
+          </button>
+        ) : (
+          <span hidden className="pin">
+            {trip.name}
+          </span>
+        ))}
+      {active && !card && selected !== undefined && prefs.mode !== 'off' && (
         <button
           hidden
           className="more"
@@ -557,9 +612,13 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
           <Info />
         </button>
       )}
-      {active && card && (
-        <InfoCard entry={card} close={() => open(undefined)} />
-      )}
+      {active &&
+        card &&
+        ('gallery' in card ? (
+          <Arrival key={card.id} place={card} close={() => open(undefined)} />
+        ) : (
+          <InfoCard entry={card} close={() => open(undefined)} />
+        ))}
       <div className="rail">
         <StylePicker value={prefs.style} choose={choose} />
         {problem && (
