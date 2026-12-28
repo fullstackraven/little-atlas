@@ -14,8 +14,15 @@ export class Flight {
   private end: Quaternion
   private from: number
   private to: number
+  private arrive?: () => void
   done = false
-  constructor(q: Quaternion, zoom: number, target: Target) {
+  constructor(
+    q: Quaternion,
+    zoom: number,
+    target: Target,
+    arrive?: () => void,
+  ) {
+    this.arrive = arrive
     this.start = q.clone()
     this.end = orientation(target)
     this.from = zoom
@@ -31,6 +38,7 @@ export class Flight {
     const ease = t * t * (3 - 2 * t)
     this.done = t === 1
     q.slerpQuaternions(this.start, this.end, ease)
+    if (this.done) this.arrive?.()
     // Pull back during long journeys before moving toward the destination.
     const z = this.from ** (1 - ease) * this.to ** ease
     return Math.max(1, z ** (1 - 0.55 * Math.sin(Math.PI * t) ** 2))

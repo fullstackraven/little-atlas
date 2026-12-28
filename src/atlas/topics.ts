@@ -1,7 +1,9 @@
+import type { Destination } from './destinations.ts'
 import type { Overlay } from '../globe/overlays.ts'
 import { concepts, type Concept } from './concepts.ts'
 import { world, countries, type Entry, type Target } from './knowledge.ts'
 export type Trip = Target & {
+  destination?: Destination
   name?: string
   compass?: boolean
   overlay?: Overlay

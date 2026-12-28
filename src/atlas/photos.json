@@ -1,0 +1,604 @@
+{
+  "everest": [
+    {
+      "file": "photography/everest-1.webp",
+      "location": "Gokyo Ri, Nepal",
+      "caption": "Everest from Gokyo Ri",
+      "alt": "Snow streaks the dark summit against a clear sky.",
+      "credit": "Rdevany",
+      "source": "https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5,_2012.jpg",
+      "title": "Mt. Everest from Gokyo Ri November 5, 2012.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "file": "photography/everest-2.webp",
+      "location": "Rongbuk Valley, Tibet, China",
+      "caption": "The north face of Everest",
+      "alt": "Snowy slopes rise above a dry, rocky valley.",
+      "credit": "Luca Galuzzi, www.galuzzi.it",
+      "source": "https://commons.wikimedia.org/wiki/File:Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg",
+      "title": "Everest North Face toward Base Camp Tibet Luca Galuzzi 2006.jpg",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
+    }
+  ],
+  "rockies": [
+    {
+      "file": "photography/rockies-1.webp",
+      "location": "Banff National Park, Alberta, Canada",
+      "caption": "Moraine Lake and the Valley of the Ten Peaks",
+      "alt": "Turquoise water beneath a row of snowy peaks.",
+      "credit": "Gorgo",
+      "source": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
+      "title": "Moraine Lake 17092005.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    {
+      "file": "photography/rockies-2.webp",
+      "location": "Grand Teton National Park, Wyoming, USA",
+      "caption": "Across Willow Flats to the Tetons",
+      "alt": "A wide valley stretches to the foot of jagged mountains.",
+      "credit": "Michael Gäbler",
+      "source": "https://commons.wikimedia.org/wiki/File:Willow_Flats_area_and_Teton_Range_in_Grand_Teton_National_Park.jpg",
+      "title": "Willow Flats area and Teton Range in Grand Teton National Park.jpg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "file": "photography/rockies-3.webp",
+      "location": "Colorado, USA",
+      "caption": "The Maroon Bells",
+      "alt": "Two neighboring peaks with steep, striped slopes.",
+      "credit": "Rhododendrites",
+      "source": "https://commons.wikimedia.org/wiki/File:Maroon_Bells_(11553)a.jpg",
+      "title": "Maroon Bells (11553)a.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "andes": [
+    {
+      "file": "photography/andes-1.webp",
+      "location": "Mendoza, Argentina",
+      "caption": "Aconcagua from the park entrance",
+      "alt": "A high white summit beyond dry ridges.",
+      "credit": "Mariordo Mario Roberto Duran Ortiz",
+      "source": "https://commons.wikimedia.org/wiki/File:Aconcagua_13.JPG",
+      "title": "Aconcagua 13.JPG",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "file": "photography/andes-2.webp",
+      "location": "Ausangate, Peru",
+      "caption": "Clouds around Ausangate",
+      "alt": "Low clouds hug a rocky brown mountainside.",
+      "credit": "Marturius",
+      "source": "https://commons.wikimedia.org/wiki/File:Ausangate-hillside-MT.jpg",
+      "title": "Ausangate-hillside-MT.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "alps": [
+    {
+      "file": "photography/alps-1.webp",
+      "location": "Valais, Switzerland",
+      "caption": "The Matterhorn from the Dom hut",
+      "alt": "A sharp triangular peak rises above snow.",
+      "credit": "Photo: chil, on Camptocamp.org Derivative work: Zacharie Grossen",
+      "source": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
+      "title": "Matterhorn from Domhütte - 2.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "file": "photography/alps-2.webp",
+      "location": "Switzerland",
+      "caption": "Aletsch Glacier",
+      "alt": "A winding river of ice between dark mountains.",
+      "credit": "Jo Simon on Flickr",
+      "source": "https://commons.wikimedia.org/wiki/File:Aletschgletscher_mit_Pinus_cembra1.jpg",
+      "title": "Aletschgletscher mit Pinus cembra1.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "nile": [
+    {
+      "file": "photography/nile-1.webp",
+      "location": "Murchison Falls, Uganda",
+      "caption": "Rapids on the Victoria Nile",
+      "alt": "White water churns between green banks.",
+      "credit": "Fiktube",
+      "source": "https://commons.wikimedia.org/wiki/File:Beautiful_nature_along_Nile_River_01.jpg",
+      "title": "Beautiful nature along Nile River 01.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/nile-2.webp",
+      "location": "Egypt",
+      "caption": "The Nile from the International Space Station",
+      "alt": "The river winds across Egypt toward the Mediterranean.",
+      "credit": "NASA Johnson Space Center",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Nile_River_flows_into_the_Mediterranean_Sea_(iss071e405499).jpg",
+      "title": "The Nile River flows into the Mediterranean Sea (iss071e405499).jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "amazon": [
+    {
+      "file": "photography/amazon-1.webp",
+      "location": "Manaus, Brazil",
+      "caption": "Where the Negro and Solimões meet",
+      "alt": "Dark and sandy water flow side by side.",
+      "credit": "Portal da Copa",
+      "source": "https://commons.wikimedia.org/wiki/File:Encontro_das_%C3%81guas_-_Manaus.jpg",
+      "title": "Encontro das Águas - Manaus.jpg",
+      "license": "CC BY 3.0 br",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/br/"
+    },
+    {
+      "file": "photography/amazon-2.webp",
+      "location": "Amazon River, Peru",
+      "caption": "A river taxi in Peru",
+      "alt": "A long passenger boat travels past forest on a muddy river.",
+      "credit": "anoldent (Flickr)",
+      "source": "https://commons.wikimedia.org/wiki/File:Amazon_River_Taxi.jpg",
+      "title": "Amazon River Taxi.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "mississippi": [
+    {
+      "file": "photography/mississippi-1.webp",
+      "location": "Effigy Mounds National Monument, Iowa, USA",
+      "caption": "Autumn at Fire Point",
+      "alt": "Fall colors frame the wide Mississippi.",
+      "credit": "NPS photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Efmo_View_from_Fire_Point.jpg",
+      "title": "Efmo View from Fire Point.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    {
+      "file": "photography/mississippi-2.webp",
+      "location": "Minnesota, USA",
+      "caption": "The river starts at Lake Itasca",
+      "alt": "People step across the shallow river on rocks.",
+      "credit": "Greg Gjerdingen",
+      "source": "https://commons.wikimedia.org/wiki/File:Mississippi_Headwaters_at_Lake_Itasca.jpg",
+      "title": "Mississippi Headwaters at Lake Itasca.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "yangtze": [
+    {
+      "file": "photography/yangtze-1.webp",
+      "location": "Yangtze River, China",
+      "caption": "Dusk on the Yangtze",
+      "alt": "Pink light over a river with steep banks.",
+      "credit": "Andrew Hitchcock",
+      "source": "https://commons.wikimedia.org/wiki/File:Dusk_on_the_Yangtze_River.jpg",
+      "title": "Dusk on the Yangtze River.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "file": "photography/yangtze-2.webp",
+      "location": "Yangtze River, China",
+      "caption": "Through a river gorge",
+      "alt": "Afternoon light falls on mountains above the water.",
+      "credit": "Peter Morgan from Beijing, China",
+      "source": "https://commons.wikimedia.org/wiki/File:Yangzi_River_gorge.jpg",
+      "title": "Yangzi River gorge.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "great-lakes": [
+    {
+      "file": "photography/great-lakes-1.webp",
+      "location": "Tettegouche State Park, Minnesota, USA",
+      "caption": "Palisade Head on Lake Superior",
+      "alt": "Tall cliffs meet the blue lake.",
+      "credit": "US EPA Great Lakes Image Collection / Kablammo",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Superior_North_Shore(v2).jpg",
+      "title": "Lake Superior North Shore(v2).jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    {
+      "file": "photography/great-lakes-2.webp",
+      "fit": "contain",
+      "location": "USA and Canada",
+      "caption": "Satellite view of all five lakes in summer",
+      "alt": "Five connected lakes seen from NASA’s Aqua satellite.",
+      "credit": "NASA",
+      "source": "https://commons.wikimedia.org/wiki/File:Great_Lakes,_No_Clouds_(4968915002)_Brighter.jpg",
+      "title": "Great Lakes, No Clouds (4968915002) Brighter.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "victoria": [
+    {
+      "file": "photography/victoria-1.webp",
+      "location": "Ggaba, Uganda",
+      "caption": "Fishing boats return to Ggaba",
+      "alt": "Colorful boats gather at the landing site.",
+      "credit": "sarahemcc",
+      "source": "https://commons.wikimedia.org/wiki/File:Ugandan_fishing_boats.jpg",
+      "title": "Ugandan fishing boats.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "file": "photography/victoria-2.webp",
+      "location": "Mwanza, Tanzania",
+      "caption": "Lake Victoria from Tanzania",
+      "alt": "Hills surround a broad sheet of water.",
+      "credit": "Elizabeth Samwel",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Victoria_View.jpg",
+      "title": "Lake Victoria View.jpg",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "baikal": [
+    {
+      "file": "photography/baikal-1.webp",
+      "location": "Olkhon Island, Russia",
+      "caption": "Lake Baikal in winter",
+      "alt": "Cracks in the ice lead toward a rocky island.",
+      "credit": "Sergey Pesterev",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Baikal_in_winter.jpg",
+      "title": "Lake Baikal in winter.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/baikal-2.webp",
+      "location": "Buryatia, Russia",
+      "caption": "A beach on Lake Baikal",
+      "alt": "Waves meet a sandy shore lined with trees.",
+      "credit": "Артём Полоз",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D1%8C%D0%B5_%D0%91%D0%B0%D0%B9%D0%BA%D0%B0%D0%BB%D0%B0_%D0%B2_%D0%A1%D1%83%D1%85%D0%BE%D0%B9.jpg",
+      "title": "Побережье Байкала в Сухой.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "sahara": [
+    {
+      "file": "photography/sahara-1.webp",
+      "location": "Sahara Desert",
+      "caption": "Sunset on the dunes",
+      "alt": "A line of camels stands out against the sky.",
+      "credit": "Lydia0730",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_in_Sahara.jpg",
+      "title": "Sunset in Sahara.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/sahara-2.webp",
+      "location": "Tadrart Acacus, Libya",
+      "caption": "The Forzhaga rock arch",
+      "alt": "An opening in a tall wall of desert rock.",
+      "credit": "Luca Galuzzi, www.galuzzi.it",
+      "source": "https://commons.wikimedia.org/wiki/File:Libya_5101_Fozzigiaren_Arch_Tadrart_Acacus_Luca_Galuzzi_2007.jpg",
+      "title": "Libya 5101 Fozzigiaren Arch Tadrart Acacus Luca Galuzzi 2007.jpg",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
+    },
+    {
+      "file": "photography/sahara-3.webp",
+      "location": "Ubari Lakes, Libya",
+      "caption": "An oasis among the dunes",
+      "alt": "Palm trees grow along the edge of a desert lake.",
+      "credit": "Luca Galuzzi, www.galuzzi.it",
+      "source": "https://commons.wikimedia.org/wiki/File:Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg",
+      "title": "Libya 5391 Ubari Lakes Luca Galuzzi 2007.jpg",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
+    }
+  ],
+  "gobi": [
+    {
+      "file": "photography/gobi-1.webp",
+      "location": "Mongolia",
+      "caption": "The dunes of Khongoryn Els",
+      "alt": "Long folds of sand in the Gobi.",
+      "credit": "Zoharby",
+      "source": "https://commons.wikimedia.org/wiki/File:Khongoryn_Els_sand_dunes.jpg",
+      "title": "Khongoryn Els sand dunes.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "file": "photography/gobi-2.webp",
+      "location": "Bayanzag, Mongolia",
+      "caption": "The Flaming Cliffs",
+      "alt": "Red cliffs rise from the dry ground.",
+      "credit": "einalem (Flickr)",
+      "source": "https://commons.wikimedia.org/wiki/File:Bayanzag.jpg",
+      "title": "Bayanzag.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "atacama": [
+    {
+      "file": "photography/atacama-1.webp",
+      "location": "Antofagasta Region, Chile",
+      "caption": "Between Antofagasta and Taltal",
+      "alt": "Bare hills stretch across a dry landscape.",
+      "credit": "Valerio Pillar",
+      "source": "https://commons.wikimedia.org/wiki/File:Atacama_Desert_between_Antofagasta_and_Taltal.jpg",
+      "title": "Atacama Desert between Antofagasta and Taltal.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "file": "photography/atacama-2.webp",
+      "location": "Atacama Desert, Chile",
+      "caption": "The desert in bloom",
+      "alt": "Purple flowers carpet the desert floor.",
+      "credit": "Javier Rubilar",
+      "source": "https://commons.wikimedia.org/wiki/File:Desierto_florido.jpg",
+      "title": "Desierto florido.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "canyon": [
+    {
+      "file": "photography/canyon-1.webp",
+      "location": "Arizona, USA",
+      "caption": "A view from the canyon rim",
+      "alt": "Pine branches frame layers of colored rock.",
+      "credit": "Lennart Sikkema",
+      "source": "https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_(165872763).jpeg",
+      "title": "Canyon River Tree (165872763).jpeg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "file": "photography/canyon-2.webp",
+      "location": "Nankoweap Creek, Arizona, USA",
+      "caption": "The Colorado River from Nankoweap",
+      "alt": "The river curves below ancient grain stores.",
+      "credit": "Drenaline",
+      "source": "https://commons.wikimedia.org/wiki/File:Nankoweap.JPG",
+      "title": "Nankoweap.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "reef": [
+    {
+      "file": "photography/reef-1.webp",
+      "location": "Queensland, Australia",
+      "caption": "Underwater at Flynn Reef",
+      "alt": "Corals of different shapes grow close together.",
+      "credit": "Toby Hudson",
+      "source": "https://commons.wikimedia.org/wiki/File:Coral_Outcrop_Flynn_Reef.jpg",
+      "title": "Coral Outcrop Flynn Reef.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "file": "photography/reef-2.webp",
+      "location": "Queensland, Australia",
+      "caption": "Arlington Reef from the air",
+      "alt": "Patches of shallow reef stand out in blue water.",
+      "credit": "Luka Peternel",
+      "source": "https://commons.wikimedia.org/wiki/File:Arlington-Reef-2018-aerial-view-Luka-Peternel.jpg",
+      "title": "Arlington-Reef-2018-aerial-view-Luka-Peternel.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "falls": [
+    {
+      "file": "photography/falls-1.webp",
+      "location": "Zambia and Zimbabwe",
+      "caption": "Mist rising from Victoria Falls",
+      "alt": "A cloud of spray rises above a wide waterfall.",
+      "credit": "Diego Delso, delso.photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_36-43_PAN.jpg",
+      "title": "Cataratas Victoria, Zambia-Zimbabue, 2018-07-27, DD 36-43 PAN.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/falls-2.webp",
+      "fit": "contain",
+      "location": "Zambia and Zimbabwe",
+      "caption": "The falls from above",
+      "alt": "The Zambezi spills into a narrow gorge.",
+      "credit": "lumoplank",
+      "source": "https://commons.wikimedia.org/wiki/File:Victoria_Falls_-_VicFalls3452.jpg",
+      "title": "Victoria Falls - VicFalls3452.jpg",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "iceland": [
+    {
+      "file": "photography/iceland-1.webp",
+      "location": "Geldingadalir, Iceland",
+      "caption": "An eruption at Geldingadalir",
+      "alt": "Glowing lava pours from a volcanic vent.",
+      "credit": "Berserkur",
+      "source": "https://commons.wikimedia.org/wiki/File:Geldingadalagos.jpg",
+      "title": "Geldingadalagos.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/iceland-2.webp",
+      "location": "West Iceland",
+      "caption": "Grábrók crater",
+      "alt": "Green slopes surround a volcanic hollow.",
+      "credit": "Reykholt at German Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:Gr%C3%A1br%C3%B3kkrater.jpg",
+      "title": "Grábrókkrater.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "antarctica": [
+    {
+      "file": "photography/antarctica-1.webp",
+      "location": "Vinson Massif, Antarctica",
+      "caption": "Mount Vinson",
+      "alt": "Snow and ice cover a towering mountain.",
+      "credit": "Christian Stangl",
+      "source": "https://commons.wikimedia.org/wiki/File:Mount_Vinson_from_NW_at_Vinson_Plateau_by_Christian_Stangl_(flickr).jpg",
+      "title": "Mount Vinson from NW at Vinson Plateau by Christian Stangl (flickr).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "file": "photography/antarctica-2.webp",
+      "location": "Wilhelmina Bay, Antarctic Peninsula",
+      "caption": "A whale dives in Wilhelmina Bay",
+      "alt": "A whale’s tail rises above cold water.",
+      "credit": "Gary Bembridge from London, UK",
+      "source": "https://commons.wikimedia.org/wiki/File:Wilhelmina_Bay_Antarctica_Humpback_Whale_6_(46421727295).jpg",
+      "title": "Wilhelmina Bay Antarctica Humpback Whale 6 (46421727295).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "greenland": [
+    {
+      "file": "photography/greenland-1.webp",
+      "location": "Ilulissat, Greenland",
+      "caption": "Ilulissat Icefjord",
+      "alt": "Bright white icebergs float in the fjord.",
+      "credit": "Quintin Soloviev",
+      "source": "https://commons.wikimedia.org/wiki/File:Ilulissat_Icefjord.jpg",
+      "title": "Ilulissat Icefjord.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "file": "photography/greenland-2.webp",
+      "location": "Ilulissat, Greenland",
+      "caption": "Icebergs off Ilulissat",
+      "alt": "Icebergs scattered across Disko Bay below a distant coast.",
+      "credit": "Buiobuione",
+      "source": "https://commons.wikimedia.org/wiki/File:Scenic_view_of_Greenland_icebergs_in_Baffin_Bay_in_Disko_Bay_-_Buiobuione_photo_13.jpg",
+      "title": "Scenic view of Greenland icebergs in Baffin Bay in Disko Bay - Buiobuione photo 13.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "galapagos": [
+    {
+      "file": "photography/galapagos-1.webp",
+      "location": "San Cristóbal Island, Ecuador",
+      "caption": "A sea lion at Punta Pitt",
+      "alt": "A Galápagos sea lion on the shore.",
+      "credit": "Diego Delso, delso.photo",
+      "source": "https://commons.wikimedia.org/wiki/File:Lobo_marino_(Zalophus_californianus_wollebaeki),_Punta_Pitt,_isla_de_San_Crist%C3%B3bal,_islas_Gal%C3%A1pagos,_Ecuador,_2015-07-24,_DD_11.JPG",
+      "title": "Lobo marino (Zalophus californianus wollebaeki), Punta Pitt, isla de San Cristóbal, islas Galápagos, Ecuador, 2015-07-24, DD 11.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/galapagos-2.webp",
+      "location": "Baltra Island, Ecuador",
+      "caption": "Flying over the Galápagos",
+      "alt": "Turquoise water along the island coastline.",
+      "credit": "David Adam Kess",
+      "source": "https://commons.wikimedia.org/wiki/File:Alvaro_Sevilla_Design_Isla_Santa_Cruz_Galapagos_foto_tomada_desde_el_avi%C3%B3n.jpg",
+      "title": "Alvaro Sevilla Design Isla Santa Cruz Galapagos foto tomada desde el avión.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "trench": [
+    {
+      "file": "photography/trench-1.webp",
+      "fit": "contain",
+      "location": "Challenger Deep, Mariana Trench",
+      "caption": "The trench wall through a submarine window",
+      "alt": "Blue light on the deep seafloor seen from Limiting Factor in 2022.",
+      "credit": "Victor Vescovo (Vlvescovo)",
+      "source": "https://commons.wikimedia.org/wiki/File:Challenger_Deep_Dive_071222_by_V_Vescovo_in_DSV_Limiting_Factor_-_Southern_Wall_of_Western_Pool.jpg",
+      "title": "Challenger Deep Dive 071222 by V Vescovo in DSV Limiting Factor - Southern Wall of Western Pool.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "photography/trench-2.webp",
+      "fit": "contain",
+      "location": "Mariana Trench expedition, Pacific Ocean",
+      "caption": "Inside Trieste on the 1960 expedition",
+      "alt": "Explorers Don Walsh and Jacques Piccard in the small cabin.",
+      "credit": "NOAA Ship Collection, archival photography by Steve Nicklas, NOS, NGS",
+      "source": "https://commons.wikimedia.org/wiki/File:Bathyscaphe_Trieste_Piccard-Walsh.jpg",
+      "title": "Bathyscaphe Trieste Piccard-Walsh.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "amazon-forest": [
+    {
+      "file": "photography/amazon-forest-1.webp",
+      "location": "Near Manaus, Brazil",
+      "caption": "Above the Amazon rainforest",
+      "alt": "A river bends through a thick blanket of trees.",
+      "credit": "Neil Palmer (CIAT)",
+      "source": "https://commons.wikimedia.org/wiki/File:Amazon17_(5641020319).jpg",
+      "title": "Amazon17 (5641020319).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "file": "photography/amazon-forest-2.webp",
+      "location": "Yasuní National Park, Ecuador",
+      "caption": "Parrots at a clay lick",
+      "alt": "A flock of parrots gathers on an exposed clay bank.",
+      "credit": "Geoff Gallice from Gainesville",
+      "source": "https://commons.wikimedia.org/wiki/File:Many_parrots_-Anangu,_Yasuni_National_Park,_Ecuador_-clay_lick-8.jpg",
+      "title": "Many parrots -Anangu, Yasuni National Park, Ecuador -clay lick-8.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "congo": [
+    {
+      "file": "photography/congo-1.webp",
+      "location": "Near Epulu, Ituri, DR Congo",
+      "caption": "The Ituri forest from above",
+      "alt": "A river winds through dense green forest.",
+      "credit": "MONUSCO / Abel Kavanagh",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_of_the_day_11.10.2015_(21868921339).jpg",
+      "title": "Photo of the day 11.10.2015 (21868921339).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "file": "photography/congo-2.webp",
+      "location": "Gabon",
+      "caption": "On the rainforest floor",
+      "alt": "A wide tree root spreads across the ground.",
+      "credit": "Axel Rouvin",
+      "source": "https://commons.wikimedia.org/wiki/File:Rainforest_Gabon.jpg",
+      "title": "Rainforest Gabon.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ]
+}

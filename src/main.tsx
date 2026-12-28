@@ -233,6 +233,30 @@ function Secondary({
             </p>
           ))}
           <details>
+            <summary>Photography credits</summary>
+            <p>
+              From Wikimedia Commons. Photos are resized and converted to WebP.
+              Framing varies by screen. Each adaptation keeps its original
+              license.
+            </p>
+            {places.map((place) => (
+              <div key={place.id}>
+                <h4>{place.name}</h4>
+                {place.gallery.map((photo) => (
+                  <p key={photo.file} style={{ overflowWrap: 'anywhere' }}>
+                    <a target="_blank" rel="noreferrer" href={photo.source}>
+                      {photo.title}
+                    </a>{' '}
+                    · {photo.location} · {photo.credit} ·{' '}
+                    <a href={photo.licenseUrl} target="_blank" rel="noreferrer">
+                      {photo.license}
+                    </a>
+                  </p>
+                ))}
+              </div>
+            ))}
+          </details>
+          <details>
             <summary>Destination references</summary>
             {places.map((place) => (
               <p key={place.id}>

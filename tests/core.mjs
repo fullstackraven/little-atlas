@@ -682,3 +682,47 @@ test('local atlas illustrations and locator insets ship with the offline shell',
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
   }
 })
+
+test('only a completed flight reports arrival, once even with reduced motion', () => {
+  const q = new Quaternion()
+  const arrivals = []
+  const visit = (place) =>
+    new Flight(q, 1, place, () => arrivals.push(place.id))
+  const cancelled = visit(places[0])
+  cancelled.step(q, 0.4, false)
+  cancelled.cancel()
+  cancelled.step(q, 1, true)
+  const next = visit(places[1])
+  next.step(q, 1, false)
+  assert.deepEqual(arrivals, [])
+  next.step(q, 0.06, false)
+  next.step(q, 1, false)
+  assert.ok(q.angleTo(orientation(places[1])) < 1e-6)
+  visit(places[2]).step(q, 0, true)
+  assert.deepEqual(arrivals, [places[1].id, places[2].id])
+})
+
+test('each destination has local WebP photographs with captions and credit records', () => {
+  const sources = new Set()
+  for (const place of places) {
+    assert.ok(place.gallery.length >= 2, place.id)
+    for (const [i, photo] of place.gallery.entries()) {
+      assert.equal(photo.file, `photography/${place.id}-${i + 1}.webp`)
+      const bytes = readFileSync('public/' + photo.file)
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+      for (const key of [
+        'title',
+        'alt',
+        'caption',
+        'location',
+        'credit',
+        'license',
+      ])
+        assert.ok(photo[key].trim(), photo.file)
+      assert.equal(new URL(photo.source).hostname, 'commons.wikimedia.org')
+      assert.equal(new URL(photo.licenseUrl).hostname, 'creativecommons.org')
+      assert.ok(!sources.has(photo.source))
+      sources.add(photo.source)
+    }
+  }
+})

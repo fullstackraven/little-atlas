@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import type { Destination, Photograph } from './destinations'
+import { Listen } from './Reading'
+import './arrival.css'
+
+function Slide({ photo, first }: { photo: Photograph; first: boolean }) {
+  const [missing, set] = useState(false)
+  return (
+    <div className="slide">
+      {missing ? (
+        <span role="status">Photo unavailable. Try again when online.</span>
+      ) : (
+        <img
+          src={import.meta.env.BASE_URL + photo.file}
+          alt={photo.alt}
+          data-fit={photo.fit}
+          loading={first ? 'eager' : 'lazy'}
+          onError={() => set(true)}
+        />
+      )}
+    </div>
+  )
+}
+
+function Gallery({ photos }: { photos: Photograph[] }) {
+  const strip = useRef<HTMLDivElement>(null)
+  const [index, set] = useState(0)
+  const photo = photos[index]
+  function move(step: number) {
+    const row = strip.current!
+    row.scrollTo({
+      left: row.clientWidth * ((index + step + photos.length) % photos.length),
+    })
+  }
+  return (
+    <figure aria-label="Destination photographs">
+      <div
+        className="slides"
+        ref={strip}
+        onScroll={({ currentTarget: r }) =>
+          set(
+            Math.max(
+              0,
+              Math.min(
+                photos.length - 1,
+                Math.round(r.scrollLeft / r.clientWidth),
+              ),
+            ),
+          )
+        }
+      >
+        {photos.map((p, i) => (
+          <Slide key={p.file} photo={p} first={!i} />
+        ))}
+      </div>
+      <figcaption aria-live="polite">
+        {photos.length > 1 && (
+          <button aria-label="Previous photograph" onClick={() => move(-1)}>
+            <ChevronLeft />
+          </button>
+        )}
+        <div>
+          {photo.caption}
+          {photos.length > 1 && (
+            <div
+              className="dots"
+              aria-label={`Photo ${index + 1} of ${photos.length}`}
+              role="img"
+            >
+              {photos.map((p, i) => (
+                <i key={p.file} data-current={i === index} />
+              ))}
+            </div>
+          )}
+        </div>
+        {photos.length > 1 && (
+          <button aria-label="Next photograph" onClick={() => move(1)}>
+            <ChevronRight />
+          </button>
+        )}
+      </figcaption>
+    </figure>
+  )
+}
+
+export function Arrival({
+  place,
+  close,
+}: {
+  place: Destination
+  close: () => void
+}) {
+  const dismiss = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    dismiss.current?.focus({ preventScroll: true })
+  }, [])
+  return (
+    <aside
+      className="arrival"
+      aria-labelledby="arrival-title"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') close()
+      }}
+    >
+      <div className="welcome">
+        You’ve arrived
+        <button ref={dismiss} aria-label="Close destination" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="arrival-body" tabIndex={0}>
+        <Gallery photos={place.gallery} />
+        <h2 id="arrival-title">{place.name}</h2>
+        <div className="location">{place.region}</div>
+        <Listen
+          lines={[place.name, place.region ?? '', place.intro, ...place.facts]}
+        />
+        <p>{place.intro}</p>
+        <ul>
+          {place.facts.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+        <button className="continue" onClick={close}>
+          Continue exploring <ChevronRight size={19} />
+        </button>
+      </div>
+    </aside>
+  )
+}
