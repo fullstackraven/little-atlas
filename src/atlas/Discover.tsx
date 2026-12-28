@@ -46,7 +46,7 @@ export function Discover({ id, open, visit }: BookProps) {
       <Postcard place={place} />
       <div className="copy">
         <div className="eyebrow">{place.region}</div>
-        <h1>{place.name}</h1>
+        <h1 tabIndex={-1}>{place.name}</h1>
         <p>{place.intro}</p>
         <div className="actions">
           <Visit trip={place} visit={visit}>

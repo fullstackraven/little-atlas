@@ -63,7 +63,7 @@ export const topics: Topic[] = [
     sections: [
       {
         title: 'How big is our home?',
-        text: 'Earth is the fifth largest of eight planets. A trip around its middle would be about 40,000 kilometers. That is a thousand marathons, give or take a few.',
+        text: 'Earth is the fifth largest of eight planets. A trip around its middle would be about 40,000 kilometers. That is about 950 marathons in a row.',
       },
       {
         title: 'Blue, green and brown',
@@ -193,7 +193,7 @@ export const topics: Topic[] = [
     title: 'Earth in Motion',
     summary: 'One spin makes a day. One trip makes a year.',
     intro:
-      'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins in place as it follows the path.',
+      'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins as it follows the path. The drawing shows the motion, with the sizes and distances changed to fit.',
     trip: guide('axis'),
     sections: [
       idea('Earth’s rotation'),

@@ -79,6 +79,7 @@ type Props = {
 }
 type Engine = Omit<Props, 'choose'> & {
   failed: (previous: StyleId) => void
+  selectedPoint?: Vector3
   selected?: number
   revealed: Revealed
   tap: (point: Vector3) => void
@@ -97,6 +98,7 @@ function Earth({
   navigate,
   tap,
   selected,
+  selectedPoint,
   revealed,
 }: Engine) {
   const { camera, gl, invalidate } = useThree()
@@ -205,9 +207,13 @@ function Earth({
       canvas.removeEventListener('webglcontextrestored', ready)
     }
   }, [camera, gl, host, input, invalidate, status, navigate])
-  useEffect(() => invalidate(), [prefs, active, selected, revealed, invalidate])
+  useEffect(
+    () => invalidate(),
+    [prefs, active, selected, selectedPoint, revealed, invalidate],
+  )
   useEffect(() => {
     if (trip) input.current?.visit(trip)
+    else input.current?.cancelVisit()
   }, [trip, input])
   const guides = guideLabels[prefs.overlay]
   const destination = useMemo(
@@ -249,7 +255,7 @@ function Earth({
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
     const more = el.parentElement!.querySelector<HTMLElement>('.more')
-    if (more) more.hidden = true
+    let hasInfo = false
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
     const pin = el.querySelector<HTMLElement>('.pin')
@@ -311,12 +317,14 @@ function Earth({
       const node = nodes[used]
       if (!node) break
       const { point: anchor, name, text, width } = entries[i]
-      const point = revealed.get(i) ?? anchor
+      const chosen = i === selected
+      const point =
+        chosen && selectedPoint ? selectedPoint : (revealed.get(i) ?? anchor)
       const p = point.clone().applyQuaternion(mesh.quaternion)
       const surfaceRadius = radius * appearance.distance(point, mesh)
       const px = layout.x + p.x * surfaceRadius,
         py = -layout.y - p.y * surfaceRadius
-      if (political && p.z <= (automatic ? 0.4 : 0)) continue
+      if (political && p.z <= (automatic && !chosen ? 0.4 : 0)) continue
       const labelFont = political
         ? Math.min(font, (size.width - 16) / (2 * width))
         : font
@@ -324,27 +332,43 @@ function Earth({
       const limitX = size.width / 2 - halfWidth
       const limitY = size.height / 2 - font * 1.4
       const x = Math.max(-limitX, Math.min(limitX, px))
-      const y = Math.max(-limitY, Math.min(limitY, py))
+      let y = Math.max(-limitY, Math.min(limitY, py))
+      if (
+        chosen &&
+        occupied.some(
+          ([a, b, w]) =>
+            Math.abs(x - a) < w + halfWidth && Math.abs(y - b) < font * 2.8,
+        )
+      ) {
+        y = Math.min(limitY, y + font * 3.4)
+      }
       const behindRail =
         automatic &&
+        !chosen &&
         political &&
         x + halfWidth > size.width / 2 - 85 &&
         y < size.height * -0.5 + 350
       const show =
         !behindRail &&
-        (political || visible(point, mesh, camera, automatic ? 0.4 : 0)) &&
-        Math.abs(px) < (automatic ? limitX : size.width / 2) &&
-        Math.abs(py) < (automatic ? limitY : size.height / 2) &&
-        !occupied.some(
-          ([a, b, w]) =>
-            Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
-        )
+        (political ||
+          visible(point, mesh, camera, automatic && !chosen ? 0.4 : 0)) &&
+        Math.abs(px) < (automatic && !chosen ? limitX : size.width / 2) &&
+        Math.abs(py) < (automatic && !chosen ? limitY : size.height / 2) &&
+        (chosen ||
+          !occupied.some(
+            ([a, b, w]) =>
+              Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
+          ))
       if (show) {
         if (more && selected === i) {
-          more.hidden = false
+          hasInfo = true
           const offset = x + halfWidth + 50 < size.width / 2 ? 1 : -1
-          more.style.transform =
-            'translate(' + (x + offset * (halfWidth + 24)) + 'px,' + y + 'px)'
+          const outside =
+            Math.abs(x + offset * (halfWidth + 24)) > size.width / 2 - 24
+          const bx = outside ? x : x + offset * (halfWidth + 24)
+          const by = outside ? y + (y < 0 ? 48 : -48) : y
+          more.style.transform = 'translate(' + bx + 'px,' + by + 'px)'
+          occupied.push([bx, by, 24])
         }
         used++
         node.hidden = false
@@ -356,6 +380,7 @@ function Earth({
           'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)'
       }
     }
+    if (more) more.hidden = !hasInfo
     for (; used < nodes.length; used++) nodes[used].hidden = true
   })
   return (
@@ -408,7 +433,11 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
     input.current?.cancelTap()
   }, [group])
   const [card, open] = useState<Entry>()
-  const [focus, mark] = useState<{ group: string; id: number }>()
+  const [focus, mark] = useState<{
+    group: string
+    id: number
+    point: Vector3
+  }>()
   const selected =
     focus?.group === group &&
     (prefs.mode === 'always' || revealed.has(focus.id))
@@ -417,7 +446,10 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
   useEffect(() => {
     if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
-    if (prefs.mode === 'off') update(selections())
+    if (prefs.mode === 'off') {
+      update(selections())
+      mark(undefined)
+    }
   }, [active, prefs.mode, prefs.speak])
   function tap(point: Vector3) {
     if (!active || prefs.mode === 'off') return
@@ -432,7 +464,7 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
       prefs,
       country?.name,
     )
-    mark({ group, id })
+    mark({ group, id, point: point.normalize() })
     if (prefs.mode === 'tap') update({ ...banks, [group]: next })
     if (announce)
       void narrator.play(
@@ -478,6 +510,10 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
                 navigate,
                 tap,
                 selected,
+                selectedPoint:
+                  prefs.mode === 'always' && selected !== undefined
+                    ? focus?.point
+                    : undefined,
                 revealed,
                 failed,
               }}

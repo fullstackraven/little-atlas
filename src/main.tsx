@@ -1,3 +1,4 @@
+import { places } from './atlas/destinations'
 import {
   overlays,
   overlayIds,
@@ -231,6 +232,31 @@ function Secondary({
               </a>
             </p>
           ))}
+          <details>
+            <summary>Destination references</summary>
+            {places.map((place) => (
+              <p key={place.id}>
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    place.sources[0].startsWith('https://')
+                      ? place.sources[0]
+                      : sources.Antarctica
+                  }
+                >
+                  {place.name}
+                </a>
+              </p>
+            ))}
+          </details>
+          <p>
+            Country data adapted from World Countries by Mohammed Le Doze and
+            contributors.{' '}
+            <a href="./metadata-license.txt">Open Database License</a>. Flag
+            artwork by Panayiotis Lipiridis and contributors.{' '}
+            <a href="./flags-license.txt">MIT license</a>.
+          </p>
           <h3>Privacy</h3>
           <p>
             Preferences stay on this device. Little Atlas collects no personal
@@ -259,6 +285,11 @@ function App() {
   }, [])
   useLayoutEffect(() => {
     voice.stop()
+    document.title = (page === 'Explore' ? '' : page + ' · ') + 'Little Atlas'
+    if (id)
+      document
+        .querySelector<HTMLElement>('.reader h1')
+        ?.focus({ preventScroll: true })
     window.scrollTo(0, history.state?.y ?? 0)
   }, [page, id])
   function open(slug?: string) {

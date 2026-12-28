@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const directions = ['N', 'E', 'S', 'W']
-const colors = ['#b9dfed', '#f4cb89', '#abcdb1', '#9ecfd5']
+
 export function Art({ id }: { id: string }) {
   const globe = (style = 'basic', x = 225, y = 110, r = 86) => (
     <image
@@ -266,7 +266,7 @@ export function Landscape({ type, seed }: { type: string; seed: number }) {
   return (
     <g>
       <path
-        fill={colors[2]}
+        fill={'#abcdb1'}
         d="M0 138L67 66 123 115 211 92 299 125 373 71 450 136V220H0Z"
       />
       <path
@@ -304,5 +304,65 @@ export function Landscape({ type, seed }: { type: string; seed: number }) {
         <path d="M0 197Q40 183 94 220H0Z" fill="#214a43" />
       )}
     </g>
+  )
+}
+
+export function Sunlight() {
+  const [hour, set] = useState(0)
+  const angle = (hour * Math.PI) / 2
+  const stage = ['Noon', 'Sunset', 'Midnight', 'Sunrise'][hour]
+  return (
+    <div className="sunlight">
+      <svg
+        viewBox="0 0 400 172"
+        className="art"
+        role="img"
+        aria-label="Looking down from above the North Pole. Light comes from the left. The red dot moves counterclockwise with Earth."
+      >
+        <rect width="400" height="172" fill="#163452" />
+        <circle cx="45" cy="86" r="36" fill="#ffd06d" />
+        {[58, 86, 114].map((y) => (
+          <path
+            key={y}
+            fill="none"
+            stroke="#ffd06d"
+            strokeWidth="3"
+            d={'M95 ' + y + 'h64m-8 -6l8 6 -8 6'}
+          />
+        ))}
+        <circle cx="250" cy="86" r="72" fill="#74c0d6" />
+        <path d="M250 14a72 72 0 0 1 0 144Z" fill="#0b2141" />
+        <circle
+          cx="250"
+          cy="86"
+          r="54"
+          stroke="white"
+          opacity=".7"
+          fill="none"
+          strokeDasharray="4 5"
+        />
+        <circle
+          cx={250 - 54 * Math.cos(angle)}
+          cy={86 + 54 * Math.sin(angle)}
+          r="9"
+          fill="#d35335"
+          stroke="white"
+          strokeWidth="3"
+        />
+        <text x="250" y="91" textAnchor="middle" fill="white" fontWeight="900">
+          N
+        </text>
+      </svg>
+      <p>
+        Imagine looking down from above the North Pole. The dot is home. Watch
+        it turn into the dark and back into the light.
+      </p>
+      <div className="actions">
+        <b aria-live="polite">{stage}</b>
+        <button className="listen" onClick={() => set((hour + 1) % 4)}>
+          Turn a quarter
+        </button>
+      </div>
+    </div>
   )
 }

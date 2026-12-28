@@ -270,6 +270,9 @@ export function controls(
     opts,
   )
   return {
+    cancelVisit() {
+      if (flight) stop()
+    },
     visit(destination: Target) {
       stop()
       cancelTap()

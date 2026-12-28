@@ -1,6 +1,6 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
 import { topics, type Trip } from './topics'
-import { Art, CompassRose } from './Art'
+import { Art, CompassRose, Sunlight } from './Art'
 import { Flag, Listen } from './Reading'
 
 export type BookProps = {
@@ -66,7 +66,7 @@ export function Learn({ id, open, visit }: BookProps) {
       <Back name="Learn" open={open} />
       <Art id={topic.id} />
       <div className="copy">
-        <h1>{topic.title}</h1>
+        <h1 tabIndex={-1}>{topic.title}</h1>
         <p>{topic.intro}</p>
         <div className="actions">
           <Listen
@@ -88,6 +88,7 @@ export function Learn({ id, open, visit }: BookProps) {
             {s.entry && <Flag entry={s.entry} />}
             <h2>{s.title}</h2>
             <p>{s.text}</p>
+            {s.title === 'Day and night' && <Sunlight />}
             {s.entry?.facts.map((f) => (
               <p className="fact" key={f}>
                 {f}

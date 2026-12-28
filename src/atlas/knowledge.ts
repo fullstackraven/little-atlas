@@ -18,6 +18,9 @@ export const sources = {
   Earth: 'https://science.nasa.gov/earth/facts/',
   Continents: 'https://education.nationalgeographic.org/resource/Continent/',
   Ocean: 'https://oceanservice.noaa.gov/facts/howmanyoceans.html',
+  'Map symbols': 'https://education.nationalgeographic.org/resource/map/',
+  Landforms: 'https://education.nationalgeographic.org/resource/plateau/',
+  Glaciers: 'https://education.nationalgeographic.org/resource/glacier/',
   Antarctica: 'https://www.bas.ac.uk/about/antarctica/geography/',
   Coordinates: 'https://oceanservice.noaa.gov/facts/latitude.html',
   'Date line':

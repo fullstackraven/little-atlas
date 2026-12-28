@@ -349,6 +349,52 @@ export function Postcard({ place }: { place: Entry }) {
           fill="none"
         />
       )}
+      {id === 'rockies' && (
+        <path fill="#60bec7" d="M108 181L287 172 348 195 181 201Z" />
+      )}
+      {id === 'alps' && (
+        <g transform="translate(271 170)">
+          <path fill="#fbdda8" d="M0 0L18 -18 36 0V22H0Z" />
+          <path fill="#ab533c" d="M-6 1L18 -23 42 1H35L18 -15 2 1Z" />
+          <rect x="14" y="7" width="8" height="15" fill="#784431" />
+        </g>
+      )}
+      {id === 'andes' && (
+        <path fill="#af7550" d="M0 172L90 149 165 201 271 163 450 189V220H0Z" />
+      )}
+      {id === 'mississippi' && (
+        <path
+          fill="none"
+          stroke="#923e32"
+          strokeWidth="6"
+          d="M111 196L111 154Q153 206 206 154V195M86 183H242"
+        />
+      )}
+      {id === 'great-lakes' && (
+        <g transform="translate(228 158)">
+          <path fill="#fff8eb" d="M0 0V-60L-41 0ZM6 0V-39L28 0Z" />
+          <path fill="#cb6248" d="M-47 6H37L20 18H-32Z" />
+        </g>
+      )}
+      {id === 'congo' && (
+        <path fill="#5d9160" d="M0 154C129 140 253 217 450 136V220H0Z" />
+      )}
+      <circle cx="398" cy="52" r="41" fill="#fff9ed" />
+      <image
+        href={'./locators/' + id + '.webp'}
+        x="360"
+        y="14"
+        width="76"
+        height="76"
+      />
+      <circle
+        cx="398"
+        cy="52"
+        r="5.8"
+        fill="#c84032"
+        stroke="white"
+        strokeWidth="2.4"
+      />
     </svg>
   )
 }
