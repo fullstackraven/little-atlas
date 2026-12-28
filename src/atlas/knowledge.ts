@@ -15,6 +15,11 @@ export type Entry = Target & {
   region?: string
 }
 export const sources = {
+  'Earth layer depths · PREM':
+    'https://github.com/obspy/obspy/blob/master/obspy/taup/data/prem.nd',
+  Crust: 'https://education.nationalgeographic.org/resource/crust/',
+  Mantle: 'https://education.nationalgeographic.org/resource/mantle/',
+  Core: 'https://education.nationalgeographic.org/resource/core/',
   Earth: 'https://science.nasa.gov/earth/facts/',
   Continents: 'https://education.nationalgeographic.org/resource/Continent/',
   Ocean: 'https://oceanservice.noaa.gov/facts/howmanyoceans.html',

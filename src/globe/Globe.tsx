@@ -1,3 +1,7 @@
+import { Cutaway, unfold } from './Cutaway'
+import { opening, probe, exposed, toggleLayer, type Sample } from './section'
+import { LayerPanel } from '../atlas/LayerPanel'
+import { layers } from '../atlas/geology'
 import { Arrival } from '../atlas/Arrival'
 import type { Destination } from '../atlas/destinations'
 import { overlayIds } from './overlays'
@@ -43,7 +47,7 @@ import { select, type Revealed } from './regions'
 import { Info } from 'lucide-react'
 import { InfoCard, voice as narrator } from '../atlas/Reading'
 import { entryFor, type Entry } from '../atlas/knowledge'
-import type { Vector3 } from 'three'
+import { Vector3, type Group } from 'three'
 
 let regions: DataView | undefined
 fetch(import.meta.env.BASE_URL + 'regions.bin')
@@ -74,13 +78,16 @@ const guideLabels = {
   axis: [tag('North Pole', 90, 0), tag('South Pole', -90, 0)],
 }
 type Props = {
+  exit: () => void
   trip?: Trip
   prefs: Preferences
   active: boolean
   navigate: (reset: boolean) => void
   choose: (id: StyleId) => void
 }
-type Engine = Omit<Props, 'choose'> & {
+type Engine = Omit<Props, 'choose' | 'exit'> & {
+  sample?: Sample
+  pickLayer: (sample: Sample) => void
   arrive: (place: Destination) => void
   failed: (previous: StyleId) => void
   selectedPoint?: Vector3
@@ -93,6 +100,8 @@ type Engine = Omit<Props, 'choose'> & {
 }
 function Earth({
   trip,
+  sample,
+  pickLayer,
   arrive,
   failed,
   prefs,
@@ -118,10 +127,23 @@ function Earth({
     )
   }, [size])
   const lift = useRef(0)
+  const cutaway = useRef<Group>(null)
+  const progress = useRef(0)
+  // Changing the guide must not recreate controls or lose the saved camera.
+  const navigateRef = useRef(navigate)
   const tapRef = useRef(tap)
   useLayoutEffect(() => {
-    tapRef.current = tap
-  }, [tap])
+    navigateRef.current = navigate
+    tapRef.current = (point) => {
+      if (!trip?.interior) return tap(point)
+      const mesh = earth.current!
+      const eye = new Vector3(0, 0, 1).applyQuaternion(
+        mesh.quaternion.clone().invert(),
+      )
+      const hit = probe(point, eye, opening * progress.current)
+      if (hit) pickLayer(hit)
+    }
+  }, [tap, trip, pickLayer, navigate])
   const earth = useRef<Mesh<BufferGeometry, ShaderMaterial>>(null)
   const [base, relief, edges, water, detail] = useLoader(
     AtlasLoader,
@@ -179,6 +201,7 @@ function Earth({
       blend: { value: 1 },
       atlas: { value: base },
       oldAtlas: { value: base },
+      cut: { value: 0 },
       diagram: { value: 0 },
       outlines: { value: 0 },
     }),
@@ -192,7 +215,7 @@ function Earth({
       earth.current!,
       camera,
       invalidate,
-      navigate,
+      (reset) => navigateRef.current(reset),
       (p) => tapRef.current(p),
     )
     input.current = engine
@@ -212,7 +235,7 @@ function Earth({
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', ready)
     }
-  }, [camera, gl, host, input, invalidate, status, navigate])
+  }, [camera, gl, host, input, invalidate, status])
   useEffect(
     () => invalidate(),
     [prefs, active, selected, selectedPoint, revealed, invalidate],
@@ -221,8 +244,7 @@ function Earth({
     const controls = input.current
     if (!controls) return
     const place = trip?.destination
-    if (trip) controls.visit(trip, place ? () => arrive(place) : undefined)
-    else controls.cancelVisit()
+    controls.visit(trip, place ? () => arrive(place) : undefined)
     return () => controls.cancelVisit()
   }, [trip, input, arrive])
   const guides = guideLabels[prefs.overlay]
@@ -278,6 +300,33 @@ function Earth({
       compass.style.visibility = angle === null ? 'hidden' : ''
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
+    const section = cutaway.current
+    if (section) {
+      progress.current = reduced ? 1 : Math.min(1, progress.current + dt / 0.72)
+      if (progress.current < 1) invalidate()
+      const angle = opening * progress.current
+      mesh.material.uniforms.cut.value = Math.tan(angle)
+      unfold(section, angle, sample?.index ?? -1)
+      const label = el.querySelector<HTMLElement>('.rock-label')
+      if (label && sample) {
+        const eye = new Vector3(0, 0, 1).applyQuaternion(
+          mesh.quaternion.clone().invert(),
+        )
+        const p = mesh.localToWorld(sample.point.clone())
+        label.hidden =
+          !exposed(sample, eye, angle) ||
+          Math.abs(p.x) > size.width / 2 ||
+          Math.abs(p.y) > size.height / 2
+        // Shift only the text near the screen edge. Keep the dot on the rock.
+        const limit = size.width / 2 - 64
+        const center = Math.max(-limit, Math.min(limit, p.x))
+        label.style.setProperty('--dot', p.x - center + 'px')
+        label.style.transform = 'translate(' + center + 'px,' + -p.y + 'px)'
+      }
+      return
+    }
+    progress.current = 0
+    mesh.material.uniforms.cut.value = 0
     const more = el.parentElement!.querySelector<HTMLElement>('.more')
     let hasInfo = false
     if (prefs.mode === 'off') return
@@ -409,6 +458,9 @@ function Earth({
   })
   return (
     <mesh ref={earth} geometry={geometry}>
+      {trip?.interior && (
+        <Cutaway group={cutaway} selected={sample?.index ?? -1} />
+      )}
       {prefs.overlay === 'axis' && (
         <mesh>
           <cylinderGeometry args={[0.008, 0.008, 2.39, 12]} />
@@ -435,7 +487,7 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-function View({ trip, prefs, active, navigate, choose }: Props) {
+function View({ exit, trip, prefs, active, navigate, choose }: Props) {
   const host = useRef<HTMLDivElement>(null),
     input = useRef<ReturnType<typeof controls> | null>(null)
   const [problem, report] = useState(false)
@@ -457,12 +509,31 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
     input.current?.cancelTap()
   }, [group])
   const [card, open] = useState<Entry | Destination>()
+  const [sample, setSample] = useState<Sample>()
+  const inside = !!trip?.interior
+  function pickLayer(next: Sample) {
+    setSample((previous) => toggleLayer(previous, next))
+  }
+  useEffect(() => {
+    if (!sample || !inside || !active) return
+    if (prefs.speak && prefs.mode !== 'off')
+      void narrator.play(
+        'layer',
+        layers[sample.index].name,
+        import.meta.env.BASE_URL,
+      )
+    return () => narrator.stop()
+  }, [active, inside, sample, prefs.speak, prefs.mode])
   const onNavigate = useCallback(
     (reset: boolean) => {
       open(undefined)
+      if (inside) {
+        if (reset) setSample(undefined)
+        return
+      }
       navigate(reset)
     },
-    [navigate],
+    [navigate, inside],
   )
   const arrive = useCallback((place: Destination) => {
     narrator.stop()
@@ -470,6 +541,7 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
   }, [])
   useLayoutEffect(() => {
     open(undefined)
+    setSample(undefined)
     if (!active) input.current?.cancelVisit()
   }, [active, trip])
   const [focus, mark] = useState<{
@@ -525,7 +597,11 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
         className="surface"
         tabIndex={0}
         role="application"
-        aria-label="Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view."
+        aria-label={
+          inside
+            ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
+            : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
+        }
       >
         <Canvas
           orthographic
@@ -542,6 +618,8 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             <Earth
               {...{
                 trip,
+                sample,
+                pickLayer,
                 prefs: card ? { ...prefs, auto: false } : prefs,
                 arrive,
                 host,
@@ -561,7 +639,13 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             />
           </Suspense>
         </Canvas>
-        {prefs.mode !== 'off' &&
+        {inside && sample && prefs.mode !== 'off' && (
+          <span hidden className="pin rock-label">
+            {layers[sample.index].name}
+          </span>
+        )}
+        {!inside &&
+          prefs.mode !== 'off' &&
           Array.from(
             { length: prefs.style === 'countries' ? 42 : labels.length },
             (_, i) => <span hidden key={i} className="place" />,
@@ -597,21 +681,33 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             {trip.name}
           </span>
         ))}
-      {active && !card && selected !== undefined && prefs.mode !== 'off' && (
-        <button
-          hidden
-          className="more"
-          aria-label={
-            'Learn about ' + entryFor(group === 'countries', selected).name
-          }
-          onClick={() => {
-            narrator.stop()
-            open(entryFor(group === 'countries', selected))
-          }}
-        >
-          <Info />
-        </button>
+      {active && inside && (
+        <LayerPanel
+          sample={sample}
+          select={pickLayer}
+          close={() => setSample(undefined)}
+          exit={exit}
+        />
       )}
+      {active &&
+        !inside &&
+        !card &&
+        selected !== undefined &&
+        prefs.mode !== 'off' && (
+          <button
+            hidden
+            className="more"
+            aria-label={
+              'Learn about ' + entryFor(group === 'countries', selected).name
+            }
+            onClick={() => {
+              narrator.stop()
+              open(entryFor(group === 'countries', selected))
+            }}
+          >
+            <Info />
+          </button>
+        )}
       {active &&
         card &&
         ('gallery' in card ? (
@@ -620,7 +716,7 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
           <InfoCard entry={card} close={() => open(undefined)} />
         ))}
       <div className="rail">
-        <StylePicker value={prefs.style} choose={choose} />
+        {!inside && <StylePicker value={prefs.style} choose={choose} />}
         {problem && (
           <p role="status" className="style-error">
             Couldn't load that style. Please try again.

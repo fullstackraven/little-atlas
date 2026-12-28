@@ -12,7 +12,7 @@ export function Art({ id }: { id: string }) {
       height={r * 2}
     />
   )
-  const space = id === 'motion' || id === 'planet'
+  const space = id === 'inside' || id === 'motion' || id === 'planet'
   return (
     <svg
       className="art"
@@ -21,6 +21,8 @@ export function Art({ id }: { id: string }) {
       aria-label={
         (
           {
+            inside:
+              'Earth cut open to show a thin crust, thick mantle and two parts of the core',
             planet: 'Earth in space',
             continents: 'World map showing land and oceans',
             oceans: 'Waves and a sailboat',
@@ -71,6 +73,31 @@ export function Art({ id }: { id: string }) {
               opacity=".84"
             />
           ))}
+        </>
+      )}
+      {id === 'inside' && (
+        <>
+          {globe('basic', 225, 110, 97)}
+          <g transform="translate(225 110)">
+            {[
+              ['#976345', 96],
+              ['#ec6931', 91],
+              ['#ffb12a', 52],
+            ].map(([fill, r]) => (
+              <path
+                key={fill}
+                fill={String(fill)}
+                d={`M0 -${r} A${r} ${r} 0 0 1 0 ${r} A${Number(r) * 0.25} ${r} 0 0 1 0 -${r}`}
+              />
+            ))}
+            <path
+              d="M0 -96V96A24 96 0 0 1 0 -96"
+              fill="#632713"
+              opacity=".42"
+            />
+            <circle r="19" fill="#ffde62" />
+            <circle cx="-4" cy="-4" r="14" fill="#fff09d" />
+          </g>
         </>
       )}
       {id === 'planet' && (

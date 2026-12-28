@@ -356,6 +356,13 @@ test('narration replaces active audio, ignores stale loads and falls back to loc
   assert.equal(spoken.text, 'Last')
   spoken.onend()
   assert.equal(finished, true)
+  player.read([layers[1].intro, layers[1].facts[0]], () =>
+    assert.fail('Stale layer reading'),
+  )
+  const oldLayer = spoken
+  await player.play('layer', layers[2].name, '/')
+  oldLayer.onend()
+  assert.equal(spoken.text, 'Outer Core')
   player.dispose()
 })
 
@@ -609,7 +616,7 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
   )
 })
 test('all topic and place routes resolve, with valid targets and sources', () => {
-  assert.equal(topics.length, 10)
+  assert.equal(topics.length, 11)
   assert.equal(places.length, 24)
   for (const [tab, entries] of [
     ['Learn', topics],
@@ -725,4 +732,99 @@ test('each destination has local WebP photographs with captions and credit recor
       sources.add(photo.source)
     }
   }
+})
+
+import { inside, layers, modelNote } from '../src/atlas/geology.ts'
+import {
+  anchor,
+  core,
+  metal,
+  rock,
+  opening,
+  probe,
+  exposed,
+  toggleLayer,
+} from '../src/globe/section.ts'
+import { controls } from '../src/globe/controls.ts'
+test('Inside Our Earth uses a temporary Basic model and four sourced readings', () => {
+  const topic = topics.find((t) => t.id === 'inside')
+  assert.equal(topic.trip, inside)
+  assert.equal(inside.style, 'basic')
+  assert.equal(effectiveOverlay('axis', inside), 'none')
+  assert.equal(effectiveOverlay('axis'), 'axis')
+  assert.match(modelNote, /thicker/)
+  assert.deepEqual(
+    layers.map((l) => l.name),
+    ['Crust', 'Mantle', 'Outer Core', 'Inner Core'],
+  )
+  for (const l of layers) {
+    assert.ok(l.sources.every((key) => key in sources))
+    assert.ok(
+      l.facts.length === 2 && l.heat.includes('°C') && l.size.includes('km'),
+    )
+    assert.ok(topic.sections.some((s) => s.text.includes(l.intro)))
+  }
+})
+test('opening exposes both cut faces and correctly sized core, with selection and occlusion', () => {
+  assert.equal(core * 6371, 1221.5)
+  assert.equal(Math.round((1 - metal) * 6371), 2891)
+  assert.ok(rock > 0.95 && rock < 1)
+  for (let index = 0; index < 4; index++) {
+    const sample = anchor(index)
+    for (const side of [-1, 1]) {
+      const eye = position(12, -30 * side)
+      const p = sample.point.clone()
+      p.x *= side
+      const z = p.dot(eye)
+      const front = p
+        .clone()
+        .addScaledVector(eye, Math.sqrt(1 - p.lengthSq() + z * z) - z)
+      const hit = probe(front, eye)
+      assert.equal(hit.index, index)
+      assert.ok(hit.point.distanceTo(p) < 1e-6)
+      assert.ok(exposed(hit, eye, opening))
+      assert.ok(!exposed(hit, eye.clone().negate(), opening))
+      assert.equal(toggleLayer(toggleLayer(undefined, hit), hit), undefined)
+      assert.equal(toggleLayer(anchor((index + 1) % 4), hit), hit)
+    }
+  }
+  assert.equal(probe(new Vector3(0, 0, -1), new Vector3(0, 0, -1)), undefined)
+})
+test('repeated model visits restore the exact prior rotation, zoom and guide without replaying it', (t) => {
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const mesh = new Mesh()
+  const el = new EventTarget()
+  const input = controls(
+    el,
+    mesh,
+    new OrthographicCamera(),
+    () => {},
+    () => {},
+    () => {},
+  )
+  const step = () => input.step(0.04, true, false)
+  input.visit(places[0])
+  step()
+  input.command('ArrowLeft')
+  input.command('-')
+  const zoom = step(),
+    rotation = mesh.quaternion.clone()
+  for (let i = 0; i < 3; i++) {
+    input.visit(inside)
+    assert.equal(step(), 1)
+    for (let k = 0; k < 10; k++) input.command('+')
+    assert.equal(step(), 2.6)
+    input.command('ArrowRight')
+    input.command('Home')
+    assert.equal(step(), 1)
+    assert.ok(mesh.quaternion.angleTo(orientation(inside)) < 1e-6)
+    input.visit(places[0], () => assert.fail('stale arrival'))
+    assert.equal(step(), zoom)
+    assert.ok(mesh.quaternion.equals(rotation))
+  }
+  input.dispose()
+  const wheel = Object.assign(new Event('wheel'), { deltaY: 100 })
+  el.dispatchEvent(wheel)
+  assert.equal(step(), zoom)
 })

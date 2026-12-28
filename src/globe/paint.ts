@@ -20,6 +20,7 @@ export const fragmentShader = `
  varying vec2 mapUV, faceUV;
  varying vec3 facing, facet, east, north, localPosition;
  uniform sampler2D baseMap, relief, edges, hydro, fine, atlas, oldAtlas;
+ uniform float cut;
  uniform float outlines,magnification,blend;
  uniform int kind,oldKind;
  ${diagramShader}
@@ -129,6 +130,7 @@ export const fragmentShader = `
   return daylight(color,n);
  }
  void main(){
+  if(cut>0. && abs(localPosition.x)<cut*localPosition.z)discard;
   vec3 n=normalize(facing);
   vec2 uv=mapUV;
   if(kind==4){
