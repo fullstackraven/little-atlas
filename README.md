@@ -135,3 +135,37 @@ Open the lesson in Learn or choose Earth’s Interior under Settings → Educati
 The exterior shader opens a 97.2° sector. Two rotating half-annuli share radial shading logic and meet a solid inner sphere. Taps trace the orthographic ray from the visible globe surface to the nearest cut face or inner sphere. A small inward tolerance helps select the crust. The legend provides a keyboard and touch alternative. React Three Fiber owns the three temporary meshes and disposes their geometry and materials on unmount.
 
 Scientific references for the original lesson, illustration and explanatory model are listed in About. The [Preliminary Reference Earth Model](https://doi.org/10.1016/0031-9201(81)90046-7) (Dziewonski and Anderson, 1981), checked against [ObsPy’s PREM depth table](https://github.com/obspy/obspy/blob/master/obspy/taup/data/prem.nd), places the core boundaries at depths of 2,891 and 5,149.5 km in a sphere of radius 6,371 km. The crust uses a uniform 3.4% of the displayed radius for readability, taking space from the mantle. Real thickness varies. Colors are illustrative. Temperature estimates vary with depth, location and scientific model. See National Geographic Education on the [crust](https://education.nationalgeographic.org/resource/crust/), [mantle](https://education.nationalgeographic.org/resource/mantle/) and [core](https://education.nationalgeographic.org/resource/core/), and [NASA Earth facts](https://science.nasa.gov/earth/facts/) for core composition and magnetism. Only facts and dimensions were used. No third-party table, text or artwork was copied. The lesson and shaders ship in the precached app using the existing Earth texture and preview. Narration depends on installed local voices.
+
+## Stage 2F–H · Dynamic Earth and beyond
+
+Learn and Settings → Educational overlays launch temporary models. They share the orthographic camera, drag/zoom controls, speech service, card styling and canvas with Inside Our Earth. Switching models retains a single snapshot of the prior Earth view. Return restores that view, including any previous guided trip. Model controls apply only for that visit. The selector is a keyboard-accessible alternative to small touch targets.
+
+### Tectonic Plates
+
+Contains information from [Peter Bird’s PB2002](https://doi.org/10.1029/2001GC000252) (2003), converted by Hugo Ahlenius / Nordpil with GeoJSON by csterling, available from [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates/tree/339b0c56563c118307b1f4542703047f5f698fae) under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). Keep this attribution and license with the derived database. About links to the source and license.
+
+Rebuild from that revision with Python, Pillow, NumPy and SciPy installed for asset preparation only.
+
+```sh
+python scripts/plates.py /path/to/tectonicplates/GeoJSON/PB2002_plates.json /path/to/tectonicplates/original/PB2002_poles.dat.txt
+```
+
+The script combines split polygons by code into 52 plate IDs, including separate India, Australia, Africa and Somalia plates. The 4096 × 2048 equirectangular raster uses the source’s split date line and polar closures. Each row in public/plates.bin stores runs as an exclusive little-endian uint16 end and uint8 ID. The active model decodes this into one 8 MiB byte array and uploads a nearest-filtered single-channel texture. Shader and CPU taps use the same IDs. Boundaries are approximate to about a raster cell (0.088°), with simplified treatment of wide deformation zones. They are educational and unsuitable for hazard assessment.
+
+At one interior point per plate, subtract the Euler rotation of a neighboring plate with the most shared raster edges, then cross that relative angular velocity with the position vector. Project into local east and north to obtain direction. The speed uses a mean radius of 6,371 km. Arrows have fixed visual length. Different arrows can use different neighbors, named in the cards. These model estimates describe long-term relative motion at the sample, with no live tracking or prediction. See also [National Geographic Education on plate tectonics](https://education.nationalgeographic.org/resource/plate-tectonics/).
+
+### Earth’s Magnetic Field
+
+The [NOAA WMM2025 centered dipole](https://www.ncei.noaa.gov/products/wandering-geomagnetic-poles) guides the axis (approximately 80.85° N, 72.76° W and its antipode on our sphere). These model endpoints differ from actual wandering dip poles. Field lines follow r = L sin² θ for magnetic colatitude θ. Rings suggest auroral regions. The wind arrows indicate a sample incoming direction. The real [magnetosphere](https://www.swpc.noaa.gov/phenomena/earths-magnetosphere) compresses and stretches, while these illustrative near-Earth loops remain symmetric. See [NASA on auroras](https://spaceplace.nasa.gov/aurora/en/).
+
+### Our Solar System
+
+The [NASA Solar System](https://science.nasa.gov/solar-system/facts/) and individual NASA fact pages for [the Sun](https://science.nasa.gov/sun/facts/), [Mercury](https://science.nasa.gov/mercury/facts/), [Venus](https://science.nasa.gov/venus/facts/), [Earth](https://science.nasa.gov/earth/facts/), [the Moon](https://science.nasa.gov/moon/facts/), [Mars](https://science.nasa.gov/mars/facts/), [Jupiter](https://science.nasa.gov/jupiter/facts/), [Saturn](https://science.nasa.gov/saturn/facts/), [Uranus](https://science.nasa.gov/uranus/facts/), [Neptune](https://science.nasa.gov/neptune/facts/) and [Pluto](https://science.nasa.gov/dwarf-planets/pluto/facts/) informed the original readings. Diameters are rounded and may use mean or equatorial measurements. Original SVG illustrations and procedural materials reuse the existing Earth map. No outside artwork, audio, astronomical catalogs or runtime libraries were added.
+
+Orbit radii, body sizes, tilt, spin and timing are illustrative. The compressed circular paths omit eccentricity and orbital inclination, including Pluto’s complex orbit. Positions do not predict the sky. Play starts only by choice and stops on selection or navigation. Reduced motion skips automatic travel and focus animations, slows explicitly requested orbit playback and omits spin.
+
+The build precaches the lazy scene chunks and plate file as part of the existing Workbox install. Complete that install online first. Offline narration still depends on installed local English voices. The inactive globe stays mounted and model resources are released on exit.
+
+## Stage 2R · Viewport
+
+The launch manifest and initial theme remain navy. React sets the document background, color scheme and theme-color metadata using the current page. The paper fade runs from 14 to 80 CSS pixels of scroll, with passive events and at most one CSS update per frame. No black-translucent status bar is requested. [Apple’s status bar documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html) describes launch-time status bar styles. Installed iOS controls the native status text and may retain launch colors even when the page and Safari toolbar change. Test installed and browser modes separately.

@@ -1,3 +1,5 @@
+import { useViewport } from './viewport'
+import { lessons } from './atlas/science'
 import { inside } from './atlas/geology'
 import { places } from './atlas/destinations'
 import {
@@ -109,7 +111,7 @@ function Secondary({
   choose,
   overlay,
 }: Options & {
-  enter: () => void
+  enter: (trip: Trip) => void
   overlay: (key: Overlay) => void
   choose: (mode: Mode) => void
   page: Page
@@ -180,11 +182,18 @@ function Secondary({
                 />
               </label>
             ))}
-            <button className="row" onClick={enter}>
+            <button className="row" onClick={() => enter(inside)}>
               <Earth />
               <span>Earth’s Interior</span>
               <ChevronRight />
             </button>
+            {lessons.map((l) => (
+              <button key={l.id} className="row" onClick={() => enter(l.trip)}>
+                <Earth />
+                <span>{l.title}</span>
+                <ChevronRight />
+              </button>
+            ))}
           </fieldset>
           <h3>General</h3>
           <button className="row" onClick={() => go('About')}>
@@ -302,8 +311,8 @@ function Secondary({
 function App() {
   const [{ page, id }, show] = useState(() => route(location.hash))
   const [previous, travel] = useState<Trip>()
-  const [interior, showInterior] = useState(false)
-  const trip = interior ? inside : previous
+  const [model, showModel] = useState<Trip>()
+  const trip = model ?? previous
   const go = (next: Page, slug?: string) => {
     const path = '#' + next + (slug ? '/' + slug : '')
     if (path === location.hash) return
@@ -331,8 +340,9 @@ function App() {
     else go(page, slug)
   }
   function visit(destination: Trip) {
-    showInterior(!!destination.interior)
-    if (!destination.interior) travel({ ...destination })
+    const special = destination.interior || destination.mode
+    showModel(special ? destination : undefined)
+    if (!special) travel({ ...destination })
     setIntro(false)
     go('Explore')
   }
@@ -343,6 +353,7 @@ function App() {
     if (reset) travel(undefined)
   }, [])
   const explore = page === 'Explore'
+  useViewport(explore)
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -355,8 +366,8 @@ function App() {
   useEffect(() => save(saved), [saved])
   const prefs = {
     ...saved,
-    auto: !interior && saved.auto,
-    outlines: !interior && saved.outlines,
+    auto: !model && saved.auto,
+    outlines: !model && saved.outlines,
     overlay: effectiveOverlay(saved.overlay, trip),
     style: trip?.style ?? saved.style,
     compass: trip?.compass ?? saved.compass,
@@ -379,7 +390,8 @@ function App() {
         data-reduced={prefs.reduced}
       >
         <Globe
-          exit={() => showInterior(false)}
+          discover={(slug) => go('Discover', slug)}
+          exit={() => showModel(undefined)}
           trip={trip}
           prefs={prefs}
           active={explore}
@@ -389,7 +401,7 @@ function App() {
             set((previous) => ({ ...previous, style }))
           }}
         />
-        {explore && trip && !interior && (
+        {explore && trip && !model && (
           <button className="travel" onClick={() => travel(undefined)}>
             <X size={18} /> {trip.overlay ? 'End guide' : 'End visit'}
           </button>
@@ -411,7 +423,7 @@ function App() {
           )}
         </header>
         {explore ? (
-          <div className="invitation" aria-hidden={!intro || interior}>
+          <div className="invitation" aria-hidden={!intro || !!model}>
             <Welcome />
           </div>
         ) : page === 'Learn' ? (
@@ -421,10 +433,10 @@ function App() {
         ) : (
           <Secondary
             {...{ page, go, toggle }}
-            enter={() => visit(inside)}
+            enter={visit}
             prefs={{ ...saved, reduced: prefs.reduced }}
             overlay={(key) => {
-              showInterior(false)
+              showModel(undefined)
               travel(undefined)
               set({ ...saved, overlay: key })
             }}

@@ -15,6 +15,22 @@ export type Entry = Target & {
   region?: string
 }
 export const sources = {
+  'Plate boundaries · Peter Bird, Hugo Ahlenius / Nordpil (PB2002)':
+    'https://github.com/fraxen/tectonicplates',
+  'Plate database license · ODC-By 1.0':
+    'https://opendatacommons.org/licenses/by/1-0/',
+  'Plate tectonics · National Geographic':
+    'https://education.nationalgeographic.org/resource/plate-tectonics/',
+  'Magnetosphere · NOAA':
+    'https://www.swpc.noaa.gov/phenomena/earths-magnetosphere',
+  'Geomagnetic poles · NOAA WMM2025':
+    'https://www.ncei.noaa.gov/products/wandering-geomagnetic-poles',
+  'Auroras · NASA': 'https://spaceplace.nasa.gov/aurora/en/',
+  'Solar system · NASA': 'https://science.nasa.gov/solar-system/facts/',
+  'Planet facts · NASA': 'https://science.nasa.gov/solar-system/planets/',
+  'Moon · NASA': 'https://science.nasa.gov/moon/facts/',
+  'Sun · NASA': 'https://science.nasa.gov/sun/facts/',
+  'Pluto · NASA': 'https://science.nasa.gov/dwarf-planets/pluto/facts/',
   'Earth layer depths · PREM':
     'https://github.com/obspy/obspy/blob/master/obspy/taup/data/prem.nd',
   Crust: 'https://education.nationalgeographic.org/resource/crust/',

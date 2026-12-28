@@ -20,6 +20,8 @@ export const fragmentShader = `
  varying vec2 mapUV, faceUV;
  varying vec3 facing, facet, east, north, localPosition;
  uniform sampler2D baseMap, relief, edges, hydro, fine, atlas, oldAtlas;
+ uniform sampler2D plateMap;
+ uniform float plateFocus,boundaries;
  uniform float cut;
  uniform float outlines,magnification,blend;
  uniform int kind,oldKind;
@@ -145,5 +147,15 @@ export const fragmentShader = `
   float edge=texture2D(edges,uv).r;
   color=mix(color,vec3(1.,.98,.89),outlines*smoothstep(.04+.58*local,.6+.3*local,edge));
   if(diagram>0 && diagram<5) color=guides(color,normalize(localPosition));
+  if(boundaries>0.||plateFocus>0.){
+    float id=texture2D(plateMap,uv).r;
+    if(abs(id*255.-plateFocus)<.25)color=mix(color,vec3(1.,.72,.19),.45);
+    if(boundaries>0.){
+      vec2 delta=max(vec2(.00024,.00048),min(fwidth(uv)*1.35,vec2(.008)));
+      vec2 dx=vec2(delta.x,0.),dy=vec2(0.,delta.y);
+      vec4 nearby=vec4(texture2D(plateMap,uv+dx).r,texture2D(plateMap,uv-dx).r,texture2D(plateMap,uv+dy).r,texture2D(plateMap,uv-dy).r);
+      if(any(greaterThan(abs(nearby-id),vec4(.001))))color=mix(color,vec3(1.,.93,.63),.88);
+    }
+  }
   gl_FragColor=vec4(color,1.);
  }`

@@ -1,0 +1,103 @@
+.science-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.science-tags span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 900;
+  color: white;
+  text-shadow:
+    0 1px 4px #081e30,
+    0 0 6px #05182f;
+}
+.science-tags b {
+  background: #10253fc2;
+  padding: 2px 7px;
+  border-radius: 14px;
+}
+.science-tags .chosen b {
+  background: var(--paper);
+  color: var(--ink);
+  text-shadow: none;
+}
+.science-tags i {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  font-style: normal;
+  font-size: 25px;
+  line-height: 1;
+  color: #ffe394;
+}
+.exhibit .strata-head strong {
+  font-size: clamp(16px, 4.8vw, 20px);
+}
+.exhibit .strata-head button {
+  flex-shrink: 0;
+}
+.switches,
+.science-note {
+  display: flex;
+  gap: 5px;
+  padding: 0 12px;
+  align-items: center;
+}
+.switches button,
+.science-note select {
+  min-height: 44px;
+  flex: 1;
+  background: #eae7dc;
+  font-weight: 850;
+  font-size: 14px;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.switches [aria-pressed='true'] {
+  background: #dcebd9;
+  color: #1b573e;
+}
+.science-note {
+  padding: 8px 12px 12px;
+}
+.science-note small {
+  padding: 0;
+  flex: 1.6;
+}
+.science-note select {
+  border: 0;
+  background: var(--green);
+  color: white;
+  font-family: inherit;
+  padding: 0 6px;
+  max-width: 43%;
+  min-width: 0;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .exhibit {
+    width: 36vw;
+  }
+  .exhibit .strata-head,
+  .science-note,
+  .switches {
+    flex-wrap: wrap;
+  }
+  .exhibit .strata-head strong {
+    font-size: 14px;
+  }
+  .switches button,
+  .science-note select {
+    font-size: 12px;
+  }
+}
+.exhibit {
+  overflow: auto;
+}

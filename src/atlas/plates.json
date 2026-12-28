@@ -1,0 +1,470 @@
+[
+  {
+    "code": "AF",
+    "name": "Africa",
+    "lat": 12.61,
+    "lon": 7.43,
+    "near": "SA",
+    "bearing": 67,
+    "speed": 3.0
+  },
+  {
+    "code": "AN",
+    "name": "Antarctica",
+    "lat": -61.92,
+    "lon": 62.36,
+    "near": "AU",
+    "bearing": 246,
+    "speed": 7.0
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "lat": -6.46,
+    "lon": 50.23,
+    "near": "AF",
+    "bearing": 121,
+    "speed": 0.4
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "lat": 13.84,
+    "lon": 76.6,
+    "near": "EU",
+    "bearing": 20,
+    "speed": 4.7
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "lat": -28.7,
+    "lon": 138.82,
+    "near": "AN",
+    "bearing": 7,
+    "speed": 7.0
+  },
+  {
+    "code": "EU",
+    "name": "Eurasia",
+    "lat": 59.28,
+    "lon": 60.34,
+    "near": "NA",
+    "bearing": 142,
+    "speed": 1.4
+  },
+  {
+    "code": "NA",
+    "name": "North America",
+    "lat": 55.33,
+    "lon": -86.35,
+    "near": "EU",
+    "bearing": 248,
+    "speed": 2.0
+  },
+  {
+    "code": "SA",
+    "name": "South America",
+    "lat": -22.28,
+    "lon": -38.45,
+    "near": "AF",
+    "bearing": 270,
+    "speed": 3.4
+  },
+  {
+    "code": "NZ",
+    "name": "Nazca",
+    "lat": -19.38,
+    "lon": -94.61,
+    "near": "SA",
+    "bearing": 90,
+    "speed": 7.8
+  },
+  {
+    "code": "PA",
+    "name": "Pacific",
+    "lat": 7.78,
+    "lon": -144.01,
+    "near": "AN",
+    "bearing": 293,
+    "speed": 9.1
+  },
+  {
+    "code": "AR",
+    "name": "Arabia",
+    "lat": 21.23,
+    "lon": 47.42,
+    "near": "EU",
+    "bearing": 19,
+    "speed": 3.3
+  },
+  {
+    "code": "SU",
+    "name": "Sunda",
+    "lat": 6.02,
+    "lon": 108.33,
+    "near": "AU",
+    "bearing": 177,
+    "speed": 5.9
+  },
+  {
+    "code": "TI",
+    "name": "Timor",
+    "lat": -9.54,
+    "lon": 122.56,
+    "near": "AU",
+    "bearing": 215,
+    "speed": 2.7
+  },
+  {
+    "code": "KE",
+    "name": "Kermadec",
+    "lat": -39.24,
+    "lon": 177.5,
+    "near": "PA",
+    "bearing": 93,
+    "speed": 4.5
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "lat": -21.14,
+    "lon": -175.03,
+    "near": "PA",
+    "bearing": 107,
+    "speed": 14.5
+  },
+  {
+    "code": "NI",
+    "name": "Niuafo'ou",
+    "lat": -16.57,
+    "lon": -175.74,
+    "near": "TO",
+    "bearing": 261,
+    "speed": 7.7
+  },
+  {
+    "code": "WL",
+    "name": "Woodlark",
+    "lat": -4.44,
+    "lon": 142.25,
+    "near": "AU",
+    "bearing": 245,
+    "speed": 2.5
+  },
+  {
+    "code": "MO",
+    "name": "Maoke",
+    "lat": -3.12,
+    "lon": 138.3,
+    "near": "AU",
+    "bearing": 279,
+    "speed": 1.4
+  },
+  {
+    "code": "SB",
+    "name": "South Bismarck",
+    "lat": -5.32,
+    "lon": 148.4,
+    "near": "NB",
+    "bearing": 108,
+    "speed": 9.0
+  },
+  {
+    "code": "SS",
+    "name": "Solomon Sea",
+    "lat": -6.99,
+    "lon": 152.8,
+    "near": "WL",
+    "bearing": 230,
+    "speed": 1.3
+  },
+  {
+    "code": "NB",
+    "name": "North Bismarck",
+    "lat": -1.89,
+    "lon": 146.29,
+    "near": "SB",
+    "bearing": 267,
+    "speed": 14.4
+  },
+  {
+    "code": "NH",
+    "name": "New Hebrides",
+    "lat": -17.18,
+    "lon": 170.38,
+    "near": "AU",
+    "bearing": 257,
+    "speed": 10.6
+  },
+  {
+    "code": "CA",
+    "name": "Caribbean",
+    "lat": 15.16,
+    "lon": -64.64,
+    "near": "NA",
+    "bearing": 83,
+    "speed": 1.8
+  },
+  {
+    "code": "CO",
+    "name": "Cocos",
+    "lat": 8.48,
+    "lon": -96.64,
+    "near": "NZ",
+    "bearing": 354,
+    "speed": 4.7
+  },
+  {
+    "code": "OK",
+    "name": "Okhotsk",
+    "lat": 54.27,
+    "lon": 150.95,
+    "near": "NA",
+    "bearing": 107,
+    "speed": 0.5
+  },
+  {
+    "code": "JF",
+    "name": "Juan de Fuca",
+    "lat": 45.66,
+    "lon": -127.75,
+    "near": "PA",
+    "bearing": 111,
+    "speed": 5.6
+  },
+  {
+    "code": "AP",
+    "name": "Altiplano",
+    "lat": -16.39,
+    "lon": -70.09,
+    "near": "SA",
+    "bearing": 64,
+    "speed": 1.2
+  },
+  {
+    "code": "ND",
+    "name": "North Andes",
+    "lat": 6.55,
+    "lon": -74.93,
+    "near": "SA",
+    "bearing": 75,
+    "speed": 0.9
+  },
+  {
+    "code": "ON",
+    "name": "Okinawa",
+    "lat": 30.37,
+    "lon": 130.56,
+    "near": "PS",
+    "bearing": 138,
+    "speed": 6.8
+  },
+  {
+    "code": "PS",
+    "name": "Philippine Sea",
+    "lat": 18.68,
+    "lon": 134.25,
+    "near": "SU",
+    "bearing": 291,
+    "speed": 8.8
+  },
+  {
+    "code": "AM",
+    "name": "Amur",
+    "lat": 47.07,
+    "lon": 130.39,
+    "near": "EU",
+    "bearing": 113,
+    "speed": 1.0
+  },
+  {
+    "code": "CL",
+    "name": "Caroline",
+    "lat": 3.74,
+    "lon": 139.7,
+    "near": "PA",
+    "bearing": 111,
+    "speed": 0.9
+  },
+  {
+    "code": "MA",
+    "name": "Mariana",
+    "lat": 18.5,
+    "lon": 146.21,
+    "near": "PA",
+    "bearing": 95,
+    "speed": 6.1
+  },
+  {
+    "code": "FT",
+    "name": "Futuna",
+    "lat": -14.81,
+    "lon": -178.46,
+    "near": "PA",
+    "bearing": 92,
+    "speed": 4.4
+  },
+  {
+    "code": "SC",
+    "name": "Scotia",
+    "lat": -57.08,
+    "lon": -53.22,
+    "near": "AN",
+    "bearing": 276,
+    "speed": 1.3
+  },
+  {
+    "code": "SL",
+    "name": "Shetland",
+    "lat": -62.18,
+    "lon": -60.42,
+    "near": "AN",
+    "bearing": 333,
+    "speed": 1.0
+  },
+  {
+    "code": "AS",
+    "name": "Aegean Sea",
+    "lat": 36.96,
+    "lon": 25.18,
+    "near": "AF",
+    "bearing": 204,
+    "speed": 3.7
+  },
+  {
+    "code": "AT",
+    "name": "Anatolia",
+    "lat": 37.66,
+    "lon": 33.0,
+    "near": "EU",
+    "bearing": 273,
+    "speed": 1.6
+  },
+  {
+    "code": "YA",
+    "name": "Yangtze",
+    "lat": 26.85,
+    "lon": 115.09,
+    "near": "EU",
+    "bearing": 110,
+    "speed": 1.4
+  },
+  {
+    "code": "BU",
+    "name": "Burma",
+    "lat": 12.96,
+    "lon": 93.65,
+    "near": "IN",
+    "bearing": 334,
+    "speed": 0.6
+  },
+  {
+    "code": "RI",
+    "name": "Rivera",
+    "lat": 20.43,
+    "lon": -107.71,
+    "near": "PA",
+    "bearing": 110,
+    "speed": 6.1
+  },
+  {
+    "code": "BH",
+    "name": "Birds Head",
+    "lat": -2.24,
+    "lon": 133.73,
+    "near": "BS",
+    "bearing": 252,
+    "speed": 6.9
+  },
+  {
+    "code": "MS",
+    "name": "Molucca Sea",
+    "lat": 0.22,
+    "lon": 121.77,
+    "near": "BS",
+    "bearing": 60,
+    "speed": 2.8
+  },
+  {
+    "code": "BS",
+    "name": "Banda Sea",
+    "lat": -4.44,
+    "lon": 129.16,
+    "near": "MS",
+    "bearing": 22,
+    "speed": 7.8
+  },
+  {
+    "code": "MN",
+    "name": "Manus",
+    "lat": -3.47,
+    "lon": 150.42,
+    "near": "NB",
+    "bearing": 104,
+    "speed": 4.5
+  },
+  {
+    "code": "CR",
+    "name": "Conway Reef",
+    "lat": -18.33,
+    "lon": 174.86,
+    "near": "AU",
+    "bearing": 257,
+    "speed": 4.1
+  },
+  {
+    "code": "BR",
+    "name": "Balmoral Reef",
+    "lat": -14.99,
+    "lon": 175.12,
+    "near": "PA",
+    "bearing": 132,
+    "speed": 2.2
+  },
+  {
+    "code": "EA",
+    "name": "Easter",
+    "lat": -25.09,
+    "lon": -114.13,
+    "near": "PA",
+    "bearing": 82,
+    "speed": 7.2
+  },
+  {
+    "code": "JZ",
+    "name": "Juan Fernandez",
+    "lat": -33.35,
+    "lon": -110.87,
+    "near": "NZ",
+    "bearing": 332,
+    "speed": 7.6
+  },
+  {
+    "code": "GP",
+    "name": "Galapagos",
+    "lat": 1.71,
+    "lon": -101.56,
+    "near": "NZ",
+    "bearing": 343,
+    "speed": 3.1
+  },
+  {
+    "code": "SW",
+    "name": "Sandwich",
+    "lat": -57.88,
+    "lon": -27.29,
+    "near": "SA",
+    "bearing": 85,
+    "speed": 7.6
+  },
+  {
+    "code": "PM",
+    "name": "Panama",
+    "lat": 8.92,
+    "lon": -78.97,
+    "near": "CA",
+    "bearing": 0,
+    "speed": 1.1
+  }
+]
