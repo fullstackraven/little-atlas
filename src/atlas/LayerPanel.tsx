@@ -1,18 +1,19 @@
 import { modelId, passage } from '../narration/ids'
 import { Text } from './Measure'
-import { X } from 'lucide-react'
+import { ModelCard, type CardState } from './ModelCard'
 import { useEffect, useRef } from 'react'
 import { anchor, type Sample } from '../globe/section'
 import { layers, modelNote } from './geology'
 import { voice, Listen } from './Reading'
-import './layers.css'
 
 export function LayerPanel({
+  card,
   sample,
   select,
   close,
   exit,
 }: {
+  card: CardState
   sample?: Sample
   select: (hit: Sample) => void
   close: () => void
@@ -24,22 +25,13 @@ export function LayerPanel({
     if (layer) body.current?.focus({ preventScroll: true })
   }, [layer])
   return (
-    <aside
-      className="strata"
-      aria-label="Earth’s Interior"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') (layer ? close : exit)()
-      }}
+    <ModelCard
+      card={card}
+      title="Earth’s Interior"
+      name={layer?.name}
+      exit={exit}
+      close={layer ? close : undefined}
     >
-      <div className="strata-head">
-        <strong>{layer?.name ?? 'Earth’s Interior'}</strong>
-        <button onClick={exit}>Exit model</button>
-        {layer && (
-          <button aria-label="Close layer" onClick={close}>
-            <X size={20} />
-          </button>
-        )}
-      </div>
       {layer ? (
         <div className="layer-copy" ref={body} tabIndex={0} key={layer.name}>
           <Listen id={passage(modelId('layer', sample.index))} />
@@ -79,6 +71,6 @@ export function LayerPanel({
           <small>{modelNote}</small>
         </>
       )}
-    </aside>
+    </ModelCard>
   )
 }

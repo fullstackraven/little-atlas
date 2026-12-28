@@ -1,3 +1,4 @@
+import { pickWorld, visibleWorlds, type Tag } from './solarView'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
@@ -301,18 +302,11 @@ export default function Solar({ earth, state: s }: SceneProps) {
           e.material.uniforms.baseMap.value
       spots.push({ i, p: body.position.clone(), r })
     }
-    spots.sort((a, b) => b.p.z - a.p.z)
-    const visible = spots.filter(
-      ({ p }, i) =>
-        !spots
-          .slice(0, i)
-          .some((b) => Math.hypot(p.x - b.p.x, p.y - b.p.y) < b.r),
-    )
-    s.hit.current = (x, y) =>
-      visible
-        .map((b) => ({ i: b.i, d: Math.hypot(x - b.p.x, y - b.p.y) - b.r }))
-        .filter((b) => b.d < 18)
-        .sort((a, b) => a.d - b.d)[0]?.i
+    const visible = visibleWorlds(spots)
+    const labels: Tag[] = []
+    // Labels stay transparent to drags. Pick their rendered positions through
+    // the same gesture discriminator as the planets.
+    s.hit.current = (x, y) => pickWorld(visible, labels, x, y)
     if (stage.pair > 0.96 && reveal < 0.08 && s.labelsOn && s.flags[1])
       for (const { i, p, r } of visible)
         if (i === 3 || i === 10)
@@ -324,19 +318,38 @@ export default function Solar({ earth, state: s }: SceneProps) {
           (s.flags[1] && s.selected === undefined && focus < 0.2)
         ) {
           const above = p.y > center.y || s.selected === i
-          for (const side of above ? [1, -1] : [-1, 1]) {
-            const tag = p.clone().add(new Vector3(0, (r + 15) * side, 0))
+          const half = Math.max(23, (worlds[i]?.length ?? 5) * 4 + 8)
+          const dy = (r + 15) * (above ? 1 : -1)
+          const offsets = [
+            [0, dy],
+            [0, -dy],
+          ]
+          // A magnified Moon can be close enough to Earth to crowd both
+          // vertical positions. Keep its name beside the disc in that case.
+          if (i === 10 && r >= 10)
+            offsets.push([half + r + 5, 0], [-half - r - 5, 0])
+          for (const [dx, y] of offsets) {
+            const tag = p.clone().add(new Vector3(dx, y, 0))
             if (
               visible.some(
                 (b) =>
                   b.i !== i &&
-                  Math.abs(b.p.x - tag.x) < b.r + 25 &&
-                  Math.abs(b.p.y - tag.y) < b.r + 10,
+                  Math.hypot(
+                    Math.max(0, Math.abs(b.p.x - tag.x) - half),
+                    Math.max(0, Math.abs(b.p.y - tag.y) - 10),
+                  ) < b.r,
               )
             )
               continue
-            show(i, tag)
-            break
+            const point = show(i, tag)
+            if (point) {
+              labels.push({
+                ...point,
+                i,
+                half,
+              })
+              break
+            }
           }
         }
       }

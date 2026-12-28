@@ -59,6 +59,7 @@ export function tags(s: Exhibit) {
     if (!arrow.hidden) arrow.style.transform = 'rotate(' + angle + 'rad)'
     ;(node.firstElementChild as HTMLElement).hidden = !text
     occupied.push([x, y])
+    return { x, y: -y }
   }
 }
 const anchors = plates.map((p) => {

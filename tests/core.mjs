@@ -1119,3 +1119,119 @@ test('journey holds the Earth and Moon before automatic playback and honors paus
     assert.equal(playing(wanted, duration, ...rest), false)
   }
 })
+
+import { SolarView, pickWorld, visibleWorlds } from '../src/globe/solarView.ts'
+import { Vector2 } from 'three'
+
+test('solar zoom holds its anchor through damping, pans in pixels and orbits around the region', () => {
+  const view = new SolarView()
+  view.frame(0, 70, 180)
+  const q = orientation(models.solar)
+  const mercury = orbit(1, 0).multiplyScalar(0.89).applyQuaternion(q)
+  const region = new Vector2(mercury.x, mercury.y)
+  const anchor = region.clone().multiplyScalar(180).add(view.center)
+  view.zoomAt(anchor, 1, 10)
+  view.step(0.25)
+  assert.ok(
+    view.offset.clone().addScaledVector(region, 3.25).distanceTo(region) < 1e-9,
+  )
+  view.step(1)
+  view.pan(-region.x * 180, -region.y * 180, 10)
+  view.step(1)
+  assert.ok(view.offset.clone().addScaledVector(region, 10).length() < 1e-9)
+  const turned = orientation({ lat: 43, lon: 22 })
+  view.rotate(q, turned, 10)
+  view.step(1)
+  const rotated = orbit(1, 0).applyQuaternion(turned).multiplyScalar(8.9)
+  assert.ok(view.offset.distanceTo(new Vector2(-rotated.x, -rotated.y)) < 1e-8)
+  view.zoomAt(anchor, 10, 1)
+  view.step(1)
+  assert.equal(view.offset.length(), 0)
+})
+
+test('solar picking prioritizes front surfaces, visible names and the nearest small world', () => {
+  const worlds = visibleWorlds([
+    { i: 3, p: new Vector3(0, 0, 10), r: 10 },
+    { i: 10, p: new Vector3(16, 0, 0), r: 3 },
+    { i: 1, p: new Vector3(45, 0, 0), r: 6 },
+    { i: 9, p: new Vector3(3, 0, -15), r: 4 },
+  ])
+  assert.deepEqual(
+    worlds.map((b) => b.i),
+    [3, 10, 1],
+  )
+  const labels = [{ i: 10, x: 19, y: 20, half: 24 }]
+  assert.equal(pickWorld(worlds, labels, 9, 0), 3)
+  assert.equal(pickWorld(worlds, labels, 12, 0), 10)
+  assert.equal(pickWorld(worlds, labels, 36, 17), 10)
+  assert.equal(pickWorld(worlds, labels, 37, 0), 1)
+  assert.equal(pickWorld(worlds, labels, 67, 0), 1)
+  assert.equal(pickWorld(worlds, labels, 86, 0), undefined)
+})
+
+test('only deliberate scene gestures minimize the card and reset restores the solar overview', (t) => {
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const el = new EventTarget()
+  el.setPointerCapture = () => {}
+  el.getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: 400,
+    height: 800,
+  })
+  const event = (type, id, x, y) =>
+    el.dispatchEvent(
+      Object.assign(new Event(type), {
+        button: 0,
+        pointerId: id,
+        clientX: x,
+        clientY: y,
+      }),
+    )
+  let selected = false
+  const actions = []
+  const input = controls(
+    el,
+    new Mesh(),
+    new OrthographicCamera(),
+    () => {},
+    (reset) => actions.push(reset),
+    () => {},
+    () => () => assert.fail('unexpected tap'),
+    () => selected,
+  )
+  const tick = () => input.step(0.04, true, false)
+  input.visit(models.solar)
+  input.solar.frame(0, 70, 180)
+  tick()
+  el.dispatchEvent(
+    Object.assign(new Event('wheel'), {
+      deltaY: 1,
+      clientX: 200,
+      clientY: 330,
+    }),
+  )
+  event('pointerdown', 1, 180, 330)
+  event('pointermove', 1, 183, 330)
+  event('pointerdown', 2, 220, 330)
+  event('pointermove', 2, 221, 330)
+  assert.deepEqual(actions, [])
+  event('pointermove', 2, 300, 330)
+  event('pointermove', 1, 150, 330)
+  event('pointerup', 2, 300, 330)
+  event('pointerup', 1, 150, 330)
+  assert.deepEqual(actions, [false])
+  assert.ok(tick() > 3)
+  assert.ok(input.solar.offset.x > 0)
+  for (let i = 0; i < 22; i++) input.command('+')
+  assert.equal(tick(), 24)
+  input.command('Home')
+  assert.equal(tick(), 1)
+  assert.equal(input.solar.offset.length(), 0)
+  assert.equal(actions.at(-1), true)
+  selected = true
+  for (let i = 0; i < 14; i++) input.command('+')
+  assert.equal(tick(), 5)
+  input.dispose()
+})

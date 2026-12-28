@@ -126,3 +126,96 @@
     background: var(--paper);
   }
 }
+
+.strata,
+.model-info {
+  transition:
+    opacity 220ms ease,
+    transform 240ms ease,
+    visibility 0s;
+}
+.strata {
+  transform-origin: bottom right;
+  overscroll-behavior: contain;
+}
+.strata-head button {
+  flex-shrink: 0;
+  min-width: 44px;
+}
+.strata-head strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.model-info.round,
+.journey-controls {
+  position: absolute;
+  right: var(--side);
+  bottom: calc(var(--dock) + 80px);
+}
+.model-info.round {
+  width: 48px;
+  height: 48px;
+  color: white;
+  border: 1px solid #ffffff54;
+}
+.journey-controls {
+  display: flex;
+  gap: 8px;
+}
+.journey-controls button {
+  border-radius: 24px;
+  background: #1d3855ed;
+  padding: 0 16px;
+  font-weight: 800;
+}
+.strata[inert],
+.model-info.round[inert] {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(24px, 12px) scale(0.91);
+  transition-delay: 0s, 0s, 240ms;
+}
+.model-info.round[inert] {
+  transform: translate(-10px, -6px) scale(0.83);
+}
+[data-reduced='true'] :is(.strata, .model-info.round) {
+  transition: none;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .model-info.round {
+    bottom: calc(var(--dock) + 64px);
+  }
+  .strata .strata-head {
+    flex-wrap: nowrap;
+  }
+  .strata-head button:first-of-type {
+    max-width: 76px;
+    line-height: 1.15;
+  }
+  .strata.exhibit {
+    width: min(42vw, 340px);
+  }
+  .strata.exhibit .science-note select {
+    min-width: 110px;
+  }
+  .strata-head strong {
+    line-height: 1.1;
+  }
+  .strata-head:has(button:nth-of-type(3)) strong {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 320px) {
+  .model-info.round {
+    right: calc(var(--side) + 56px);
+  }
+}
+@media (max-width: 370px) {
+  .strata-head {
+    padding-inline: 10px 4px;
+  }
+  .strata-head button {
+    font-size: 12px;
+  }
+}

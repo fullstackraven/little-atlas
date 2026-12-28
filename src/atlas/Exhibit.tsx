@@ -1,7 +1,8 @@
 import { modelId, passage } from '../narration/ids'
 import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
-import { X, ChevronRight } from 'lucide-react'
+import { ModelCard, type CardState } from './ModelCard'
+import { ChevronRight } from 'lucide-react'
 import type { Vector3 } from 'three'
 import { plates, readings, lessons, type Mode } from './science'
 import { Listen, voice } from './Reading'
@@ -26,6 +27,7 @@ export function useExhibit(
   active: boolean,
   prefs: Preferences,
   exit: () => void,
+  card: CardState,
 ) {
   const [selected, select] = useState<number>()
   const [flags, set] = useState([true, true, false])
@@ -64,16 +66,21 @@ export function useExhibit(
   const reduced = !!prefs.reduced
   function choose(i?: number) {
     if (leaving) return
+    if (i !== undefined && selected === i) {
+      card.setCollapsed(false)
+      return
+    }
     if (i !== undefined) voice.prepare()
+    card.setCollapsed(false)
     select(i)
     if (mode === 'solar') {
-      if (i !== undefined || selected !== undefined)
-        aim.current?.(i === undefined ? 46 : i === 6 ? 23 : 6, 0, 1)
+      aim.current?.(i === undefined ? 46 : i === 6 ? 23 : 6, 0, 1)
       setArrived(true)
     }
   }
   return {
     mode,
+    card,
     selected,
     aim,
     choose,
@@ -124,33 +131,23 @@ export function ExhibitPanel({
   if (!m) return null
   const entry = s.entry
   const list = readings[m]
-  return (
-    <aside
-      className="strata exhibit"
-      aria-label={lessons.find((t) => t.id === m)?.title}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          if (entry) s.choose()
-          else s.finish()
-        }
-      }}
-    >
-      <div className="strata-head">
-        <strong>{entry?.name ?? lessons.find((t) => t.id === m)?.title}</strong>
-        <button onClick={s.finish}>
-          {m === 'solar' ? 'Return to Earth' : 'Exit model'}
-        </button>
-        {entry && (
-          <button
-            aria-label={
-              m === 'solar' ? 'Back to overview' : 'Close information'
-            }
-            onClick={() => s.choose()}
-          >
-            <X size={20} />
-          </button>
-        )}
+  if (m === 'solar' && (!s.arrived || s.leaving))
+    return s.leaving ? null : (
+      <div className="journey-controls">
+        <button onClick={s.finish}>Return to Earth</button>
+        <button onClick={() => s.setArrived(true)}>Skip</button>
       </div>
+    )
+  return (
+    <ModelCard
+      exhibit
+      card={s.card}
+      title={lessons.find((t) => t.id === m)!.title}
+      name={entry?.name}
+      solar={m === 'solar'}
+      exit={s.finish}
+      close={entry ? () => s.choose() : undefined}
+    >
       {entry ? (
         <div className="layer-copy" tabIndex={0} key={entry.name}>
           <Listen
@@ -187,12 +184,6 @@ export function ExhibitPanel({
               const blocked = i === 1 && m !== 'field' && !s.labelsOn
               if (blocked) return null
               const motion = m === 'solar' && i === 2
-              if (motion && !s.arrived && !s.leaving)
-                return (
-                  <button key={label} onClick={() => s.setArrived(true)}>
-                    Skip
-                  </button>
-                )
               return (
                 <button
                   key={label}
@@ -248,6 +239,6 @@ export function ExhibitPanel({
           </div>
         </>
       )}
-    </aside>
+    </ModelCard>
   )
 }
