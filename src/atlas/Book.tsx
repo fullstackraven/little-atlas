@@ -30,7 +30,11 @@ export function Back({
   open,
 }: Pick<BookProps, 'open'> & { name: string }) {
   return (
-    <button className="back" onClick={() => open()}>
+    <button
+      className="back"
+      aria-label={'Back to ' + name}
+      onClick={() => open()}
+    >
       <ChevronLeft size={19} />
       {name}
     </button>

@@ -1,6 +1,11 @@
+import type { Overlay } from '../globe/overlays.ts'
 import { concepts, type Concept } from './concepts.ts'
 import { world, countries, type Entry, type Target } from './knowledge.ts'
-export type Trip = Target & { name?: string; compass?: boolean }
+export type Trip = Target & {
+  name?: string
+  compass?: boolean
+  overlay?: Overlay
+}
 export type Section = {
   title: string
   text: string
@@ -15,10 +20,29 @@ export type Topic = {
   sections: Section[]
   trip: Trip
 }
+const guides: Partial<Record<Concept, Overlay>> = {
+  Equator: 'equator',
+  'Northern Hemisphere': 'northSouth',
+  'Southern Hemisphere': 'northSouth',
+  'Eastern Hemisphere': 'eastWest',
+  'Western Hemisphere': 'eastWest',
+  'Prime Meridian': 'grid',
+  Latitude: 'grid',
+  Longitude: 'grid',
+  'Earth’s axis': 'axis',
+  'Earth’s rotation': 'axis',
+}
+const guide = (overlay: Overlay): Trip => ({
+  overlay,
+  lat: overlay === 'axis' ? 24 : 6,
+  lon: overlay === 'eastWest' ? 0 : -12,
+  zoom: 1,
+  style: 'basic',
+})
 const idea = (title: Concept, trip?: Trip) => ({
   title,
   text: concepts[title],
-  trip,
+  trip: trip ?? (guides[title] ? guide(guides[title]) : undefined),
 })
 const feature = (entry: Entry): Section => ({
   entry,
@@ -109,7 +133,7 @@ export const topics: Topic[] = [
     summary: 'Divide the globe with invisible lines.',
     intro:
       'A hemisphere is half a ball. We can divide Earth into halves in different ways. The lines are guides we imagine, so you would never trip over one.',
-    trip: { ...home, lat: 0 },
+    trip: guide('northSouth'),
     sections: [
       idea('Equator'),
       idea('Northern Hemisphere'),
@@ -170,7 +194,7 @@ export const topics: Topic[] = [
     summary: 'One spin makes a day. One trip makes a year.',
     intro:
       'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins in place as it follows the path.',
-    trip: home,
+    trip: guide('axis'),
     sections: [
       idea('Earth’s rotation'),
       idea('Day and night'),
@@ -188,7 +212,7 @@ export const topics: Topic[] = [
     summary: 'Compare a round globe with a flat map.',
     intro:
       'A map shows a place from above. A globe keeps Earth’s round shape. A flat map can show the whole world at once.',
-    trip: home,
+    trip: guide('grid'),
     sections: [
       {
         title: 'Try flattening an orange peel',

@@ -1,3 +1,4 @@
+import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
 import type { StyleId } from './styles'
@@ -51,6 +52,24 @@ fetch(import.meta.env.BASE_URL + 'regions.bin')
   })
 
 import type { Trip } from '../atlas/topics'
+const tag = (name: string, lat: number, lon: number) => ({
+  name,
+  point: position(lat, lon),
+})
+const belt = tag('Equator', 0, -16)
+const guideLabels = {
+  none: [],
+  equator: [belt],
+  northSouth: [belt, tag('North', 32, -12), tag('South', -32, -12)],
+  eastWest: [
+    tag('East', 0, 35),
+    tag('West', 0, -35),
+    tag('Prime Meridian', 20, 0),
+    tag('180°', 20, 180),
+  ],
+  grid: [belt, tag('Prime Meridian', 35, 0)],
+  axis: [tag('North Pole', 90, 0), tag('South Pole', -90, 0)],
+}
 type Props = {
   trip?: Trip
   prefs: Preferences
@@ -152,6 +171,7 @@ function Earth({
       blend: { value: 1 },
       atlas: { value: base },
       oldAtlas: { value: base },
+      diagram: { value: 0 },
       outlines: { value: 0 },
     }),
     [base, relief, edges, water, detail],
@@ -189,6 +209,7 @@ function Earth({
   useEffect(() => {
     if (trip) input.current?.visit(trip)
   }, [trip, input])
+  const guides = guideLabels[prefs.overlay]
   const destination = useMemo(
     () => (trip?.name ? position(trip.lat, trip.lon) : null),
     [trip],
@@ -199,7 +220,10 @@ function Earth({
       priority.unshift(selected)
     const entries = prefs.style === 'countries' ? countryLabels : labels
     return prefs.mode === 'always'
-      ? [...priority, ...[...entries.keys()].filter((i) => !revealed.has(i))]
+      ? [
+          ...priority,
+          ...[...entries.keys()].filter((i) => !priority.includes(i)),
+        ]
       : priority
   }, [revealed, prefs.style, prefs.mode, selected])
   useFrame(({ size }, delta) => {
@@ -214,13 +238,14 @@ function Earth({
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     if (appearance.update(mesh, dt, reduced)) invalidate()
+    mesh.material.uniforms.diagram.value = overlayIds.indexOf(prefs.overlay)
     mesh.material.uniforms.magnification.value = zoom
     mesh.material.uniforms.outlines.value = +prefs.outlines
     const compass = el.parentElement!.querySelector<HTMLElement>('.dial')
     if (compass) {
       const angle = northAngle(mesh.quaternion)
       compass.style.transform = 'rotate(' + (angle ?? 0) + 'rad)'
-      compass.style.visibility = angle === null ? 'hidden' : 'visible'
+      compass.style.visibility = angle === null ? 'hidden' : ''
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
     const more = el.parentElement!.querySelector<HTMLElement>('.more')
@@ -242,6 +267,26 @@ function Earth({
         occupied.push([x, y - 21, 94])
       }
     }
+    const guideNodes = el.querySelectorAll<HTMLElement>('.guide-label')
+    guideNodes.forEach((node, i) => {
+      const { point } = guides[i]
+      const local = point.clone().applyQuaternion(mesh.quaternion)
+      if (local.z < 0.27) {
+        node.hidden = true
+        return
+      }
+      const r = radius * appearance.distance(point, mesh)
+      const x = layout.x + local.x * r,
+        y = -layout.y - local.y * r
+      node.hidden =
+        Math.abs(x) > size.width / 2 - 48 ||
+        Math.abs(y) > size.height / 2 - 24 ||
+        occupied.some(([a, b]) => Math.abs(x - a) < 105 && Math.abs(y - b) < 42)
+      if (!node.hidden) {
+        node.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+        occupied.push([x, y, 48])
+      }
+    })
     const font = Math.max(10, Math.min(16, 10 + radius * 0.012))
     const nodes = el.querySelectorAll<HTMLElement>('.place')
     // Newest selection gets first choice of space. Hidden anchors stay selected.
@@ -315,6 +360,12 @@ function Earth({
   })
   return (
     <mesh ref={earth} geometry={geometry}>
+      {prefs.overlay === 'axis' && (
+        <mesh>
+          <cylinderGeometry args={[0.008, 0.008, 2.39, 12]} />
+          <meshBasicMaterial color="#ffcd6b" />
+        </mesh>
+      )}
       <shaderMaterial {...{ uniforms, fragmentShader, vertexShader }} />
     </mesh>
   )
@@ -438,6 +489,12 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             { length: prefs.style === 'countries' ? 42 : labels.length },
             (_, i) => <span hidden key={i} className="place" />,
           )}
+        {prefs.mode !== 'off' &&
+          guideLabels[prefs.overlay].map(({ name }) => (
+            <span className="guide-label" key={name} hidden>
+              {name}
+            </span>
+          ))}
         {trip?.name && prefs.mode !== 'off' && (
           <span hidden className="pin">
             {trip.name}

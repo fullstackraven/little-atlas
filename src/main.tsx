@@ -1,3 +1,9 @@
+import {
+  overlays,
+  overlayIds,
+  effectiveOverlay,
+  type Overlay,
+} from './globe/overlays'
 import { Discover } from './atlas/Discover'
 import { Learn } from './atlas/Book'
 import { voice } from './atlas/Reading'
@@ -29,7 +35,9 @@ const tabs = [
   ['Discover', Telescope],
 ] as const
 
-type Toggle = (key: Exclude<keyof Preferences, 'mode' | 'style'>) => void
+type Toggle = (
+  key: Exclude<keyof Preferences, 'mode' | 'style' | 'overlay'>,
+) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
   ['speak', 'Speak geographic names'],
@@ -96,7 +104,9 @@ function Secondary({
   prefs,
   toggle,
   choose,
+  overlay,
 }: Options & {
+  overlay: (key: Overlay) => void
   choose: (mode: Mode) => void
   page: Page
   go: (p: Page) => void
@@ -106,7 +116,11 @@ function Secondary({
       <div className="heading">
         <button
           aria-label="Back"
-          onClick={() => go(page === 'About' ? 'Settings' : 'Explore')}
+          onClick={() =>
+            history.state?.parent !== undefined
+              ? history.back()
+              : go(page === 'About' ? 'Settings' : 'Explore')
+          }
         >
           <ChevronLeft />
         </button>
@@ -149,6 +163,20 @@ function Secondary({
               ))}
             </section>
           ))}
+          <fieldset>
+            <legend>Educational overlays</legend>
+            {overlayIds.map((key) => (
+              <label key={key} className="row">
+                <span>{overlays[key]}</span>
+                <input
+                  type="radio"
+                  name="overlay"
+                  checked={prefs.overlay === key}
+                  onChange={() => overlay(key)}
+                />
+              </label>
+            ))}
+          </fieldset>
           <h3>General</h3>
           <button className="row" onClick={() => go('About')}>
             <Info />
@@ -261,11 +289,15 @@ function App() {
   useEffect(() => save(saved), [saved])
   const prefs = {
     ...saved,
+    overlay: effectiveOverlay(saved.overlay, trip),
     style: trip?.style ?? saved.style,
     compass: trip?.compass ?? saved.compass,
     reduced: saved.reduced ?? system,
   }
-  const toggle: Toggle = (k) => set({ ...saved, [k]: !prefs[k] })
+  const toggle: Toggle = (k) => {
+    if (k === 'compass' && trip?.compass) travel(undefined)
+    set({ ...saved, [k]: !saved[k] })
+  }
   return (
     <>
       <main
@@ -290,7 +322,7 @@ function App() {
         />
         {explore && trip && (
           <button className="travel" onClick={() => travel(undefined)}>
-            <X size={18} /> End visit
+            <X size={18} /> {trip.overlay ? 'End guide' : 'End visit'}
           </button>
         )}
         <header>
@@ -319,7 +351,12 @@ function App() {
           <Discover key={id} {...{ id, open, visit }} />
         ) : (
           <Secondary
-            {...{ page, go, prefs, toggle }}
+            {...{ page, go, toggle }}
+            prefs={{ ...prefs, overlay: saved.overlay, compass: saved.compass }}
+            overlay={(key) => {
+              travel(undefined)
+              set({ ...saved, overlay: key })
+            }}
             choose={(mode) => set({ ...saved, mode })}
           />
         )}

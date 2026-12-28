@@ -379,3 +379,17 @@ main.book {
   font-size: 14px;
   white-space: nowrap;
 }
+.guide-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background: #14283fe0;
+  color: #ffefb1;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 900;
+  pointer-events: none;
+}
