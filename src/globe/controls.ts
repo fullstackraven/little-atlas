@@ -1,3 +1,4 @@
+import { turnVolcano } from './volcanoFlight.ts'
 import { SolarView, overviewLimit, focusLimit } from './solarView.ts'
 import { Flight, orientation } from './travel.ts'
 import type { Trip } from '../atlas/topics'
@@ -74,7 +75,10 @@ export function controls(
     if (flight) {
       flight.cancel()
       flight = undefined
-      target = saved ? Math.min(modelZoom, zoom) : zoom
+      if (volcano() && current) {
+        q.copy(orientation(current))
+        zoom = target = 1
+      } else target = saved ? Math.min(modelZoom, zoom) : zoom
     }
     pivot = undefined
     goal = null
@@ -99,11 +103,16 @@ export function controls(
     draw()
   }
   function rotate(x: number, y: number) {
+    if (volcano()) {
+      turnVolcano(q, x, y)
+      draw()
+      return
+    }
     const before = space() ? q.clone() : undefined
     q.premultiply(new Quaternion().setFromAxisAngle(X, y))
       .premultiply(new Quaternion().setFromAxisAngle(Y, x))
       .normalize()
-    if (before && !volcano()) solar.rotate(before, q, target)
+    if (before) solar.rotate(before, q, target)
     draw()
   }
   function command(key: string) {

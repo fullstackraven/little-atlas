@@ -1,10 +1,11 @@
 import { diagramShader } from './overlays'
 export const vertexShader = `
+ uniform mat3 sectionFrame;
  attribute vec2 centerUV;
  varying vec2 mapUV, faceUV;
  varying vec3 facing, facet, east, north, localPosition;
  void main(){
-  localPosition=position;
+  localPosition=sectionFrame*position;
   mapUV=uv;
   faceUV=centerUV;
   vec3 radial=normalize(position);

@@ -9,16 +9,8 @@ import {
 import { ease } from './journey.ts'
 import { cameraDepth } from './zoom.ts'
 
-export const arrival = 7.6,
-  eruptionDuration = 10
-export function stages(seconds: number) {
-  return {
-    open: ease((seconds - 1.45) / 1.15),
-    approach: ease((seconds - 3.65) / 2.1),
-    horizon: ease((seconds - 5.45) / 1.65),
-    reveal: ease((seconds - 5.4) / (arrival - 5.4)),
-  }
-}
+import { surfaceY as base, edge, earthRadii } from './volcanoFlight.ts'
+export const eruptionDuration = 10
 export function eruption(seconds: number) {
   return {
     rise: ease(seconds / 3),
@@ -30,9 +22,7 @@ export function eruption(seconds: number) {
 
 const { PI, sin, cos } = Math
 const turn = 2 * PI
-const edge = 0.54
 const rim = 0.134
-const base = -0.19
 const bottom = -0.76
 function polar(r: number, a: number, y: number) {
   return new Vector3(r * cos(a), y, r * sin(a))
@@ -97,10 +87,24 @@ class Surface {
         }
       }
   }
-  finish() {
+  finish(terrain = false) {
     const g = new BufferGeometry()
     g.setAttribute('position', new Float32BufferAttribute(this.points, 3))
-    g.setAttribute('color', new Float32BufferAttribute(this.colors, 3))
+    // Feather distant detail into the planetary cut faces during approach.
+    if (terrain) {
+      const rgba = []
+      for (let i = 0; i < this.points.length; i += 3) {
+        const r = Math.hypot(this.points[i], this.points[i + 2])
+        const fade = Math.max((r - 16) / 13, (-this.points[i + 1] - 7) / 7)
+        rgba.push(
+          this.colors[i],
+          this.colors[i + 1],
+          this.colors[i + 2],
+          1 - ease(fade),
+        )
+      }
+      g.setAttribute('color', new Float32BufferAttribute(rgba, 4))
+    } else g.setAttribute('color', new Float32BufferAttribute(this.colors, 3))
     g.setIndex(this.indices)
     g.computeVertexNormals()
     g.computeBoundingBox()
@@ -128,7 +132,8 @@ function wall(r: number, a: number, i: number) {
     return (
       bottom +
       ((base - bottom) * i) / 4 +
-      sin((i * PI) / 4) * (0.029 * sin(6 * r + a) + 0.015 * sin(12 * r + i))
+      sin((i * PI) / 4) *
+        (0.029 * sin(6 * r + a * Math.min(1, r * 3)) + 0.015 * sin(12 * r + i))
     )
   const u = (i - 4) / (stone.length - 4)
   return (
@@ -136,6 +141,68 @@ function wall(r: number, a: number, i: number) {
     (height(r, a) - base) *
       (u + sin(u * PI) * (0.055 * sin(7 * r + a) + 0.015 * sin(16 * r + i)))
   )
+}
+// Continue the exact edge of the summit mesh. The rolling ground behind the
+// peak falls away faster than the section faces to keep a low horizon.
+function extendCrust(crust: Surface, angle: (v: number) => number) {
+  const radius = (u: number) => 1 + 3 * u + 25 * u * u
+  function ground(r: number, a: number) {
+    const d = r - 1
+    const back = Math.max(0, -r * sin(a) - 1)
+    const hills =
+      (1 - Math.exp(-2 * d)) *
+      (0.09 + 0.034 * sin(4 * r + 3 * a) + 0.024 * cos(9 * a - 2 * r))
+    return base + hills - (d * d) / (2 * earthRadii) - 0.11 * back * back
+  }
+  crust.patch(54, 132, (u, v) => {
+    const a = angle(v),
+      r = radius(u),
+      y = ground(r, a)
+    return [
+      polar(r, a, y),
+      '#73974c',
+      0.94 + 0.12 * sin(3 * r + 5 * a) + 0.055 * cos(19 * a - 5 * r),
+    ]
+  })
+  for (const a of [edge, PI - edge]) {
+    for (let i = 0; i < 4; i++) {
+      crust.patch(54, 3, (u, v) => {
+        const r = radius(u),
+          lift = ground(r, a) - base
+        const height = (layer: number) => wall(r, a, layer) + lift
+        return [
+          polar(r, a, height(i) * (1 - v) + height(i + 1) * v),
+          stone[i],
+          0.77 + 0.24 * v,
+        ]
+      })
+    }
+    // Deeper beds continue under the storage pocket. No end cap or base.
+    const beds = [0, 0.19, 0.47, 0.83, 1.32, 2, 3, 5, 14]
+    const colors = [
+      '#a3694d',
+      '#754538',
+      '#93543d',
+      '#643a32',
+      '#784132',
+      '#a45135',
+      '#bc5530',
+      '#c45327',
+    ]
+    colors.forEach((paint, i) => {
+      crust.patch(84, 3, (u, v) => {
+        const r = u * 84 <= 30 ? (u * 84) / 30 : radius((u * 84 - 30) / 54)
+        const depth = beds[i] * (1 - v) + beds[i + 1] * v
+        const fold =
+          0.048 * sin(r * 3 + a + depth) * Math.min(1, depth * 4, 2 * r)
+        return [
+          polar(r, a, bottom + ground(Math.max(1, r), a) - base - depth + fold),
+          paint,
+          0.94 - 0.18 * v,
+        ]
+      })
+    })
+  }
 }
 export function buildVolcano() {
   const parts = Array.from({ length: 8 }, () => new Surface())
@@ -182,14 +249,8 @@ export function buildVolcano() {
         ]
       })
     }
-    if (i < 4)
-      crust.patch(100, 4, (u, v) => {
-        const a = angle(u),
-          y = wall(1, a, i) * (1 - v) + wall(1, a, i + 1) * v
-        return [polar(1, a, y), stone[i], 0.7 + 0.2 * v]
-      })
   }
-  crust.patch(1, 100, (u, v) => [polar(u, angle(v), bottom), '#533631'])
+  extendCrust(crust, angle)
   chamber.patch(30, 60, (u, v) => {
     const a = v * turn,
       b = PI * u,
@@ -264,7 +325,7 @@ export function buildVolcano() {
       ]
     })
   }
-  return parts.map((p) => p.finish())
+  return parts.map((p) => p.finish(p === crust))
 }
 
 export const anchors = [

@@ -1,31 +1,47 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { DoubleSide, Group, Matrix4, InstancedMesh, Vector3 } from 'three'
+import {
+  BufferGeometry,
+  DoubleSide,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshStandardMaterial,
+  InstancedMesh,
+  Vector3,
+} from 'three'
 import { unfold } from './Cutaway'
-import { opening } from './section'
+import { arrival, crustFrame, localToEarth, edge } from './volcanoFlight'
 import { tags, type SceneProps } from './ScienceScene'
 import {
   anchors,
-  arrival,
   buildVolcano,
   eruption,
   eruptionDuration,
   probeVolcano,
-  stages,
   vent,
 } from './volcanoModel'
 
-import { orientation } from './travel'
-import { models } from '../atlas/science'
-const homeOffset = orientation(models.volcano)
-  .invert()
-  .multiply(orientation({ lat: 16, lon: -8, zoom: 1 }))
+const earthToLocal = localToEarth.clone().invert()
+const sectionFrame = new Matrix4().makeRotationFromQuaternion(earthToLocal)
 
 export default function Volcano({ earth, state: s }: SceneProps) {
   const mountain = useRef<Group>(null)
   const bubbles = useRef<InstancedMesh>(null)
   const geometry = useMemo(buildVolcano, [])
   useEffect(() => () => geometry.forEach((g) => g.dispose()), [geometry])
+  // Keep the input controller's pose untouched while the globe is framed
+  // around the geological target instead of the planet center.
+  useLayoutEffect(() => {
+    const globe = earth.current!
+    globe.matrixAutoUpdate = false
+    globe.material.uniforms.sectionFrame.value.setFromMatrix4(sectionFrame)
+    return () => {
+      globe.material.uniforms.sectionFrame.value.identity()
+      globe.matrixAutoUpdate = true
+      globe.updateMatrix()
+    }
+  }, [earth])
   const clock = useRef({ entry: 0, show: 0 })
   const hit = useRef<{ index: number; point: Vector3 }>(undefined)
   const label = useRef({ matrix: new Matrix4(), index: -1, visible: false })
@@ -37,29 +53,39 @@ export default function Volcano({ earth, state: s }: SceneProps) {
     const t = clock.current
     const dt = Math.min(delta, 0.22)
     t.entry = s.arrived || s.reduced ? arrival : Math.min(arrival, t.entry + dt)
-    const phase = stages(t.entry)
+    const {
+      phase,
+      unit,
+      view,
+      mountain: offset,
+      planet,
+    } = crustFrame(t.entry, globe.quaternion)
     const radius = globe.scale.x
-    root.position.copy(globe.position)
-    root.quaternion.copy(globe.quaternion).multiply(homeOffset)
-    globe.visible = phase.horizon < 1
+    root.position.copy(globe.position).addScaledVector(offset, radius)
+    root.quaternion.copy(view)
+    root.scale.setScalar(radius * unit)
+    root.visible = phase.open === 1
+    const crust = root.children[7] as Mesh<BufferGeometry, MeshStandardMaterial>
+    crust.material.opacity = phase.detail
+    crust.visible = phase.detail > 0
+
+    // Once the coincident local cut faces cover the view the coarse globe
+    // contributes no further detail. The mountain never changes parents.
+    globe.visible = phase.scale < 42
     if (globe.visible) {
-      const cut = globe.getObjectByName('interior')
-      if (cut) {
-        cut.visible = phase.open > 0
-        const angle = opening * phase.open
-        globe.material.uniforms.cut.value = Math.tan(angle)
-        unfold(cut as Group, angle, -1)
-      }
-      // Approach the upper rim. Keep the growing mountain above the
-      // horizon as the planetary section passes below the camera.
-      const scale = 1 + phase.approach * 3
-      globe.scale.setScalar(radius * scale)
-      globe.position.y -=
-        radius * (phase.approach * (scale + 0.26) + phase.horizon * 2.8)
+      const cut = globe.getObjectByName('interior') as Group
+      cut.quaternion.copy(localToEarth)
+      cut.visible = phase.open > 0
+      const angle = (Math.PI / 2 - edge + 0.003) * phase.open
+      globe.material.uniforms.cut.value = Math.tan(angle)
+      unfold(cut, angle, -1)
+      globe.matrix.compose(
+        planet.multiplyScalar(radius).add(globe.position),
+        view.clone().multiply(earthToLocal),
+        new Vector3().setScalar(radius * phase.scale),
+      )
+      globe.matrixWorldNeedsUpdate = true
     }
-    root.visible = phase.reveal > 0
-    root.scale.setScalar(radius * phase.reveal)
-    root.position.y -= radius * 0.24 * (1 - phase.reveal)
     if (t.entry < arrival) invalidate()
     else if (!s.arrived) s.setArrived(true)
     if (!root.visible) return
@@ -142,6 +168,8 @@ export default function Volcano({ earth, state: s }: SceneProps) {
           return (
             <mesh key={i} geometry={g} userData={{ part: i }}>
               <meshStandardMaterial
+                transparent={i === 7}
+                forceSinglePass
                 vertexColors
                 side={DoubleSide}
                 roughness={0.92}
