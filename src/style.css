@@ -718,3 +718,38 @@ nav [aria-current] {
     padding: 6px 10px 12px;
   }
 }
+:root {
+  --space: #10253f;
+  --book: #f7f3e9;
+  background: var(--space);
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: inherit;
+}
+:root[data-page='paper'] {
+  background: var(--book);
+  color-scheme: light;
+}
+main:not(.explore) {
+  background: var(--book);
+  color: var(--ink);
+}
+main:not(.explore) header small {
+  color: #49656a;
+}
+main:not(.explore) header .round {
+  background: #e7ecdf;
+  color: var(--ink);
+}
+main:not(.explore)::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--top) + 36px);
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(var(--book) var(--top), transparent);
+  opacity: var(--fade, 0);
+}

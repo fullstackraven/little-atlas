@@ -19,6 +19,7 @@ export function controls(
   draw: () => void,
   navigate: (reset: boolean) => void,
   tap: (point: Vector3) => void,
+  special?: (x: number, y: number, p?: Vector3) => (() => void) | undefined,
 ) {
   const pointers = new Map<number, Vector2>(),
     speed = new Vector2()
@@ -31,7 +32,7 @@ export function controls(
     drag = false,
     suppressTap = false,
     pending: ReturnType<typeof setTimeout> | undefined,
-    lastHit: Vector3 | undefined,
+    lastHit: (() => void) | undefined,
     lastPoint = new Vector2()
   const start = new Vector2()
   const q = earth.quaternion.copy(initial)
@@ -41,11 +42,12 @@ export function controls(
     lastHit = undefined
   }
   function commitTap() {
-    if (lastHit) tap(lastHit)
+    lastHit?.()
     cancelTap()
   }
   let pivot: Vector2 | undefined
   function focus(clientX: number, clientY: number) {
+    if (current?.mode === 'solar' || current?.mode === 'field') return
     const rect = el.getBoundingClientRect()
     const offset = new Vector2(
       clientX - rect.left - rect.width / 2 - earth.position.x,
@@ -68,7 +70,10 @@ export function controls(
     draw()
   }
   function scale(value: number) {
-    target = Math.min(saved ? modelZoom : maxZoom, Math.max(1, value))
+    target = Math.min(
+      saved && current?.mode !== 'plates' ? modelZoom : maxZoom,
+      Math.max(1, value),
+    )
     draw()
   }
   function rotate(x: number, y: number) {
@@ -102,7 +107,8 @@ export function controls(
           .premultiply(new Quaternion().setFromAxisAngle(Z, northAngle(q) ?? 0))
         break
       case 'Home':
-        goal = current?.interior ? orientation(current) : initial
+        goal =
+          current?.interior || current?.mode ? orientation(current) : initial
         scale(1)
         break
       case '+':
@@ -236,7 +242,9 @@ export function controls(
       const p = pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
       if (pending && end.distanceTo(lastPoint) < 30) {
         cancelTap()
-        if (p) {
+        if (current?.mode === 'solar' || current?.mode === 'field') {
+          scale(target * 1.4)
+        } else if (p) {
           goal = q
             .clone()
             .premultiply(
@@ -250,8 +258,17 @@ export function controls(
         }
       } else {
         if (pending) commitTap()
-        if (!p) return
-        lastHit = p.normalize()
+        const rect = el.getBoundingClientRect()
+        lastHit = current?.mode
+          ? special?.(
+              end.x - rect.left - rect.width / 2,
+              rect.top + rect.height / 2 - end.y,
+              p?.normalize(),
+            )
+          : p
+            ? () => tap(p.normalize())
+            : undefined
+        if (!lastHit) return
         lastPoint = end
         pending = setTimeout(commitTap, 350)
       }
@@ -273,12 +290,18 @@ export function controls(
     opts,
   )
   return {
+    aim(lat: number, lon: number, z: number) {
+      stop()
+      cancelTap()
+      goal = orientation({ lat, lon, zoom: z })
+      scale(z)
+    },
     cancelVisit() {
       if (flight) stop()
     },
     visit(destination?: Trip, arrive?: () => void) {
       cancelTap()
-      if (destination?.interior) {
+      if (destination?.interior || destination?.mode) {
         saved ??= { rotation: q.clone(), zoom, trip: current }
       } else if (saved) {
         stop()

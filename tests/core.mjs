@@ -616,7 +616,7 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
   )
 })
 test('all topic and place routes resolve, with valid targets and sources', () => {
-  assert.equal(topics.length, 11)
+  assert.equal(topics.length, 14)
   assert.equal(places.length, 24)
   for (const [tab, entries] of [
     ['Learn', topics],
@@ -827,4 +827,133 @@ test('repeated model visits restore the exact prior rotation, zoom and guide wit
   const wheel = Object.assign(new Event('wheel'), { deltaY: 100 })
   el.dispatchEvent(wheel)
   assert.equal(step(), zoom)
+})
+
+import { plates, lessons, readings, models } from '../src/atlas/science.ts'
+import {
+  expandPlates,
+  plateAt,
+  pole,
+  fieldPoint,
+  orbit,
+  paths,
+  radii,
+} from '../src/globe/scienceMath.ts'
+test('specialized lessons resolve related readings, trips and discoveries', () => {
+  for (const t of lessons) {
+    assert.equal(
+      topics.find((other) => other.id === t.id),
+      t,
+    )
+    assert.equal(t.trip, models[t.id])
+    assert.equal(effectiveOverlay('axis', t.trip), 'none')
+    for (const key of t.related ?? [])
+      assert.ok(topics.some((other) => other.id === key))
+    for (const entry of readings[t.id]) {
+      assert.ok(entry.name && entry.intro && entry.facts.length)
+      assert.ok(!JSON.stringify(entry).includes('undefined'))
+      if (entry.destination)
+        assert.ok(places.some((p) => p.id === entry.destination))
+    }
+  }
+})
+test('PB2002 plate raster, date line, polar caps and motion anchors agree', () => {
+  const bytes = readFileSync('public/plates.bin')
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const map = expandPlates(view)
+  assert.throws(() => expandPlates(new DataView(new ArrayBuffer(0))))
+  assert.equal(new Set(map).size, 52)
+  for (const [lat, lon, code] of [
+    [0, -179, 'PA'],
+    [0, 179, 'PA'],
+    [-90, 0, 'AN'],
+    [90, 0, 'NA'],
+    [0, -100, 'NZ'],
+    [-20, -60, 'SA'],
+    [20, 78, 'IN'],
+    [53, 8, 'EU'],
+    [46, -128, 'JF'],
+  ]) {
+    assert.equal(plates[plateAt(map, lat, lon)].code, code)
+  }
+  plates.forEach((p, i) => {
+    assert.equal(plateAt(map, p.lat, p.lon), i)
+    assert.ok(
+      p.near !== p.code && plates.some((other) => other.code === p.near),
+    )
+    assert.ok(p.bearing >= 0 && p.bearing < 360 && p.speed > 0)
+  })
+})
+test('tilted dipole traces closed hemisphere pairs in three dimensions', () => {
+  assert.ok(Math.abs(coordinates(pole).lat - 80.85) < 1e-6)
+  for (const r of [1.33, 1.88]) {
+    const north = fieldPoint(r, 45, 0),
+      south = fieldPoint(r, 45, 1)
+    assert.ok(
+      Math.abs(north.length() - 1) < 1e-6 &&
+        Math.abs(south.length() - 1) < 1e-6,
+    )
+    assert.ok(north.y > 0 && south.y < 0 && north.z > 0)
+    assert.ok(Math.abs(fieldPoint(r, 45, 0.5).length() - r) < 1e-6)
+  }
+  assert.equal(readings.field.length, 6)
+})
+test('compressed solar paths keep planet order, relative speeds and Moon association', () => {
+  assert.deepEqual(
+    readings.solar.map((e) => e.name),
+    [
+      'Sun',
+      'Mercury',
+      'Venus',
+      'Earth',
+      'Mars',
+      'Jupiter',
+      'Saturn',
+      'Uranus',
+      'Neptune',
+      'Pluto',
+      'Moon',
+    ],
+  )
+  assert.match(readings.solar[9].detail, /Dwarf planet/)
+  assert.equal(radii.length, 11)
+  let speed = Infinity
+  for (let i = 1; i <= 9; i++) {
+    assert.ok(paths[i] > paths[i - 1])
+    const angle = orbit(i, 0).angleTo(orbit(i, 1))
+    assert.ok(angle > 0 && angle < speed)
+    speed = angle
+  }
+  for (const t of [0, 2, 9])
+    assert.ok(orbit(10, t).distanceTo(orbit(3, t)) < 0.1)
+})
+test('nested model switches restore the original regional camera and keep its trip', (t) => {
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const mesh = new Mesh()
+  const input = controls(
+    new EventTarget(),
+    mesh,
+    new OrthographicCamera(),
+    () => {},
+    () => {},
+    () => {},
+  )
+  const step = () => input.step(0.04, true, false)
+  input.visit(places[4])
+  step()
+  input.command('ArrowRight')
+  const zoom = step(),
+    q = mesh.quaternion.clone()
+  for (const trip of [inside, models.plates, models.field, models.solar]) {
+    input.visit(trip)
+    assert.equal(step(), 1)
+    assert.ok(mesh.quaternion.angleTo(orientation(trip)) < 1e-6)
+    input.aim(25, 80, 2)
+    assert.equal(step(), 2)
+  }
+  input.visit(places[4], () => assert.fail('unexpected replay'))
+  assert.equal(step(), zoom)
+  assert.ok(mesh.quaternion.equals(q))
+  input.dispose()
 })

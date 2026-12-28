@@ -1,4 +1,6 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
+import { Fragment } from 'react'
+import { actions } from './science'
 import { topics, type Trip } from './topics'
 import { Art, CompassRose, Sunlight } from './Art'
 import { Flag, Listen } from './Reading'
@@ -41,6 +43,18 @@ export function Back({
   )
 }
 export function Learn({ id, open, visit }: BookProps) {
+  const groups: Record<string, string> = {
+    continents: 'Exploring our world',
+    inside: 'How Earth works',
+    solar: 'Beyond our planet',
+  }
+  const ordered = [
+    topics[0],
+    ...topics.filter(
+      (t) => !t.trip.interior && !t.trip.mode && t.id !== 'planet',
+    ),
+    ...topics.filter((t) => t.trip.interior || t.trip.mode),
+  ]
   const topic = topics.find((t) => t.id === id)
   if (!topic)
     return (
@@ -48,15 +62,18 @@ export function Learn({ id, open, visit }: BookProps) {
         <h1>Let’s learn.</h1>
         <p>Big ideas about our incredible little planet.</p>
         <div className="shelf">
-          {topics.map((t) => (
-            <button key={t.id} className="tile" onClick={() => open(t.id)}>
-              <Art id={t.id} />
-              <span>
-                <b>{t.title}</b>
-                <small>{t.summary}</small>
-              </span>
-              <ChevronRight size={21} />
-            </button>
+          {ordered.map((t) => (
+            <Fragment key={t.id}>
+              {groups[t.id] && <h2>{groups[t.id]}</h2>}
+              <button className={'tile ' + t.id} onClick={() => open(t.id)}>
+                <Art id={t.id} />
+                <span>
+                  <b>{t.title}</b>
+                  <small>{t.summary}</small>
+                </span>
+                <ChevronRight size={21} />
+              </button>
+            </Fragment>
           ))}
         </div>
       </section>
@@ -81,7 +98,11 @@ export function Learn({ id, open, visit }: BookProps) {
             ]}
           />
           <Visit visit={visit} trip={topic.trip}>
-            {topic.trip.interior ? 'Explore inside Earth' : undefined}
+            {topic.trip.mode
+              ? actions[topic.trip.mode]
+              : topic.trip.interior
+                ? 'Explore inside Earth'
+                : undefined}
           </Visit>
         </div>
         {topic.id === 'directions' && <CompassRose />}
@@ -99,6 +120,17 @@ export function Learn({ id, open, visit }: BookProps) {
             {s.trip && <Visit trip={s.trip} visit={visit} />}
           </div>
         ))}
+        {topic.related && (
+          <div className="chapter">
+            <h2>Explore these ideas</h2>
+            {topic.related.map((key) => (
+              <button className="back" key={key} onClick={() => open(key)}>
+                {topics.find((t) => t.id === key)?.title}
+                <ChevronRight size={18} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

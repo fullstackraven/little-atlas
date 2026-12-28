@@ -1,3 +1,4 @@
+import { ScienceArt } from './ScienceArt'
 import { useState } from 'react'
 
 const directions = ['N', 'E', 'S', 'W']
@@ -12,7 +13,12 @@ export function Art({ id }: { id: string }) {
       height={r * 2}
     />
   )
-  const space = id === 'inside' || id === 'motion' || id === 'planet'
+  const space =
+    id === 'solar' ||
+    id === 'field' ||
+    id === 'inside' ||
+    id === 'motion' ||
+    id === 'planet'
   return (
     <svg
       className="art"
@@ -21,6 +27,9 @@ export function Art({ id }: { id: string }) {
       aria-label={
         (
           {
+            plates: 'An ocean plate sinking beneath a continental plate',
+            field: 'Magnetic loops around Earth',
+            solar: 'The Sun and eight planets in order',
             inside:
               'Earth cut open to show a thin crust, thick mantle and two parts of the core',
             planet: 'Earth in space',
@@ -75,6 +84,7 @@ export function Art({ id }: { id: string }) {
           ))}
         </>
       )}
+      <ScienceArt id={id} />
       {id === 'inside' && (
         <>
           {globe('basic', 225, 110, 97)}

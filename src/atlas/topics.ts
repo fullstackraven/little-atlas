@@ -1,9 +1,11 @@
+import { lessons, type Mode } from './science.ts'
 import { inside, layers, modelNote } from './geology.ts'
 import type { Destination } from './destinations.ts'
 import type { Overlay } from '../globe/overlays.ts'
 import { concepts, type Concept } from './concepts.ts'
 import { world, countries, type Entry, type Target } from './knowledge.ts'
 export type Trip = Target & {
+  mode?: Mode
   interior?: boolean
   destination?: Destination
   name?: string
@@ -21,6 +23,7 @@ export type Topic = {
   title: string
   summary: string
   intro: string
+  related?: string[]
   sections: Section[]
   trip: Trip
 }
@@ -106,6 +109,7 @@ export const topics: Topic[] = [
       },
     ],
   },
+  ...lessons,
   {
     id: 'continents',
     title: 'The Continents',
