@@ -1,9 +1,10 @@
+import { modelId, passage } from '../narration/ids'
 import { Text } from './Measure'
 import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { anchor, type Sample } from '../globe/section'
 import { layers, modelNote } from './geology'
-import { Listen } from './Reading'
+import { voice, Listen } from './Reading'
 import './layers.css'
 
 export function LayerPanel({
@@ -41,15 +42,7 @@ export function LayerPanel({
       </div>
       {layer ? (
         <div className="layer-copy" ref={body} tabIndex={0} key={layer.name}>
-          <Listen
-            lines={[
-              layer.name,
-              layer.intro,
-              layer.size,
-              'Estimated temperature. ' + layer.heat,
-              ...layer.facts,
-            ]}
-          />
+          <Listen id={passage(modelId('layer', sample.index))} />
           <p>
             <Text>{layer.intro}</Text>
           </p>
@@ -71,7 +64,13 @@ export function LayerPanel({
         <>
           <div className="layer-key">
             {layers.map((l, i) => (
-              <button key={l.name} onClick={() => select(anchor(i))}>
+              <button
+                key={l.name}
+                onClick={() => {
+                  voice.prepare()
+                  select(anchor(i))
+                }}
+              >
                 <i style={{ background: l.color }} />
                 {l.name}
               </button>

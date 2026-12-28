@@ -1,0 +1,52 @@
+# One Little Atlas narrator
+
+Little Atlas distributes recordings of its educational text. The browser never generates voice audio. All controls use the shared instance in `src/atlas/Reading.tsx` and the controller in `src/globe/speech.ts`. Voice settings live alongside the measurement and label preferences in `little-atlas.v3`. The existing `speak` key means “Speak tapped features”. Labels Off disables automatic identification. Explicit reading and preview require the master narration toggle.
+
+## Audit and inventory
+
+Previously, a Web Audio path played 14 continent, ocean and pole names generated with OpenAI Sound. There was no checked-in production script or reproducible voice ID for those clips. Country, geology and science identifiers bypassed that list. Readings were assembled as one browser speech utterance per line. The available device voices, asynchronous voice loading, and a fallback on any MP3 failure produced inconsistent results. The old recordings, device voice selection and speech synthesis paths have been retired.
+
+| Entry points | Source | Identifications | Readings |
+| --- | --- | ---: | ---: |
+| Globe taps and InfoCard | knowledge.ts, world | 14 | 14 |
+| Countries taps and InfoCard | knowledge.ts, countries | 246 | 246 |
+| Cutaway and LayerPanel | geology.ts | 4 | 4 |
+| Tectonic plates and ExhibitPanel | science.ts, plates.json | 52 | 52 |
+| Magnetic features and ExhibitPanel | science.ts | 6 | 6 |
+| Solar system and ExhibitPanel | science.ts | 11 | 11 |
+| Learn detail pages | topics.ts | — | 14 |
+| Discover detail and Arrival | destinations.ts | — | 24 |
+| Settings preview | catalog.mjs | — | 1 |
+
+These 705 identifiers resolve to 776 MP3s. There are 72 additional unit variants. The continent and country named Australia share their identification file. Each Discover detail and its arrival panel use the same reading. A reading includes the title, introduction and all previously narrated sections or facts.
+
+## Building and updating
+
+Node 24 reads the existing TypeScript records directly. The browser manifest is a generated projection of `catalog.mjs`. IDs come from `src/narration/ids.ts`. A scalar value selects one content hash. A pair selects US customary first and metric second. Only the ID map ships in JavaScript. The complete build-time registry exposes the text by hash in `clips`, optional pronunciation hints in `hints`, and a shared voice configuration. The category is the ID prefix. File names are the first 20 hex characters of SHA-256 over the configuration, normalized spoken text and matching hints.
+
+1. Edit the source records. For new feature types, add a stable ID and register the reading in the catalog. For a new indexed model feature, extend the matching stable key list in the same order. Use `voice.identify(id)` from an intentional tap or `<Listen id={...} />` for explicit reading.
+2. Run `npm run narration:check` to list missing, truncated, obsolete or stale files. Run `npm test` for routing, variants, interruption and preference checks.
+3. To synthesize changes only, install FFmpeg with libmp3lame, create a Python 3.12 virtual environment and run the following from the repository root. The two model files must be outside the shipped application. The generator verifies their SHA-256 checksums.
+
+```sh
+python -m pip install -r scripts/narration/requirements.txt
+mkdir -p "$HOME/little-atlas-voice"
+for file in kokoro-v1.0.int8.onnx voices-v1.0.bin
+do
+  curl -fL "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$file" -o "$HOME/little-atlas-voice/$file"
+done
+npm run narration:generate -- "$HOME/little-atlas-voice"
+```
+
+4. The generator trims, peak-normalizes, adds edge padding and encodes mono 24 kHz MP3s at 56 kbps. It atomically replaces each new clip, updates the manifest and runs the checker. Interrupted runs can resume. Review obsolete paths reported by the checker and remove only superseded recordings. The generator also replaces clips with missing or truncated MP3 headers. Run the check again and commit the manifest and audio with the content changes.
+5. Listen to the new files, especially short names, local names and numbers, in both unit settings. Add pronunciation exceptions to `pronunciation` in the catalog when needed. A change only invalidates matching texts. Increment `config.revision` for an intentional global audio-processing change. No paid account, API key or network access is needed after tool and weight installation.
+
+## Voice, usage and provenance
+
+The fixed synthetic US English female narrator is [Heart, af_heart](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) from [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M), speed 0.96. The upstream model card lists Apache 2.0 and expressly permits commercial deployment. It lists no additional restrictions on distributing synthesized output. [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) is MIT licensed. Only generated speech of the app's content ships. The model, synthesis software, voice weights and training recordings are not redistributed. The upstream card credits Koniwa (CC BY 3.0) and SIWIS (CC BY 4.0) among training sources. Existing geographic data credits still apply. Keep the in-app AI disclosure. Generated pronunciation and expressiveness require editorial listening review.
+
+## Playback and offline operation
+
+The controller owns one playback slot. A new selection cancels the previous fetch and invalidates pending decoding and callbacks. Web Audio handles short labels after gesture discrimination. Slow and fast slightly change short-clip playback rate, which can also affect pitch. Explicit readings use the browser’s native MP3 player with pitch preservation requested. The browser can still block audio. An unavailable identification leaves its label visible. A failed reading has a retry control. Leaving a route, hiding the page, muting or resetting cancels playback.
+
+Only the 14 world identification files are precached with the application. Once the service worker controls the page, remaining clips are cached on first successful online playback. For media range probes the worker fetches and caches the complete MP3 before serving the requested range. The other measurement variant may require its own first play. Updates use new URLs so the app cannot select an outdated recording. Storage limits and browser eviction can affect offline availability. No entire-library preload, network synthesis or microphone permission is involved.

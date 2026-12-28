@@ -1,40 +1,50 @@
-import { Text, UnitContext } from './Measure'
-import { formatText } from '../units'
-import { useContext, useEffect, useRef, useState } from 'react'
-import { Volume2, Square, X } from 'lucide-react'
+import { Text } from './Measure'
+import { geography, passage } from '../narration/ids'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { Volume2, Pause, Play, RotateCcw, Square, X } from 'lucide-react'
 import { Narrator } from '../globe/speech'
 import type { Entry } from './knowledge'
-export const voice = new Narrator()
-export function Listen({ lines }: { lines: string[] }) {
-  const units = useContext(UnitContext)
-  const [state, set] = useState<'play' | 'stop' | 'missing'>('play')
-  useEffect(() => () => voice.stop(), [])
+export const voice = new Narrator(import.meta.env.BASE_URL)
+export function Listen({ id }: { id: string }) {
+  const snapshot = useSyncExternalStore(voice.subscribe, voice.snapshot)
+  const state = snapshot.id === id ? snapshot.status : 'idle'
+  useEffect(() => () => voice.stop(id), [id])
+  const action = {
+    playing: [Pause, 'Pause'],
+    paused: [Play, 'Continue'],
+    done: [RotateCcw, 'Read again'],
+    loading: [Volume2, 'Loading…'],
+    idle: [Volume2, id === 'preview' ? 'Preview narrator' : 'Read aloud'],
+    unavailable: [RotateCcw, 'Try again'],
+  } as const
+  const [Icon, label] = action[state]
   return (
-    <>
+    <span className="reader-controls">
       <button
         className="listen"
+        disabled={!snapshot.enabled || state === 'loading'}
         onClick={() => {
-          if (state === 'stop') {
-            voice.stop()
-            set('play')
-            return
-          }
-          set('stop')
-          voice.read(
-            lines.filter(Boolean).map((line) => formatText(line, units)),
-            (ok) => set(ok ? 'play' : 'missing'),
-          )
+          if (state === 'playing') voice.pause()
+          else if (state === 'paused') voice.resume()
+          else voice.read(id)
         }}
       >
-        {state === 'stop' ? <Square size={17} /> : <Volume2 size={19} />}
-        {state === 'stop' ? 'Stop reading' : 'Read aloud'}
+        <Icon size={18} />
+        {snapshot.enabled ? label : 'Narration off'}
       </button>
-      {state === 'missing' && (
-        <small role="status">
-          No local English voice is available. You can still read along.
-        </small>
+      {['playing', 'loading', 'paused'].includes(state) && (
+        <button
+          className="listen stop-voice"
+          aria-label="Stop narration"
+          onClick={() => voice.stop(id)}
+        >
+          <Square size={16} />
+        </button>
       )}
-    </>
+      {state === 'unavailable' && (
+        <small role="status">Audio unavailable. Try again online.</small>
+      )}
+    </span>
   )
 }
 export function Flag({ entry }: { entry: Entry }) {
@@ -99,7 +109,7 @@ export function InfoCard({
             </li>
           ))}
         </ul>
-        <Listen lines={[entry.name, entry.intro, ...entry.facts]} />
+        <Listen id={passage(geography(entry.id))} />
       </div>
     </dialog>
   )

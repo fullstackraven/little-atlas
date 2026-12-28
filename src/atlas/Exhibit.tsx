@@ -1,3 +1,4 @@
+import { modelId, passage } from '../narration/ids'
 import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
 import { X, ChevronRight } from 'lucide-react'
@@ -54,16 +55,16 @@ export function useExhibit(
   const entry =
     mode && selected !== undefined ? readings[mode][selected] : undefined
   useEffect(() => {
-    if (!entry || !active) return
+    if (!mode || !entry || !active || selected === undefined) return
     if (prefs.speak && prefs.mode !== 'off') {
-      voice.prepare()
-      void voice.play('science', entry.name, import.meta.env.BASE_URL)
+      void voice.identify(modelId(mode, selected, plates[selected]?.code))
     }
     return () => voice.stop()
-  }, [entry, active, prefs.mode, prefs.speak])
+  }, [mode, selected, entry, active, prefs.mode, prefs.speak])
   const reduced = !!prefs.reduced
   function choose(i?: number) {
     if (leaving) return
+    if (i !== undefined) voice.prepare()
     select(i)
     if (mode === 'solar') {
       if (i !== undefined || selected !== undefined)
@@ -153,12 +154,7 @@ export function ExhibitPanel({
       {entry ? (
         <div className="layer-copy" tabIndex={0} key={entry.name}>
           <Listen
-            lines={[
-              entry.name,
-              entry.intro,
-              entry.detail ?? '',
-              ...entry.facts,
-            ]}
+            id={passage(modelId(m, s.selected!, plates[s.selected!]?.code))}
           />
           <p>
             <Text>{entry.intro}</Text>

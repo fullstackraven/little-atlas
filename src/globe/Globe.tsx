@@ -1,3 +1,4 @@
+import { geography, modelId } from '../narration/ids'
 import { Cutaway, unfold } from './Cutaway'
 import {
   ExhibitPanel,
@@ -568,15 +569,12 @@ function View({
   useEffect(() => {
     if (!sample || !inside || !active) return
     if (prefs.speak && prefs.mode !== 'off')
-      void narrator.play(
-        'layer',
-        layers[sample.index].name,
-        import.meta.env.BASE_URL,
-      )
+      void narrator.identify(modelId('layer', sample.index))
     return () => narrator.stop()
   }, [active, inside, sample, prefs.speak, prefs.mode])
   const onNavigate = useCallback(
     (reset: boolean) => {
+      if (reset) narrator.stop()
       open(undefined)
       if (guided) {
         if (reset) exhibit.choose()
@@ -592,6 +590,7 @@ function View({
     open(place)
   }, [])
   useLayoutEffect(() => {
+    narrator.stop()
     open(undefined)
     setSample(undefined)
     if (!active) input.current?.cancelVisit()
@@ -607,13 +606,12 @@ function View({
       ? focus.id
       : undefined
   useEffect(() => {
-    if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
     if (prefs.mode === 'off') {
       update(selections())
       mark(undefined)
     }
-  }, [active, prefs.mode, prefs.speak])
+  }, [active, prefs.mode])
   function tap(point: Vector3) {
     open(undefined)
     if (!active || prefs.mode === 'off') return
@@ -631,11 +629,7 @@ function View({
     mark({ group, id, point: point.normalize() })
     if (prefs.mode === 'tap') update({ ...banks, [group]: next })
     if (announce)
-      void narrator.play(
-        country?.code ?? id,
-        announce,
-        import.meta.env.BASE_URL,
-      )
+      void narrator.identify(geography(entryFor(group === 'countries', id).id))
     else narrator.stop()
   }
   useEffect(() => {

@@ -11,7 +11,7 @@ import {
 } from './globe/overlays'
 import { Discover } from './atlas/Discover'
 import { Learn } from './atlas/Book'
-import { voice } from './atlas/Reading'
+import { voice, Listen } from './atlas/Reading'
 import type { Trip } from './atlas/topics'
 import { route, type Page } from './atlas/routes'
 import { useLayoutEffect, useState, useEffect, useCallback } from 'react'
@@ -41,11 +41,13 @@ const tabs = [
 ] as const
 
 type Toggle = (
-  key: Exclude<keyof Preferences, 'units' | 'mode' | 'style' | 'overlay'>,
+  key: Exclude<
+    keyof Preferences,
+    'speed' | 'units' | 'mode' | 'style' | 'overlay'
+  >,
 ) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
-  ['speak', 'Speak geographic names'],
   ['compass', 'Show compass'],
   ['outlines', 'Continent Outlines'],
   ['auto', 'Automatic globe rotation'],
@@ -111,10 +113,12 @@ function Secondary({
   toggle,
   choose,
   units,
+  speed,
   overlay,
 }: Options & {
   enter: (trip: Trip) => void
   overlay: (key: Overlay) => void
+  speed: (value: Preferences['speed']) => void
   units: (key: Preferences['units']) => void
   choose: (mode: Mode) => void
   page: Page
@@ -175,10 +179,35 @@ function Secondary({
               </label>
             ))}
           </fieldset>
+          <fieldset>
+            <legend>Narration</legend>
+            <Switch
+              label="Narration"
+              on={prefs.narration}
+              press={() => toggle('narration')}
+            />
+            <Switch
+              label="Speak tapped features"
+              on={prefs.speak}
+              press={() => toggle('speak')}
+            />
+            <label className="row">
+              <span>Narration speed</span>
+              <select
+                value={prefs.speed}
+                onChange={(e) => speed(e.target.value as Preferences['speed'])}
+              >
+                <option value="slow">Slow</option>
+                <option value="normal">Normal</option>
+                <option value="fast">Fast</option>
+              </select>
+            </label>
+            <Listen id="preview" />
+          </fieldset>
           {['Exploration', 'Accessibility'].map((section, i) => (
             <section key={section}>
               <h3>{section}</h3>
-              {settings.slice(i ? 4 : 0, i ? 5 : 4).map(([key, label]) => (
+              {settings.slice(i ? 3 : 0, i ? 4 : 3).map(([key, label]) => (
                 <Switch
                   key={key}
                   label={label}
@@ -255,14 +284,14 @@ function Secondary({
             Earth After Dark uses NASA Earth Observatory’s 2016 Black Marble
             lights. A bright place doesn't always mean more people live there.
           </p>
-          <h3>Geographic names</h3>
+          <h3>Narration</h3>
           <p>
-            An AI-generated voice reads the continent, ocean and pole names. You
-            can turn it off in Settings.
+            Little Atlas uses one AI-generated voice, Heart from Kokoro. Choose
+            your speed or turn narration off in Settings. Play a reading online
+            first to save its audio on this device.
           </p>
           <h3>Educational sources</h3>
           <p>
-            Country names and reading use local English voices when available.
             Regional flags may represent a governing country. Some places have
             no capital.
           </p>
@@ -387,6 +416,20 @@ function App() {
     query.addEventListener('change', change)
     return () => query.removeEventListener('change', change)
   }, [])
+  useLayoutEffect(() => voice.configure(saved), [saved])
+  useEffect(() => {
+    const stop = () => voice.stop()
+    const visibility = () => {
+      if (document.hidden) stop()
+    }
+    document.addEventListener('visibilitychange', visibility)
+    window.addEventListener('pagehide', stop)
+    return () => {
+      document.removeEventListener('visibilitychange', visibility)
+      window.removeEventListener('pagehide', stop)
+      voice.dispose()
+    }
+  }, [])
   useEffect(() => save(saved), [saved])
   const prefs = {
     ...saved,
@@ -464,6 +507,7 @@ function App() {
               travel(undefined)
               set({ ...saved, overlay: key })
             }}
+            speed={(speed) => set({ ...saved, speed })}
             units={(units) => set({ ...saved, units })}
             choose={(mode) => set({ ...saved, mode })}
           />

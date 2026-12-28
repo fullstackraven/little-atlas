@@ -1,3 +1,4 @@
+import { lesson } from '../narration/ids'
 import { Text } from './Measure'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
 import { Fragment } from 'react'
@@ -89,17 +90,7 @@ export function Learn({ id, open, visit }: BookProps) {
           <Text>{topic.intro}</Text>
         </p>
         <div className="actions">
-          <Listen
-            lines={[
-              topic.title,
-              topic.intro,
-              ...topic.sections.flatMap((s) => [
-                s.title,
-                s.text,
-                ...(s.entry?.facts ?? []),
-              ]),
-            ]}
-          />
+          <Listen id={lesson(topic.id)} />
           <Visit visit={visit} trip={topic.trip}>
             {topic.trip.mode
               ? actions[topic.trip.mode]
