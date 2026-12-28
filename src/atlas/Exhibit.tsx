@@ -4,17 +4,27 @@ import { useEffect, useRef, useState } from 'react'
 import { ModelCard, type CardState } from './ModelCard'
 import { ChevronRight } from 'lucide-react'
 import type { Vector3 } from 'three'
-import { plates, readings, lessons, type Mode } from './science'
+import {
+  plates,
+  readings,
+  lessons,
+  volcanoOverview,
+  eruptionText,
+  models,
+  type Mode,
+} from './science'
 import { Listen, voice } from './Reading'
 import type { Preferences } from '../preferences'
 import './exhibit.css'
 
 const options = {
+  volcano: [],
   plates: ['Edges', 'Names', 'Arrows'],
   field: ['Field lines', 'Solar wind', 'Auroras'],
   solar: ['Paths', 'Names', 'Play'],
 }
 const notes = {
+  volcano: volcanoOverview,
   plates: 'Tap a plate. Arrows compare neighbors at one spot.',
   field:
     'Invisible field and wind. The tail points away from the Sun. Not to scale.',
@@ -29,6 +39,13 @@ export function useExhibit(
   exit: () => void,
   card: CardState,
 ) {
+  const [eruption, setEruption] = useState<'idle' | 'playing' | 'finished'>(
+    'idle',
+  )
+  function stopEruption() {
+    setEruption('idle')
+    voice.stop('volcano.eruption')
+  }
   const [selected, select] = useState<number>()
   const [flags, set] = useState([true, true, false])
   const [leaving, leave] = useState(false)
@@ -38,6 +55,7 @@ export function useExhibit(
   const [arrived, setArrived] = useState(false)
   const [ready, setReady] = useState(false)
   useEffect(() => {
+    setEruption('idle')
     hit.current = null
     select(undefined)
     leave(false)
@@ -47,6 +65,7 @@ export function useExhibit(
   }, [mode])
   useEffect(() => {
     if (!active) {
+      setEruption('idle')
       select(undefined)
       if (mode === 'solar') setArrived(true)
     }
@@ -66,6 +85,10 @@ export function useExhibit(
   const reduced = !!prefs.reduced
   function choose(i?: number) {
     if (leaving) return
+    if (mode === 'volcano') {
+      setArrived(true)
+      stopEruption()
+    }
     if (i !== undefined && selected === i) {
       card.setCollapsed(false)
       return
@@ -80,6 +103,10 @@ export function useExhibit(
   }
   return {
     mode,
+    eruption,
+    setEruption,
+    stopEruption,
+    speak: prefs.speak,
     card,
     selected,
     aim,
@@ -131,11 +158,21 @@ export function ExhibitPanel({
   if (!m) return null
   const entry = s.entry
   const list = readings[m]
-  if (m === 'solar' && (!s.arrived || s.leaving))
+  if ((m === 'solar' || m === 'volcano') && (!s.arrived || s.leaving))
     return s.leaving ? null : (
       <div className="journey-controls">
-        <button onClick={s.finish}>Return to Earth</button>
-        <button onClick={() => s.setArrived(true)}>Skip</button>
+        <button onClick={s.finish}>
+          {m === 'solar' ? 'Return to Earth' : 'Exit model'}
+        </button>
+        <button
+          onClick={() => {
+            if (m === 'volcano')
+              s.aim.current?.(models.volcano.lat, models.volcano.lon, 1)
+            s.setArrived(true)
+          }}
+        >
+          Skip
+        </button>
       </div>
     )
   return (
@@ -179,35 +216,70 @@ export function ExhibitPanel({
         </div>
       ) : (
         <>
-          <div className="switches">
-            {options[m].map((label, i) => {
-              const blocked = i === 1 && m !== 'field' && !s.labelsOn
-              if (blocked) return null
-              const motion = m === 'solar' && i === 2
-              return (
-                <button
-                  key={label}
-                  aria-pressed={s.flags[i]}
-                  onClick={() =>
-                    s.set((f) => f.map((v, k) => (k === i ? !v : v)))
+          {m === 'volcano' ? (
+            <div className="volcano-actions">
+              <Listen
+                id={
+                  s.eruption === 'idle'
+                    ? 'volcano.overview'
+                    : 'volcano.eruption'
+                }
+              />
+              <button
+                className="listen"
+                onClick={() => {
+                  if (s.eruption === 'playing') s.stopEruption()
+                  else {
+                    voice.stop()
+                    s.setEruption('playing')
+                    if (s.speak) voice.read('volcano.eruption')
                   }
-                >
-                  {motion
-                    ? s.flags[i]
-                      ? 'Pause'
-                      : 'Play'
-                    : (s.flags[i] ? '✓ ' : '') + label}
-                </button>
-              )
-            })}
-          </div>
+                }}
+              >
+                {s.eruption === 'playing'
+                  ? 'Stop eruption'
+                  : s.eruption === 'finished'
+                    ? 'Replay eruption'
+                    : 'Watch an Eruption'}
+              </button>
+            </div>
+          ) : (
+            <div className="switches">
+              {options[m].map((label, i) => {
+                const blocked = i === 1 && m !== 'field' && !s.labelsOn
+                if (blocked) return null
+                const motion = m === 'solar' && i === 2
+                return (
+                  <button
+                    key={label}
+                    aria-pressed={s.flags[i]}
+                    onClick={() =>
+                      s.set((f) => f.map((v, k) => (k === i ? !v : v)))
+                    }
+                  >
+                    {motion
+                      ? s.flags[i]
+                        ? 'Pause'
+                        : 'Play'
+                      : (s.flags[i] ? '✓ ' : '') + label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <div className="science-note">
-            <small>{notes[m]}</small>
+            <small>
+              {m === 'volcano' && s.eruption !== 'idle'
+                ? eruptionText
+                : notes[m]}
+            </small>
             <select
               value=""
               aria-label="Choose a feature"
               onChange={(e) => {
                 const i = Number(e.target.value)
+                if (m === 'volcano')
+                  s.aim.current?.(models.volcano.lat, models.volcano.lon, 1)
                 if (m === 'plates') {
                   const p = plates[i]
                   s.aim.current?.(p.lat, p.lon, i < 11 ? 1.3 : 3)
@@ -226,7 +298,7 @@ export function ExhibitPanel({
               <option value="" disabled>
                 {m === 'solar'
                   ? 'Find a world'
-                  : m === 'field'
+                  : m === 'field' || m === 'volcano'
                     ? 'Find a feature'
                     : 'Find a plate'}
               </option>

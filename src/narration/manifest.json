@@ -1,5 +1,7 @@
 {
   "preview": "56977f188be6b37f3b96",
+  "volcano.overview": "e5549ba2dcadb8d71aa8",
+  "volcano.eruption": "c34bef70232d55a8df73",
   "geo.africa": "da8acfe97f43197941f8",
   "geo.europe": "5a6d51e0f4d1012e704e",
   "geo.asia": "3672cc34bffa14d58532",
@@ -264,6 +266,14 @@
   "layer.mantle": "b0c9ae717e22af5c820c",
   "layer.outer-core": "ef98773e2fd8a7006ab3",
   "layer.inner-core": "d2eaecde56528570f2f9",
+  "volcano.chamber": "a8bd92675235856f088b",
+  "volcano.main": "16c8a4ae3ed8bc0388ed",
+  "volcano.side": "0de135463b1b14d7a7e8",
+  "volcano.crater": "e3d1f8ab9d9ac7da20f5",
+  "volcano.lava": "59dd6b4c9b5b3083e730",
+  "volcano.ash": "748bcbe697c844a00129",
+  "volcano.layers": "228ad27c22c2a4370e36",
+  "volcano.crust": "ac2b6cda5d96d1b7940d",
   "solar.sun": "a594b292da51d46a397d",
   "solar.mercury": "8eba0c1a11b8e001653a",
   "solar.venus": "b1d1bd3e56af510cddd2",
@@ -609,6 +619,14 @@
     "7472013e7aaeed738a6a",
     "b58ee138d3490f4715d1"
   ],
+  "volcano.chamber.read": "01650bdd1a5d8eeaa48a",
+  "volcano.main.read": "a74f83b4c273af1d9247",
+  "volcano.side.read": "d3e6ae06dd3a19213d8c",
+  "volcano.crater.read": "b368e0a9f21e8aca4dcb",
+  "volcano.lava.read": "805f71606d98a15a0857",
+  "volcano.ash.read": "a9d9143d1954b02eeeb1",
+  "volcano.layers.read": "2634ba61f3897192aae3",
+  "volcano.crust.read": "186774c5cd1028cfc8b3",
   "solar.sun.read": [
     "70114e51c84a8cdc7e88",
     "8c60cb9de706f193d01b"
@@ -910,6 +928,7 @@
     "9aced81b29340ec823da"
   ],
   "learn.field": "fbec98d2fa256b85bf29",
+  "learn.volcano": "d4f70663a43e0906efd2",
   "learn.solar": "26a9c67816774933c9cc",
   "learn.continents": "f43cdc440efc5da5b772",
   "learn.oceans": "bcae0d87b0eb314362a6",

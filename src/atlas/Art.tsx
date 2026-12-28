@@ -27,6 +27,8 @@ export function Art({ id }: { id: string }) {
       aria-label={
         (
           {
+            volcano:
+              'A cutaway volcano with red magma rising through layers of rock to the crater',
             plates: 'An ocean plate sinking beneath a continental plate',
             field: 'Magnetic loops around Earth',
             solar: 'The Sun and eight planets in order',

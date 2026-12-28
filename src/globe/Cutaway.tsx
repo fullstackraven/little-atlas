@@ -50,7 +50,7 @@ export function Cutaway({
     />
   )
   return (
-    <group ref={group}>
+    <group ref={group} name="interior">
       {[-1, 1].map((sign) => (
         <mesh key={sign}>
           <ringGeometry args={[core, 1, 180, 1, -Math.PI / 2, Math.PI]} />

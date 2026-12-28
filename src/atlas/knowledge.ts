@@ -15,6 +15,15 @@ export type Entry = Target & {
   region?: string
 }
 export const sources = {
+  'Volcano formation · British Geological Survey':
+    'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/how-volcanoes-form-2/',
+  'Volcano types · British Geological Survey':
+    'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/how-volcanoes-form/',
+  'Eruption styles · British Geological Survey':
+    'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/eruption-styles/',
+  'Volcanic ash · British Geological Survey':
+    'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/volcanic-hazards/',
+
   'Plate boundaries · Peter Bird, Hugo Ahlenius / Nordpil (PB2002)':
     'https://github.com/fraxen/tectonicplates',
   'Plate database license · ODC-By 1.0':
