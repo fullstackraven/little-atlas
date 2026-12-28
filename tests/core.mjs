@@ -1006,6 +1006,16 @@ test('nested model switches restore the original regional camera and keep its tr
     input.aim(25, 80, 2)
     assert.equal(step(), 2)
   }
+  // Skip while the initial geographic flight is still moving.
+  input.visit(models.volcano)
+  input.step(0.02, false, false)
+  input.aim(models.volcano.lat, models.volcano.lon, 1)
+  assert.equal(input.step(0.02, false, false), 1)
+  assert.ok(mesh.quaternion.angleTo(orientation(models.volcano)) < 1e-6)
+  for (let i = 0; i < 10; i++) input.command('+')
+  assert.equal(step(), 6)
+  input.command('Home')
+  assert.equal(step(), 1)
   input.visit(places[4], () => assert.fail('unexpected replay'))
   assert.equal(step(), zoom)
   assert.ok(mesh.quaternion.equals(q))
@@ -1245,18 +1255,50 @@ test('only deliberate scene gestures minimize the card and reset restores the so
 import { Group, MeshBasicMaterial, DoubleSide } from 'three'
 import {
   anchors as volcanoAnchors,
-  arrival,
   buildVolcano,
   eruption,
   eruptionDuration,
   probeVolcano,
-  stages,
 } from '../src/globe/volcanoModel.ts'
+import {
+  arrival,
+  stages,
+  crustFrame,
+  turnVolcano,
+  homeOffset,
+  surfaceY,
+  localToEarth,
+} from '../src/globe/volcanoFlight.ts'
+test('the planetary rim and local ground share one point through zoom and handoff', () => {
+  const q = orientation(models.volcano)
+  const up = new Vector3(0, 1, 0)
+  assert.ok(
+    up
+      .clone()
+      .applyQuaternion(localToEarth)
+      .distanceTo(position(models.volcano.lat, models.volcano.lon)) < 1e-8,
+  )
+  let scale = 1
+  for (let i = 0; i <= 100; i++) {
+    const f = crustFrame((arrival * i) / 100, q)
+    assert.ok(f.phase.scale >= scale)
+    scale = f.phase.scale
+    const n = up.clone().applyQuaternion(f.view)
+    assert.ok(
+      f.planet
+        .addScaledVector(n, scale)
+        .distanceTo(f.mountain.addScaledVector(n, surfaceY * f.unit)) < 1e-8,
+    )
+  }
+  assert.ok(
+    crustFrame(arrival - 0.0001, q).view.angleTo(q.multiply(homeOffset)) < 1e-6,
+  )
+})
 test('volcano journey opens before approaching the crust and the demonstration follows the vent', () => {
   assert.equal(stages(0).open, 0)
-  assert.deepEqual(stages(3), { open: 1, approach: 0, horizon: 0, reveal: 0 })
-  assert.equal(stages(5).reveal, 0)
-  assert.equal(stages(arrival).reveal, 1)
+  assert.equal(stages(2.5).open, 1)
+  assert.ok(stages(4).scale > 1)
+  assert.equal(stages(arrival).scale, 96)
   assert.equal(eruption(2).burst, 0)
   assert.ok(eruption(3.5).rise === 1 && eruption(3.5).burst > 0)
   assert.equal(eruption(4).flow, 0)
@@ -1264,7 +1306,7 @@ test('volcano journey opens before approaching the crust and the demonstration f
   assert.ok(entries['volcano.overview'] && entries['volcano.eruption'])
   assert.equal(readings.volcano.length, 8)
 })
-test('all eight volcano targets are visible in the home view and the back blocks internal passages', () => {
+test('all eight volcano targets are visible in the home view with continuous crust at rotation limits', () => {
   const group = new Group(),
     mat = new MeshBasicMaterial({ side: DoubleSide })
   const parts = buildVolcano()
@@ -1289,9 +1331,16 @@ test('all eight volcano targets are visible in the home view and the back blocks
       assert.equal(probeVolcano(group, x, y)?.index, i)
     })
   }
-  group.rotation.set(0, Math.PI, 0)
-  group.updateMatrixWorld()
-  assert.equal(probeVolcano(group, 0, -175)?.index, 7)
+  group.scale.setScalar(180)
+  for (const x of [-15, 15])
+    for (const y of [-15, 15]) {
+      const q = orientation(models.volcano)
+      turnVolcano(q, x, y)
+      group.quaternion.copy(q).multiply(homeOffset)
+      group.updateMatrixWorld()
+      for (const u of [-1.5, 0, 1.5])
+        assert.equal(probeVolcano(group, 180 * u, -540, 0)?.index, 7)
+    }
   assert.equal(probeVolcano(group, 600, 600), undefined)
   parts.forEach((g) => g.dispose())
   mat.dispose()

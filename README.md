@@ -161,7 +161,7 @@ The [NOAA WMM2025 centered dipole](https://www.ncei.noaa.gov/products/wandering-
 
 ### Earth’s Volcanoes
 
-Open the lesson in How Earth works or select the model in Settings. The 7.6-second introduction turns toward the volcanic island of Fogo in Cabo Verde and opens the existing Earth cutaway. The growing horizon leads into a generic composite volcano. The transition changes scales and the mountain is an illustration, not a survey of Fogo. Skip or reduced motion bypasses the journey.
+Open the lesson in How Earth works or select the model in Settings. The 9.8-second introduction turns toward the volcanic island of Fogo in Cabo Verde and opens the existing Earth cutaway. The view magnifies the crust 96× around a fixed surface point. A generic composite volcano shares this point with the cutaway, and curved beds continue beneath it during exploration. The mountain is illustrative and the terrain is not surveyed geography. Rotation stays within 37° either side of the cut and 3–26° above the horizon. Skip or reduced motion bypasses the journey.
 
 The eight indexed surfaces in `src/globe/volcanoModel.ts` share the same coordinate frame. A wedge exposes rock layers and simplified passages. The chamber illustrates a storage region. Its colors and size, the enlarged vents and the 10-second eruption sequence are teaching aids. Eruptions vary widely. This example combines a gas and ash plume with a lava flow. A new selection or reset stops the example. Move the camera to tuck the controls away without stopping it. Pinch or scroll up to 6×, drag to turn and use two fingers or Shift-drag to pan.
 
