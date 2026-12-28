@@ -1,8 +1,9 @@
 export const vertexShader = `
  attribute vec2 centerUV;
  varying vec2 mapUV, faceUV;
- varying vec3 facing, facet, east, north;
+ varying vec3 facing, facet, east, north, localPosition;
  void main(){
+  localPosition=position;
   mapUV=uv;
   faceUV=centerUV;
   vec3 radial=normalize(position);
@@ -16,7 +17,7 @@ export const vertexShader = `
 
 export const fragmentShader = `
  varying vec2 mapUV, faceUV;
- varying vec3 facing, facet, east, north;
+ varying vec3 facing, facet, east, north, localPosition;
  uniform sampler2D baseMap, relief, edges, hydro, fine, atlas, oldAtlas;
  uniform float outlines,magnification,blend;
  uniform int kind,oldKind;
@@ -41,28 +42,25 @@ export const fragmentShader = `
   return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y)-.5;
  }
  vec3 clay(sampler2D field,vec2 uv,vec3 data,vec3 base,vec3 n,float water){
-  vec2 stepUV=vec2(1./2048.,1./1024.);
-  vec2 dx=vec2(stepUV.x*1.65,0.),dy=vec2(0.,stepUV.y*1.65);
-  vec2 slope=vec2(texture2D(field,uv-dx).b-texture2D(field,uv+dx).b,
-                  texture2D(field,uv-dy).b-texture2D(field,uv+dy).b);
-  vec2 p=uv*vec2(810.,405.);
-  float press=grain(p*.32);
-  float tooth=grain(p*3.);
-  slope+=.028*vec2(press+tooth*.35,grain(p*.39+3.));
-  vec3 bump=normalize(n+3.9*(east*slope.x+north*slope.y));
+  vec2 p=uv*vec2(84.,42.);
+  float press=grain(p);
+  float tooth=grain(p*12.);
+  vec3 form=kind==3?normalize(facet):n;
+  vec3 bump=normalize(form+.12*(east*press+north*grain(p+3.)));
   float sunlit=dot(bump,normalize(sun));
-  float land=smoothstep(.19,.76,data.r);
-  vec3 ground=mix(vec3(.34,.69,.26),vec3(.73,.84,.31),smoothstep(.24,.74,base.r));
+  float land=kind==3?smoothstep(1.004,1.036,length(localPosition)):smoothstep(.06,.40,data.b);
+  land=mix(land,data.r,.24+.71*smoothstep(1.,6.,magnification));
+  vec3 ground=mix(vec3(.30,.67,.17),vec3(.61,.81,.25),smoothstep(.24,.74,base.r));
   ground=mix(ground,vec3(1.,.73,.32),smoothstep(.67,.92,base.r));
   ground=mix(ground,vec3(.68,.38,.19),smoothstep(.17,.55,data.g));
   float ice=max(smoothstep(.73,.92,base.b)*smoothstep(.74,.91,base.r),smoothstep(.59,.84,data.g));
   ground=mix(ground,vec3(1.,.96,.86),ice);
-  vec3 sea=vec3(.105,.51,.79)+vec3(.02,.06,.07)*press;
-  float shadow=texture2D(field,uv+vec2(-.002,.006)).b;
-  sea*=1.-.86*shadow;
+  vec3 sea=vec3(.12,.53,.82);
+  float shadow=texture2D(field,uv+vec2(-.004,.012)/sqrt(magnification)).b;
+  sea*=1.-min(.40,shadow)/(1.+.10*magnification);
   sea+=vec3(.03,.12,.10)*smoothstep(.01,.17,data.b);
   vec3 color=mix(sea,ground,land*(1.-water));
-  color*=.79+.31*sunlit+.06*press+.029*tooth;
+  color*=.73+.36*sunlit+.082*press+.018*tooth;
   color+=vec3(.09,.06,.025)*max(sunlit,0.);
   return mix(color,atmosphere(color,n),.42);
  }
@@ -92,7 +90,7 @@ export const fragmentShader = `
     vec2 sampleLand=texture2D(field,center).rg;
     float level=sampleLand.g;
     float variance=kind==4 ? fract(dot(center,vec2(437.81,296.21)))-.5 : 0.;
-    vec3 ocean=mix(vec3(.057,.40,.73),vec3(.18,.68,.83),.45+variance*.68);
+    vec3 ocean=mix(vec3(.064,.45,.72),vec3(.18,.69,.84),.55+variance*.28);
     vec3 ground=mix(vec3(.20,.60,.39),vec3(.65,.81,.32),smoothstep(.19,.72,tile.r));
     ground=mix(ground,vec3(.97,.72,.36),smoothstep(.65,.95,tile.r));
     ground=mix(ground,vec3(.65,.42,.32),smoothstep(.17,.6,level));
@@ -101,10 +99,15 @@ export const fragmentShader = `
     // Smaller features retain their own land and water masks across each face.
     vec3 edgeColor=mix(vec3(.47,.73,.32),vec3(.92,.94,.96),smoothstep(.72,.89,base.b));
     ground=mix(edgeColor,ground,smoothstep(.10,.8,sampleLand.r));
-    float coast=smoothstep(.25,.68,data.r);
+    float coast=kind==4 ? smoothstep(1.009,1.034,length(localPosition)) : data.r;
+    // Keep small islands and inlets that fall between angular shore vertices.
+    coast=mix(coast,data.r,smoothstep(1.,6.,magnification)*.75+.24);
+    float wall=(1.-smoothstep(.12,.42,dot(f,n)))*(1.-.88*local);
+    coast=mix(coast,1.,wall);
     vec3 surface=mix(ocean,ground,coast*(1.-wet));
     float folded=dot(f,normalize(sun));
-    surface*=.80+.34*folded+.17*variance;
+    surface*=.77+.42*mix(folded,dot(n,normalize(sun)),.64*local)+.11*variance;
+    surface=mix(surface,ground,.22*wall)*(1.-.19*wall);
     return mix(surface,atmosphere(surface,n),.6);
   }
   vec3 color=base;
@@ -126,6 +129,10 @@ export const fragmentShader = `
  void main(){
   vec3 n=normalize(facing);
   vec2 uv=mapUV;
+  if(kind==4){
+    vec3 dir=normalize(localPosition);
+    uv=vec2(.5+atan(dir.x,dir.z)/6.2831853,.5+asin(dir.y)/3.14159265);
+  }
   vec3 base=texture2D(baseMap,uv).rgb;
   vec2 water=texture2D(hydro,vec2(uv.x,1.-uv.y)).rg;
   float local=smoothstep(3.,10.,magnification);

@@ -57,7 +57,7 @@ const modes = [
   [
     'tap',
     'Tap to reveal',
-    'Tap continents, oceans and poles to discover their names.',
+    'Tap countries in Countries style, or continents, oceans and poles in other styles.',
   ],
   ['off', 'Off', 'Explore Earth without geographic labels.'],
 ] as const

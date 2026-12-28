@@ -2,7 +2,7 @@ import {
   RepeatWrapping,
   BufferGeometry,
   Float32BufferAttribute,
-  IcosahedronGeometry,
+  BufferAttribute,
   Mesh,
   Raycaster,
   RGFormat,
@@ -20,24 +20,40 @@ type EarthMesh = Mesh<BufferGeometry, ShaderMaterial>
 const root = import.meta.env.BASE_URL + 'styles/'
 
 async function sculpt(shape: Style['shape']) {
-  const response = await fetch(root + 'heights.bin')
-  const heights = new Uint8Array(await response.arrayBuffer())
-  if (!response.ok || heights.length !== 720 * 360 * 2)
-    throw Error('Elevation unavailable')
   const faceted = shape === 'facets'
+  const response = await fetch(root + (faceted ? 'facets.bin' : 'heights.bin'))
+  const data = await response.arrayBuffer()
+  if (
+    !response.ok ||
+    (faceted
+      ? !data.byteLength || data.byteLength % 18
+      : data.byteLength !== 720 * 360)
+  )
+    throw Error('Elevation unavailable')
+  const heights = new Uint8Array(data)
   const geometry = faceted
-    ? new IcosahedronGeometry(1, 20)
-    : new SphereGeometry(1, 256, 160).rotateY(-Math.PI / 2)
+    ? new BufferGeometry()
+    : new SphereGeometry(1, 384, 192).rotateY(-Math.PI / 2)
+  if (faceted) {
+    const xyz = Float32Array.from(new Int16Array(data), (v) => v / 28000)
+    geometry.setAttribute('position', new BufferAttribute(xyz, 3))
+    geometry.setAttribute(
+      'uv',
+      new BufferAttribute(new Float32Array((xyz.length / 3) * 2), 2),
+    )
+  }
   const { position, uv } = geometry.attributes
   const point = new Vector3()
   const sample = (x: number, y: number) =>
-    heights[
-      (Math.min(359, Math.max(0, y)) * 720 + ((x + 720) % 720)) * 2 +
-        Number(faceted)
-    ] / 255
+    heights[Math.min(359, Math.max(0, y)) * 720 + ((x + 720) % 720)] / 2000 -
+    0.015
   for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i).normalize()
+    point.fromBufferAttribute(position, i)
     const { lat, lon } = coordinates(point)
+    if (faceted) {
+      uv.setXY(i, (lon + 180) / 360, (lat + 90) / 180)
+      continue
+    }
     const x = (lon + 180) * 2 - 0.5,
       y = (90 - lat) * 2 - 0.5
     const a = Math.floor(x),
@@ -47,9 +63,8 @@ async function sculpt(shape: Style['shape']) {
     const height =
       (1 - v) * ((1 - u) * sample(a, b) + u * sample(a + 1, b)) +
       v * ((1 - u) * sample(a, b + 1) + u * sample(a + 1, b + 1))
-    point.multiplyScalar(1 + height * (faceted ? 0.033 : 0.017))
+    point.multiplyScalar(1 + height)
     position.setXYZ(i, point.x, point.y, point.z)
-    if (faceted) uv.setXY(i, (lon + 180) / 360, (lat + 90) / 180)
   }
   if (faceted) {
     // Every face owns three vertices. Unwrap triangles straddling the date line.
@@ -68,18 +83,24 @@ async function sculpt(shape: Style['shape']) {
       }
     }
     geometry.setAttribute('centerUV', new Float32BufferAttribute(centers, 2))
-    geometry.computeVertexNormals()
   }
+  geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
   return geometry
 }
 
+export let polygons: DataView | undefined
 async function load(style: Style, sphere: BufferGeometry): Promise<Surface> {
   if (!style.texture) return { style, map: null, geometry: sphere }
   const map = await new TextureLoader().loadAsync(root + style.texture)
   map.wrapS = RepeatWrapping
   if (style.id === 'night') map.format = RGFormat
   try {
+    if (style.id === 'countries' && !polygons) {
+      const response = await fetch(root + 'polygons.bin')
+      if (!response.ok) throw Error('Country boundaries unavailable')
+      polygons = new DataView(await response.arrayBuffer())
+    }
     const geometry =
       style.shape === 'sphere' ? sphere : await sculpt(style.shape)
     return { style, map, geometry }
@@ -100,6 +121,9 @@ export class Appearance {
   constructor(sphere: BufferGeometry) {
     this.sphere = sphere
     this.current = { style: styleFor('basic'), map: null, geometry: sphere }
+  }
+  get political() {
+    return this.current.style.id === 'countries'
   }
   private release = (surface?: Surface) => {
     surface?.map?.dispose()

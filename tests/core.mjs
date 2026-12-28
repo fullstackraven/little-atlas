@@ -10,6 +10,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   Mesh,
+  BufferGeometry,
+  Float32BufferAttribute,
   Quaternion,
   OrthographicCamera,
   SphereGeometry,
@@ -334,6 +336,8 @@ test('narration replaces active audio, ignores stale loads and falls back to loc
   await stale
   await player.play(2, 'Asia', '/')
   assert.deepEqual(events, ['play', 'stop', 'Asia', 'Enhanced', 0.93])
+  await player.play('CAN', 'Canada', '/')
+  assert.deepEqual(events.slice(-3), ['Canada', 'Enhanced', 0.93])
   player.dispose()
 })
 
@@ -422,4 +426,127 @@ test('only a ready current selection can replace the globe, stale resources are 
     'stale',
   )
   assert.deepEqual(disposed, ['clay'])
+})
+
+import {
+  catalog,
+  countryAt,
+  featureAt,
+  groupFor,
+  selections,
+} from '../src/globe/countries.ts'
+const borders = new DataView(readFileSync('public/styles/polygons.bin').buffer)
+
+test('country polygons include islands, enclaves, exclaves and both sides of the date line', () => {
+  assert.equal(new Set(catalog.map((c) => c.code)).size, catalog.length)
+  for (const [i, c] of catalog.entries())
+    assert.equal(countryAt(borders, c.lat, c.lon), i, c.name)
+  for (const [lat, lon, expected] of [
+    [40, -100, 'USA'],
+    [64, -150, 'USA'],
+    [21.3, -157.85, 'USA'],
+    [-16.8, -179.95, 'FJI'],
+    [-16.8, 180.05, 'FJI'],
+    [-17.8, 177.9, 'FJI'],
+    [-29.4, 27.5, 'LSO'],
+    [54.7, 20.5, 'RUS'],
+    [43.94, 12.45, 'SMR'],
+    [0, -30, undefined],
+    [89, 0, undefined],
+    [-90, 0, undefined],
+  ]) {
+    assert.equal(
+      catalog[countryAt(borders, lat, lon)]?.code,
+      expected,
+      lat + ',' + lon,
+    )
+  }
+})
+test('style filters taps and keeps independent selections across switches', () => {
+  const banks = selections()
+  const point = position(48, 2)
+  for (const { id } of styles) {
+    if (id === 'countries') continue
+    assert.equal(names[featureAt(id, map, borders, 48, 2)], 'Europe')
+    assert.equal(names[featureAt(id, map, borders, 0, -30)], 'Atlantic Ocean')
+    assert.equal(names[featureAt(id, map, borders, 89, 0)], 'North Pole')
+  }
+  banks[groupFor('basic')].set(1, point)
+  assert.equal(featureAt('countries', map, borders, 0, -30), undefined)
+  for (const [lat, lon, name] of [
+    [55, -105, 'Canada'],
+    [40, -100, 'United States'],
+  ]) {
+    const id = featureAt('countries', map, borders, lat, lon)
+    const result = select(
+      banks.countries,
+      id,
+      position(lat, lon),
+      defaults,
+      catalog[id].name,
+    )
+    assert.equal(result.announce, name)
+    banks.countries = result.next
+  }
+  assert.equal(banks[groupFor('clay')].get(1), point)
+  assert.equal(banks[groupFor('countries')].size, 2)
+  const id = countryAt(borders, 55, -105)
+  const removed = select(banks.countries, id, point, defaults, 'Canada')
+  assert.equal(removed.next.size, 1)
+  assert.equal(removed.announce, null)
+  const off = select(
+    banks.countries,
+    id,
+    point,
+    { ...defaults, mode: 'off' },
+    'Canada',
+  )
+  assert.equal(off.next.size, 0)
+  assert.equal(off.announce, null)
+})
+test('sculpted surfaces fit regional camera depth and retain geographic directions', () => {
+  const data = readFileSync('public/styles/facets.bin')
+  const mesh = new Int16Array(data.buffer, data.byteOffset, data.byteLength / 2)
+  assert.ok(mesh.length / 9 < 2500)
+  const radius = frame(1366, 1024, 0, 0).r * maxZoom
+  for (let i = 0; i < mesh.length; i += 3) {
+    const p = new Vector3().fromArray(mesh, i).divideScalar(28000)
+    assert.ok(p.length() >= 0.9999 && p.length() * radius < cameraDepth - 1)
+    const { lat, lon } = coordinates(p)
+    assert.ok(position(lat, lon).distanceTo(p.normalize()) < 1e-8)
+  }
+})
+
+test('replacing the sphere with the angular mesh preserves the zoomed center pick', () => {
+  const camera = new OrthographicCamera(
+    -500,
+    500,
+    410,
+    -410,
+    1,
+    2 * cameraDepth,
+  )
+  camera.position.z = cameraDepth
+  const mesh = new Mesh(new SphereGeometry(1, 256, 160))
+  mesh.quaternion.setFromUnitVectors(position(46, 9), new Vector3(0, 0, 1))
+  mesh.scale.setScalar(266 * maxZoom)
+  const center = () =>
+    pick(
+      500,
+      410,
+      { left: 0, top: 0, width: 1000, height: 820 },
+      camera,
+      mesh,
+    ).normalize()
+  const before = center()
+  const bytes = readFileSync('public/styles/facets.bin')
+  const xyz = Float32Array.from(
+    new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2),
+    (v) => v / 28000,
+  )
+  mesh.geometry = new BufferGeometry().setAttribute(
+    'position',
+    new Float32BufferAttribute(xyz, 3),
+  )
+  assert.ok(before.distanceTo(center()) < 1e-6)
 })
