@@ -94,12 +94,13 @@ export class Narrator {
     else this.waiting = setTimeout(speak, 500)
   }
 
-  async play(id: number, name: string, base: string) {
+  async play(id: number | string, name: string, base: string) {
     this.stop()
     const token = this.generation
     const ctx = this.context
     try {
-      if (!ctx || ctx.state !== 'running') return this.fallback(name, token)
+      if (typeof id === 'string' || !ctx || ctx.state !== 'running')
+        return this.fallback(name, token)
       const response = await fetch(base + 'audio/geography/' + recordings[id])
       if (!response.ok) return this.fallback(name, token)
       const buffer = await ctx.decodeAudioData(await response.arrayBuffer())

@@ -40,12 +40,13 @@ export function select(
   id: number,
   point: Vector3,
   { mode, speak }: Preferences,
+  name: string = names[id],
 ) {
   const next: Revealed = mode === 'tap' ? new Map(previous) : new Map()
   const removing = next.delete(id)
   if (mode === 'tap' && !removing) next.set(id, point)
   return {
     next,
-    announce: speak && mode !== 'off' && !removing ? names[id] : null,
+    announce: speak && mode !== 'off' && !removing ? name : null,
   }
 }

@@ -1,4 +1,4 @@
-import { Appearance } from './appearance'
+import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
 import type { StyleId } from './styles'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
@@ -26,14 +26,16 @@ import {
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { controls, northAngle } from './controls'
 import { visible, coordinates } from './math'
-import { labels } from './labels'
+import { labels, countryLabels } from './labels'
 import { fragmentShader, vertexShader } from './paint'
 import type { Preferences } from '../preferences'
 
 import { cameraDepth } from './zoom'
 import { AtlasLoader } from './AtlasLoader'
 import { frame } from './framing'
-import { identify, select, type Revealed } from './regions'
+import { featureAt, groupFor, selections } from './countries'
+
+import { select, type Revealed } from './regions'
 import { Narrator } from './speech'
 import type { Vector3 } from 'three'
 
@@ -177,6 +179,13 @@ function Earth({
     }
   }, [camera, gl, host, input, invalidate, status, navigate])
   useEffect(() => invalidate(), [prefs, active, revealed, invalidate])
+  const order = useMemo(() => {
+    const priority = [...revealed.keys()].reverse()
+    const entries = prefs.style === 'countries' ? countryLabels : labels
+    return prefs.mode === 'always'
+      ? [...priority, ...[...entries.keys()].filter((i) => !revealed.has(i))]
+      : priority
+  }, [revealed, prefs.style, prefs.mode])
   useFrame(({ size }, delta) => {
     const mesh = earth.current,
       el = host.current
@@ -204,41 +213,66 @@ function Earth({
     const nodes = el.querySelectorAll<HTMLElement>('.place')
     // Newest selection gets first choice of space. Hidden anchors stay selected.
     const automatic = prefs.mode === 'always'
-    const order = automatic ? labels.keys() : [...revealed.keys()].reverse()
-    if (!automatic)
-      nodes.forEach((node, id) => {
-        if (!revealed.has(id)) node.hidden = true
+    const political = prefs.style === 'countries'
+    if (political !== appearance.political) {
+      // A requested map may still be loading over a sculpted globe.
+      nodes.forEach((node) => {
+        node.hidden = true
       })
+      return
+    }
+    const entries = political ? countryLabels : labels
+    // Catalog is ordered by estimated land area. Use a fixed pool of DOM
+    // nodes, even at regional zoom when every island is a candidate.
+    const limit = political
+      ? Math.min(entries.length, Math.floor(16 * zoom ** 1.65))
+      : entries.length
+    let used = 0
     for (const i of order) {
-      const node = nodes[i]
-      if (!node) continue
-      const { point: anchor, name } = labels[i]
-      const point = prefs.mode === 'always' ? anchor : revealed.get(i)
-      if (!point) continue
+      if (i >= limit && !revealed.has(i)) break
+      const node = nodes[used]
+      if (!node) break
+      const { point: anchor, name, text, width } = entries[i]
+      const point = revealed.get(i) ?? anchor
       const p = point.clone().applyQuaternion(mesh.quaternion)
       const surfaceRadius = radius * appearance.distance(point, mesh)
       const px = layout.x + p.x * surfaceRadius,
         py = -layout.y - p.y * surfaceRadius
-      const limitX = size.width / 2 - font * (name.includes(' ') ? 3 : 4)
+      if (political && p.z <= (automatic ? 0.4 : 0)) continue
+      const labelFont = political
+        ? Math.min(font, (size.width - 16) / (2 * width))
+        : font
+      const halfWidth = political ? width * labelFont + 5 : font * 3.5
+      const limitX = size.width / 2 - halfWidth
       const limitY = size.height / 2 - font * 1.4
       const x = Math.max(-limitX, Math.min(limitX, px))
       const y = Math.max(-limitY, Math.min(limitY, py))
+      const behindRail =
+        automatic &&
+        political &&
+        x + halfWidth > size.width / 2 - 85 &&
+        y < size.height * -0.5 + 350
       const show =
-        visible(point, mesh, camera, automatic ? 0.4 : 0) &&
+        !behindRail &&
+        (political || visible(point, mesh, camera, automatic ? 0.4 : 0)) &&
         Math.abs(px) < (automatic ? limitX : size.width / 2) &&
         Math.abs(py) < (automatic ? limitY : size.height / 2) &&
         !occupied.some(
-          ([a, b]) =>
-            Math.abs(x - a) < font * 7 && Math.abs(y - b) < font * 2.8,
+          ([a, b, w]) =>
+            Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
         )
-      node.hidden = !show
       if (show) {
-        occupied.push([x, y])
-        node.style.fontSize = font + 'px'
+        used++
+        node.hidden = false
+        if (node.textContent !== text) node.textContent = text
+        node.classList.toggle('ocean', !political && name.includes('Ocean'))
+        occupied.push([x, y, halfWidth])
+        node.style.fontSize = labelFont + 'px'
         node.style.transform =
           'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)'
       }
     }
+    for (; used < nodes.length; used++) nodes[used].hidden = true
   })
   return (
     <mesh ref={earth} geometry={geometry}>
@@ -277,33 +311,39 @@ function View({ prefs, active, navigate, choose }: Props) {
     report(true)
   }
   const [message, status] = useState('Loading Earth…')
-  const [revealed, setRevealed] = useState<Revealed>(() => new Map())
-  const last = useRef(revealed)
+  const [banks, update] = useState(selections)
+  const group = groupFor(prefs.style)
+  const revealed = banks[group]
+  useEffect(() => {
+    input.current?.cancelTap()
+  }, [group])
   const [narrator] = useState(() => new Narrator())
   useEffect(() => () => narrator.dispose(), [narrator])
   useEffect(() => {
     if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
-    if (prefs.mode === 'off' && last.current.size) {
-      last.current = new Map()
-      setRevealed(last.current)
-    }
+    if (prefs.mode === 'off') update(selections())
   }, [active, prefs.mode, prefs.speak, narrator])
   function tap(point: Vector3) {
-    if (!active || !regions || prefs.mode === 'off') return
+    if (!active || prefs.mode === 'off') return
     const { lat, lon } = coordinates(point)
-    const id = identify(regions, lat, lon)
+    const id = featureAt(prefs.style, regions, polygons, lat, lon)
+    if (id === undefined) return
+    const country = group === 'countries' ? countryLabels[id] : undefined
     const { next, announce } = select(
-      last.current,
+      revealed,
       id,
-      id >= 12 ? labels[id].point : point,
+      !country && id >= 12 ? labels[id].point : point.normalize(),
       prefs,
+      country?.name,
     )
-    if (prefs.mode === 'tap') {
-      last.current = next
-      setRevealed(next)
-    }
-    if (announce) void narrator.play(id, announce, import.meta.env.BASE_URL)
+    if (prefs.mode === 'tap') update({ ...banks, [group]: next })
+    if (announce)
+      void narrator.play(
+        country?.code ?? id,
+        announce,
+        import.meta.env.BASE_URL,
+      )
     else narrator.stop()
   }
   const send = (key: string) => input.current?.command(key)
@@ -347,15 +387,10 @@ function View({ prefs, active, navigate, choose }: Props) {
           </Suspense>
         </Canvas>
         {prefs.mode !== 'off' &&
-          labels.map(({ name }) => (
-            <span
-              hidden
-              key={name}
-              className={'place ' + (name.includes('Ocean') ? 'ocean' : '')}
-            >
-              {name.replace(' ', '\n')}
-            </span>
-          ))}
+          Array.from(
+            { length: prefs.style === 'countries' ? 42 : labels.length },
+            (_, i) => <span hidden key={i} className="place" />,
+          )}
         {message && (
           <p role="status" className="status">
             {message}

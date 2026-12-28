@@ -67,9 +67,6 @@ def sculpt(mask):
     surface = np.asarray(coast)*.39 + np.asarray(rounded)*.60
     height = Image.fromarray(surface.astype('uint8'))
     Image.merge('RGB',(land,rounded,height)).save(out/'sculpt.webp',lossless=True)
-    # Radial offsets for the actual vertices, including a modest boost to narrow ridges.
-    peaks = elevation.filter(ImageFilter.MaxFilter(5)).resize((720,360))
-    np.stack([np.array(height.resize((720,360))),np.asarray(peaks)],axis=-1).tofile(out/'heights.bin')
 
 
 def night(mask):
