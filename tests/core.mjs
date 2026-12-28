@@ -662,7 +662,7 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
   )
 })
 test('all topic and place routes resolve, with valid targets and sources', () => {
-  assert.equal(topics.length, 14)
+  assert.equal(topics.length, 15)
   assert.equal(places.length, 24)
   for (const [tab, entries] of [
     ['Learn', topics],
@@ -993,7 +993,13 @@ test('nested model switches restore the original regional camera and keep its tr
   input.command('ArrowRight')
   const zoom = step(),
     q = mesh.quaternion.clone()
-  for (const trip of [inside, models.plates, models.field, models.solar]) {
+  for (const trip of [
+    inside,
+    models.plates,
+    models.field,
+    models.volcano,
+    models.solar,
+  ]) {
     input.visit(trip)
     assert.equal(step(), 1)
     assert.ok(mesh.quaternion.angleTo(orientation(trip)) < 1e-6)
@@ -1234,4 +1240,59 @@ test('only deliberate scene gestures minimize the card and reset restores the so
   for (let i = 0; i < 14; i++) input.command('+')
   assert.equal(tick(), 5)
   input.dispose()
+})
+
+import { Group, MeshBasicMaterial, DoubleSide } from 'three'
+import {
+  anchors as volcanoAnchors,
+  arrival,
+  buildVolcano,
+  eruption,
+  eruptionDuration,
+  probeVolcano,
+  stages,
+} from '../src/globe/volcanoModel.ts'
+test('volcano journey opens before approaching the crust and the demonstration follows the vent', () => {
+  assert.equal(stages(0).open, 0)
+  assert.deepEqual(stages(3), { open: 1, approach: 0, horizon: 0, reveal: 0 })
+  assert.equal(stages(5).reveal, 0)
+  assert.equal(stages(arrival).reveal, 1)
+  assert.equal(eruption(2).burst, 0)
+  assert.ok(eruption(3.5).rise === 1 && eruption(3.5).burst > 0)
+  assert.equal(eruption(4).flow, 0)
+  assert.equal(eruption(eruptionDuration).flow, 1)
+  assert.ok(entries['volcano.overview'] && entries['volcano.eruption'])
+  assert.equal(readings.volcano.length, 8)
+})
+test('all eight volcano targets are visible in the home view and the back blocks internal passages', () => {
+  const group = new Group(),
+    mat = new MeshBasicMaterial({ side: DoubleSide })
+  const parts = buildVolcano()
+  parts.forEach((g, i) => {
+    const m = new Mesh(g, mat)
+    m.userData.part = i
+    group.add(m)
+  })
+  group.children[5].position.y = 0.465
+  group.children[5].scale.setScalar(0.85)
+  group.quaternion.copy(orientation({ lat: 16, lon: -8 }))
+  for (const radius of [145, 360]) {
+    group.scale.setScalar(radius)
+    group.updateMatrixWorld()
+    volcanoAnchors.forEach((p, i) => {
+      const { x, y } = group.localToWorld(p.clone())
+      assert.equal(
+        probeVolcano(group, x, y, 0)?.index,
+        i,
+        readings.volcano[i].name,
+      )
+      assert.equal(probeVolcano(group, x, y)?.index, i)
+    })
+  }
+  group.rotation.set(0, Math.PI, 0)
+  group.updateMatrixWorld()
+  assert.equal(probeVolcano(group, 0, -175)?.index, 7)
+  assert.equal(probeVolcano(group, 600, 600), undefined)
+  parts.forEach((g) => g.dispose())
+  mat.dispose()
 })

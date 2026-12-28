@@ -1,4 +1,59 @@
 export function ScienceArt({ id }: { id: string }) {
+  if (id === 'volcano')
+    return (
+      <>
+        <rect width="450" height="220" fill="#abd6dd" />
+        <circle cx="81" cy="48" r="29" fill="#ffe5a0" />
+        <path d="M0 105L82 65 148 109 364 68 450 96V165H0" fill="#759fa1" />
+        <path d="M0 115Q80 86 165 134L364 95 450 120V168H0" fill="#527f71" />
+        <path
+          d="M0 142Q134 145 210 59L239 60Q336 146 450 139V220H0"
+          fill="#65443d"
+        />
+        <path
+          d="M0 167Q95 178 184 159T450 169V198Q290 184 200 199T0 196"
+          fill="#975940"
+        />
+        <path
+          d="M0 146Q115 151 221 74 321 152 450 142V157Q337 163 220 95 112 164 0 160"
+          fill="#d98c52"
+        />
+        <path
+          d="M75 153Q170 143 222 110 316 150 370 153L220 131Z"
+          fill="#bd734b"
+        />
+        <path
+          d="M0 135Q120 144 210 56L225 59Q119 154 0 151M235 64L240 56Q345 143 450 131V150Q315 148 235 64"
+          fill="#809653"
+        />
+        <path
+          d="M219 180Q232 146 220 117L225 58 203 66 177 84 151 92M222 123L274 101 291 101"
+          fill="none"
+          stroke="#ff692d"
+          strokeWidth="12"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M221 177Q233 146 220 117L225 59"
+          fill="none"
+          stroke="#ffca52"
+          strokeWidth="5"
+        />
+        <path
+          d="M174 181Q167 164 214 164T276 182Q257 213 220 198T174 181"
+          fill="#fc682b"
+        />
+        <ellipse cx="221" cy="179" rx="32" ry="9" fill="#ffbd4b" />
+        <path
+          d="M217 48Q191 28 216 23Q204 3 236 8Q268 -8 287 13Q308 8 315 29Q293 40 272 31Q249 43 239 36L233 50"
+          fill="#f4eee2"
+        />
+        <path
+          d="M222 48Q199 37 221 28Q245 15 249 31Q230 32 228 49"
+          fill="#b6afa4"
+        />
+      </>
+    )
   if (id === 'plates')
     return (
       <>

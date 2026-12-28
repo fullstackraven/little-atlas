@@ -21,6 +21,7 @@ import { coordinates, position, rad } from './math'
 import { expandPlates, width, height, plateAt } from './scienceMath'
 import { plates } from '../atlas/science'
 import type { Exhibit } from '../atlas/Exhibit'
+const Volcano = lazy(() => import('./Volcano'))
 const Solar = lazy(() => import('./Solar'))
 const Field = lazy(() => import('./Field'))
 export type SceneProps = {
@@ -166,7 +167,9 @@ export default function ScienceScene(props: SceneProps) {
   const mode = props.state.mode
   return (
     <Suspense fallback={null}>
-      {mode === 'solar' ? (
+      {mode === 'volcano' ? (
+        <Volcano {...props} />
+      ) : mode === 'solar' ? (
         <Solar {...props} />
       ) : mode === 'field' ? (
         <Field {...props} />

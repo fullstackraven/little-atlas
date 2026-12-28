@@ -23,8 +23,9 @@ export function controls(
   special?: (x: number, y: number, p?: Vector3) => (() => void) | undefined,
   focused = () => false,
 ) {
-  const solar = new SolarView(focused)
-  const space = () => current?.mode === 'solar'
+  const volcano = () => current?.mode === 'volcano'
+  const solar = new SolarView(() => !volcano() && focused())
+  const space = () => current?.mode === 'solar' || volcano()
   function screen(x: number, y: number) {
     const rect = el.getBoundingClientRect()
     return new Vector2(
@@ -58,7 +59,7 @@ export function controls(
   }
   let pivot: Vector2 | undefined
   function focus(clientX: number, clientY: number) {
-    if (current?.mode === 'solar' || current?.mode === 'field') return
+    if (space() || current?.mode === 'field') return
     const rect = el.getBoundingClientRect()
     const offset = new Vector2(
       clientX - rect.left - rect.width / 2 - earth.position.x,
@@ -84,9 +85,11 @@ export function controls(
     const from = target
     target = Math.min(
       space()
-        ? focused()
-          ? focusLimit
-          : overviewLimit
+        ? volcano()
+          ? 6
+          : focused()
+            ? focusLimit
+            : overviewLimit
         : saved && current?.mode !== 'plates'
           ? modelZoom
           : maxZoom,
@@ -100,7 +103,7 @@ export function controls(
     q.premultiply(new Quaternion().setFromAxisAngle(X, y))
       .premultiply(new Quaternion().setFromAxisAngle(Y, x))
       .normalize()
-    if (before) solar.rotate(before, q, target)
+    if (before && !volcano()) solar.rotate(before, q, target)
     draw()
   }
   function command(key: string) {
@@ -321,7 +324,7 @@ export function controls(
         : pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
       if (pending && end.distanceTo(lastPoint) < 30) {
         cancelTap()
-        if (current?.mode === 'solar' || current?.mode === 'field') {
+        if (space() || current?.mode === 'field') {
           navigate(false)
           scale(target * 1.4, screen(end.x, end.y))
         } else if (p) {

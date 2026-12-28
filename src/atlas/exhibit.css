@@ -101,3 +101,44 @@
 .exhibit {
   overflow: auto;
 }
+
+.volcano-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px;
+}
+.volcano-actions > .listen {
+  background: var(--green);
+  color: white;
+  flex: 1;
+}
+.volcano-actions .listen {
+  font-size: 14px;
+  min-height: 44px;
+}
+.volcano-actions + .science-note select {
+  min-width: 133px;
+}
+@media (max-width: 370px), (orientation: landscape) and (max-height: 540px) {
+  .volcano-actions {
+    padding-inline: 8px;
+  }
+  .volcano-actions .listen {
+    font-size: 12px;
+    gap: 4px;
+    padding: 4px 7px;
+  }
+  .volcano-actions + .science-note {
+    padding: 4px 8px 8px;
+  }
+  .volcano-actions + .science-note small {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .strata.exhibit .volcano-actions + .science-note select {
+    min-width: 118px;
+    font-size: 12px;
+  }
+}

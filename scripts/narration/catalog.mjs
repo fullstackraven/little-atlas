@@ -8,7 +8,12 @@ import {
 import { createHash } from 'node:crypto'
 import { world, countries } from '../../src/atlas/knowledge.ts'
 import { layers } from '../../src/atlas/geology.ts'
-import { readings, plates } from '../../src/atlas/science.ts'
+import {
+  readings,
+  plates,
+  volcanoOverview,
+  eruptionText,
+} from '../../src/atlas/science.ts'
 import { topics } from '../../src/atlas/topics.ts'
 import { places } from '../../src/atlas/destinations.ts'
 import { formatText } from '../../src/units.ts'
@@ -68,6 +73,8 @@ export function spoken(line) {
     .replaceAll('Washington D.C.', 'Washington, Dee See.')
 }
 const pronunciation = {
+  stratovolcano: 'stɹˌætoʊvɑːlkˈeɪnoʊ',
+  conduit: 'kˈɑːnduːɪt',
   'São Tomé and Príncipe': 'saʊ toʊmˈeɪ ænd pɹˈɪnsɪpə',
   Kiribati: 'kˌɪɹɪbˈæs',
   Niue: 'niːˈuːeɪ',
@@ -108,6 +115,8 @@ function register(id, lines) {
 register('preview', [
   'Hello, little explorer! There’s a whole world waiting for us to discover. Where shall we go today?',
 ])
+register('volcano.overview', [volcanoOverview])
+register('volcano.eruption', [eruptionText])
 const descriptions = []
 function pair(id, e, lines) {
   register(id, [e.name])

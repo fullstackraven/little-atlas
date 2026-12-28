@@ -314,7 +314,7 @@ function Earth({
       layout.y,
       0,
     )
-    if (trip?.mode === 'solar') {
+    if (trip?.mode === 'solar' || trip?.mode === 'volcano') {
       const view = input.current.solar
       view.frame(layout.x, layout.y, layout.r)
       mesh.position.x += view.offset.x * layout.r
@@ -501,8 +501,12 @@ function Earth({
   return (
     <>
       <mesh ref={earth} geometry={geometry}>
-        {trip?.interior && (
-          <Cutaway group={cutaway} selected={sample?.index ?? -1} />
+        {(trip?.interior || trip?.mode === 'volcano') && (
+          <Cutaway
+            key={trip.mode ?? 'inside'}
+            group={cutaway}
+            selected={sample?.index ?? -1}
+          />
         )}
         {prefs.overlay === 'axis' && (
           <mesh>
@@ -588,6 +592,7 @@ function View({
       if (reset) narrator.stop()
       open(undefined)
       if (guided) {
+        if (exhibit.mode === 'volcano') exhibit.setArrived(true)
         setCollapsed(!reset)
         if (reset) exhibit.choose()
         if (reset) setSample(undefined)
@@ -662,11 +667,13 @@ function View({
         aria-label={
           trip?.mode === 'solar'
             ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
-            : trip?.mode
-              ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
-              : inside
-                ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
-                : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
+            : trip?.mode === 'volcano'
+              ? 'Volcano cutaway. Drag to rotate, pinch or scroll to zoom, drag with two fingers or Shift to pan. Tap a part or use Find a feature. Home resets the view.'
+              : trip?.mode
+                ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
+                : inside
+                  ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
+                  : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
         }
       >
         <Canvas
@@ -794,21 +801,23 @@ function View({
             Couldn't load that style. Please try again.
           </p>
         )}
-        {prefs.compass && trip?.mode !== 'solar' && (
-          <button
-            className="north round"
-            aria-label="Face north"
-            onClick={() => send('north')}
-          >
-            <span className="dial">
-              N
-              <svg viewBox="0 0 24 38">
-                <path fill="#ff866a" d="M12 0 3 22 12 17 21 22Z" />
-                <path fill="white" d="M12 38 3 22 12 17 21 22Z" />
-              </svg>
-            </span>
-          </button>
-        )}
+        {prefs.compass &&
+          trip?.mode !== 'solar' &&
+          trip?.mode !== 'volcano' && (
+            <button
+              className="north round"
+              aria-label="Face north"
+              onClick={() => send('north')}
+            >
+              <span className="dial">
+                N
+                <svg viewBox="0 0 24 38">
+                  <path fill="#ff866a" d="M12 0 3 22 12 17 21 22Z" />
+                  <path fill="white" d="M12 38 3 22 12 17 21 22Z" />
+                </svg>
+              </span>
+            </button>
+          )}
         <button
           className="round"
           aria-label="Reset globe"

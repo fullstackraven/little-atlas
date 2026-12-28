@@ -471,18 +471,18 @@ main.book {
   background: #163452;
 }
 @media (max-width: 900px) {
-  .shelf .field {
+  .shelf :is(.field, .volcano) {
     grid-column: 1/-1;
     grid-template-columns: 43% 1fr;
     align-items: center;
   }
-  .shelf .field .art {
+  .shelf :is(.field, .volcano) .art {
     grid-column: 1;
   }
-  .shelf .field span {
+  .shelf :is(.field, .volcano) span {
     grid-column: 2;
   }
-  .shelf .field > svg:last-child {
+  .shelf :is(.field, .volcano) > svg:last-child {
     display: none;
   }
 }

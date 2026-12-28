@@ -1,7 +1,7 @@
 import { estimate, measure } from '../units.ts'
 import plates from './plates.json' with { type: 'json' }
 import type { Trip, Topic } from './topics.ts'
-export type Mode = 'plates' | 'field' | 'solar'
+export type Mode = 'volcano' | 'plates' | 'field' | 'solar'
 export const models: Record<Mode, Trip> = {
   plates: {
     mode: 'plates',
@@ -19,6 +19,14 @@ export const models: Record<Mode, Trip> = {
     zoom: 1,
     overlay: 'none',
   },
+  volcano: {
+    mode: 'volcano',
+    lat: 15,
+    lon: -24.35,
+    style: 'basic',
+    zoom: 1,
+    overlay: 'none',
+  },
   solar: {
     mode: 'solar',
     lat: 46,
@@ -31,6 +39,7 @@ export const models: Record<Mode, Trip> = {
 export const actions = {
   plates: 'Explore tectonic plates',
   field: 'Explore Earth’s magnetic field',
+  volcano: 'Explore Earth’s Volcanoes',
   solar: 'Explore our solar system',
 }
 export const lessons: Topic[] = [
@@ -88,6 +97,33 @@ export const lessons: Topic[] = [
       },
     ],
     related: ['inside', 'directions', 'poles'],
+  },
+  {
+    id: 'volcano',
+    title: 'Earth’s Volcanoes',
+    summary: 'Discover the incredible forces beneath Earth’s surface.',
+    trip: models.volcano,
+    related: ['inside', 'plates'],
+    intro:
+      'A volcano is an opening in Earth’s crust where melted rock, gases and bits of rock can escape. The mountain that can grow around the opening is also called a volcano.',
+    sections: [
+      {
+        title: 'Rock that melts',
+        text: 'Most of the mantle is solid. In some places, a little of that hot rock melts. Rock in the crust can melt too. We call the melted rock underground magma.',
+      },
+      {
+        title: 'Bubbles on the move',
+        text: 'Magma can rise through cracks because it is often lighter than the rock around it. As pressure drops, gas bubbles can grow. Trapped gas can help push magma out in an eruption.',
+      },
+      {
+        title: 'Building new land',
+        text: 'Magma that reaches the surface is called lava. Some lava pours out quietly. Other eruptions blast ash into the air. Over time, layers of rock can build mountains. Under the ocean, a volcano can grow tall enough to become an island.',
+      },
+      {
+        title: 'Where do volcanoes grow?',
+        text: 'Many form where tectonic plates pull apart or one plate dives beneath another. Some grow over unusually hot places called hotspots, far from plate edges. The Hawaiian Islands grew this way.',
+      },
+    ],
   },
   {
     id: 'solar',
@@ -375,7 +411,54 @@ export const plateReadings = plates.map((p) => {
     destination: links[p.code],
   }
 })
+export const volcanoOverview =
+  'Look inside a layered mountain called a stratovolcano. Tap a part to explore. This model is simplified and not to scale.'
+export const eruptionText =
+  'Watch magma rise. Gas and ash escape. Lava runs downhill. This is one way a volcano can erupt.'
 export const readings = {
+  volcano: [
+    feature(
+      'Magma chamber',
+      'Magma can gather here in the crust before it rises.',
+      'We show one pocket. Real storage regions can be a network of cracks filled with melted rock and solid crystals.',
+    ),
+    feature(
+      'Main vent',
+      'Magma and gas travel up a passage called a conduit. The opening at the top is a vent.',
+      'The passage may bend as it follows cracks in the rock.',
+    ),
+    feature(
+      'Side vent',
+      'Sometimes magma takes a different path and escapes through the side of the mountain.',
+      'A smaller cone can grow around this opening.',
+    ),
+    feature(
+      'Crater',
+      'Look for a bowl near the top of the mountain. This hollow is called a crater.',
+      'Eruptions can blast rock away and leave a crater around a vent.',
+    ),
+    feature(
+      'Lava flow',
+      'Melted rock underground is magma. When it reaches the surface, we call it lava.',
+      'Lava flows downhill. As it cools, it turns into solid rock.',
+    ),
+    feature(
+      'Ash cloud',
+      'Some eruptions send gases and tiny pieces of rock and volcanic glass into the sky.',
+      'Volcanic ash comes from shattered material. Wood ash comes from burning wood.',
+    ),
+    feature(
+      'Volcanic rock layers',
+      'Each stripe tells part of the mountain’s story. One eruption might leave lava that hardens. Another might leave ash.',
+      'Many eruptions can build a tall mountain, layer by layer.',
+    ),
+    feature(
+      'Earth’s crust',
+      'This rocky shell lies beneath our feet. Cracks in it can give magma a path to the surface.',
+      'Magma forms when some rock in the mantle or crust melts. It does not come from Earth’s core.',
+    ),
+  ],
+
   solar: bodies,
   field: magnetic,
   plates: plateReadings,
