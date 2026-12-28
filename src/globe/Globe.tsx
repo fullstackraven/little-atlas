@@ -25,7 +25,7 @@ import {
 } from 'three'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { controls, northAngle } from './controls'
-import { visible, coordinates } from './math'
+import { visible, coordinates, position } from './math'
 import { labels, countryLabels } from './labels'
 import { fragmentShader, vertexShader } from './paint'
 import type { Preferences } from '../preferences'
@@ -189,13 +189,19 @@ function Earth({
   useEffect(() => {
     if (trip) input.current?.visit(trip)
   }, [trip, input])
+  const destination = useMemo(
+    () => (trip?.name ? position(trip.lat, trip.lon) : null),
+    [trip],
+  )
   const order = useMemo(() => {
     const priority = [...revealed.keys()].reverse()
+    if (selected !== undefined && !revealed.has(selected))
+      priority.unshift(selected)
     const entries = prefs.style === 'countries' ? countryLabels : labels
     return prefs.mode === 'always'
       ? [...priority, ...[...entries.keys()].filter((i) => !revealed.has(i))]
       : priority
-  }, [revealed, prefs.style, prefs.mode])
+  }, [revealed, prefs.style, prefs.mode, selected])
   useFrame(({ size }, delta) => {
     const mesh = earth.current,
       el = host.current
@@ -221,6 +227,21 @@ function Earth({
     if (more) more.hidden = true
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
+    const pin = el.querySelector<HTMLElement>('.pin')
+    if (pin && destination) {
+      const local = destination.clone().applyQuaternion(mesh.quaternion)
+      const r = radius * appearance.distance(destination, mesh)
+      const x = layout.x + local.x * r,
+        y = -layout.y - local.y * r
+      pin.hidden =
+        local.z < 0.04 ||
+        Math.abs(x) > size.width / 2 ||
+        Math.abs(y) > size.height / 2
+      if (!pin.hidden) {
+        pin.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+        occupied.push([x, y - 21, 94])
+      }
+    }
     const font = Math.max(10, Math.min(16, 10 + radius * 0.012))
     const nodes = el.querySelectorAll<HTMLElement>('.place')
     // Newest selection gets first choice of space. Hidden anchors stay selected.
@@ -241,7 +262,7 @@ function Earth({
       : entries.length
     let used = 0
     for (const i of order) {
-      if (i >= limit && !revealed.has(i)) break
+      if (i >= limit && i !== selected && !revealed.has(i)) break
       const node = nodes[used]
       if (!node) break
       const { point: anchor, name, text, width } = entries[i]
@@ -417,6 +438,11 @@ function View({ trip, prefs, active, navigate, choose }: Props) {
             { length: prefs.style === 'countries' ? 42 : labels.length },
             (_, i) => <span hidden key={i} className="place" />,
           )}
+        {trip?.name && prefs.mode !== 'off' && (
+          <span hidden className="pin">
+            {trip.name}
+          </span>
+        )}
         {message && (
           <p role="status" className="status">
             {message}

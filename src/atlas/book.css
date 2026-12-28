@@ -304,3 +304,78 @@ main.book {
     padding-inline: 11px;
   }
 }
+.destinations h2 {
+  margin: 34px 0 14px;
+  font-weight: 950;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 18px;
+}
+.feature {
+  background: #1b514c;
+}
+.feature .art {
+  border-radius: 0 50% 50% 0/0 125% 125% 0;
+}
+@media (max-width: 580px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .feature > .art {
+    border-radius: 0;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    clip-path: none;
+  }
+  .feature > span {
+    padding-left: 10px;
+  }
+  .feature {
+    background: #193e53;
+  }
+  .gallery .tile b {
+    overflow-wrap: anywhere;
+  }
+}
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% calc(-100% - 13px);
+  pointer-events: none;
+  background: #163450;
+  color: #fffef8;
+  padding: 7px 14px;
+  border-radius: 20px;
+  max-width: 220px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 3px 14px #0d273849;
+}
+.pin::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: calc(50% - 7px);
+  width: 10px;
+  height: 10px;
+  background: #f69a56;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #183343;
+}
+.travel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--dock) + 82px);
+  translate: -50% 0;
+  box-shadow: 0 3px 12px #10243d45;
+  background: var(--paper);
+  font-size: 14px;
+  white-space: nowrap;
+}

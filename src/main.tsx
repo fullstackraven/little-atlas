@@ -1,3 +1,4 @@
+import { Discover } from './atlas/Discover'
 import { Learn } from './atlas/Book'
 import { voice } from './atlas/Reading'
 import type { Trip } from './atlas/topics'
@@ -5,6 +6,7 @@ import { route, type Page } from './atlas/routes'
 import { useLayoutEffect, useState, useEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  X,
   Earth,
   BookOpen,
   Telescope,
@@ -99,21 +101,6 @@ function Secondary({
   page: Page
   go: (p: Page) => void
 }) {
-  if (page === 'Learn' || page === 'Discover') {
-    const learn = page === 'Learn',
-      Icon = learn ? BookOpen : Telescope
-    return (
-      <article className="intro">
-        <Icon size={68} />
-        <h1>{page}</h1>
-        <p>
-          {learn
-            ? 'Soon you’ll explore the stories of Earth’s continents and oceans.'
-            : 'Soon you’ll follow clues to find amazing places on the globe.'}
-        </p>
-      </article>
-    )
-  }
   return (
     <article className="settings">
       <div className="heading">
@@ -301,6 +288,11 @@ function App() {
             set((previous) => ({ ...previous, style }))
           }}
         />
+        {explore && trip && (
+          <button className="travel" onClick={() => travel(undefined)}>
+            <X size={18} /> End visit
+          </button>
+        )}
         <header>
           <img width="58" alt="" src="./mark.svg" />
           <div>
@@ -323,6 +315,8 @@ function App() {
           </div>
         ) : page === 'Learn' ? (
           <Learn key={id} {...{ id, open, visit }} />
+        ) : page === 'Discover' ? (
+          <Discover key={id} {...{ id, open, visit }} />
         ) : (
           <Secondary
             {...{ page, go, prefs, toggle }}
