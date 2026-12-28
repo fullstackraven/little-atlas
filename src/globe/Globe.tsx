@@ -239,6 +239,7 @@ function Earth({
         const i = s.hit.current?.(x, y, p)
         if (i !== undefined) return () => session.current.choose(i)
       },
+      () => session.current.selected !== undefined,
     )
     input.current = engine
     const ready = () => {
@@ -313,6 +314,12 @@ function Earth({
       layout.y,
       0,
     )
+    if (trip?.mode === 'solar') {
+      const view = input.current.solar
+      view.frame(layout.x, layout.y, layout.r)
+      mesh.position.x += view.offset.x * layout.r
+      mesh.position.y += view.offset.y * layout.r
+    }
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     if (appearance.update(mesh, dt, reduced)) invalidate()
@@ -560,10 +567,14 @@ function View({
   }, [group])
   const [card, open] = useState<Entry | Destination>()
   const [sample, setSample] = useState<Sample>()
-  const exhibit = useExhibit(trip?.mode, active, prefs, exit)
+  const [collapsed, setCollapsed] = useState(false)
+  const modelCard = { collapsed, setCollapsed }
+  const exhibit = useExhibit(trip?.mode, active, prefs, exit, modelCard)
   const inside = !!trip?.interior
   const guided = inside || !!trip?.mode
   function pickLayer(next: Sample) {
+    setCollapsed(false)
+    if (collapsed && sample?.index === next.index) return
     setSample((previous) => toggleLayer(previous, next))
   }
   useEffect(() => {
@@ -577,6 +588,7 @@ function View({
       if (reset) narrator.stop()
       open(undefined)
       if (guided) {
+        setCollapsed(!reset)
         if (reset) exhibit.choose()
         if (reset) setSample(undefined)
         return
@@ -593,6 +605,7 @@ function View({
     narrator.stop()
     open(undefined)
     setSample(undefined)
+    setCollapsed(false)
     if (!active) input.current?.cancelVisit()
   }, [active, trip])
   const [focus, mark] = useState<{
@@ -647,11 +660,13 @@ function View({
         tabIndex={0}
         role="application"
         aria-label={
-          trip?.mode
-            ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
-            : inside
-              ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
-              : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
+          trip?.mode === 'solar'
+            ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
+            : trip?.mode
+              ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
+              : inside
+                ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
+                : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
         }
       >
         <Canvas
@@ -739,6 +754,7 @@ function View({
       )}
       {active && inside && (
         <LayerPanel
+          card={modelCard}
           sample={sample}
           select={pickLayer}
           close={() => setSample(undefined)}

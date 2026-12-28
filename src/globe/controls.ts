@@ -1,3 +1,4 @@
+import { SolarView, overviewLimit, focusLimit } from './solarView.ts'
 import { Flight, orientation } from './travel.ts'
 import type { Trip } from '../atlas/topics'
 import { Euler, Mesh, Quaternion, Vector2, Vector3, type Camera } from 'three'
@@ -20,7 +21,17 @@ export function controls(
   navigate: (reset: boolean) => void,
   tap: (point: Vector3) => void,
   special?: (x: number, y: number, p?: Vector3) => (() => void) | undefined,
+  focused = () => false,
 ) {
+  const solar = new SolarView(focused)
+  const space = () => current?.mode === 'solar'
+  function screen(x: number, y: number) {
+    const rect = el.getBoundingClientRect()
+    return new Vector2(
+      x - rect.left - rect.width / 2,
+      rect.top + rect.height / 2 - y,
+    )
+  }
   const pointers = new Map<number, Vector2>(),
     speed = new Vector2()
   let zoom = 1,
@@ -69,17 +80,27 @@ export function controls(
     speed.set(0, 0)
     draw()
   }
-  function scale(value: number) {
+  function scale(value: number, point = solar.center) {
+    const from = target
     target = Math.min(
-      saved && current?.mode !== 'plates' ? modelZoom : maxZoom,
+      space()
+        ? focused()
+          ? focusLimit
+          : overviewLimit
+        : saved && current?.mode !== 'plates'
+          ? modelZoom
+          : maxZoom,
       Math.max(1, value),
     )
+    if (space()) solar.zoomAt(point, from, target)
     draw()
   }
   function rotate(x: number, y: number) {
+    const before = space() ? q.clone() : undefined
     q.premultiply(new Quaternion().setFromAxisAngle(X, y))
       .premultiply(new Quaternion().setFromAxisAngle(Y, x))
       .normalize()
+    if (before) solar.rotate(before, q, target)
     draw()
   }
   function command(key: string) {
@@ -107,6 +128,7 @@ export function controls(
           .premultiply(new Quaternion().setFromAxisAngle(Z, northAngle(q) ?? 0))
         break
       case 'Home':
+        solar.reset()
         goal =
           current?.interior || current?.mode ? orientation(current) : initial
         scale(1)
@@ -135,6 +157,9 @@ export function controls(
     }
     return true
   }
+  let panning = false,
+    wheelTravel = 0,
+    lastWheel = -Infinity
   const abort = new AbortController(),
     opts = { signal: abort.signal }
   el.addEventListener(
@@ -148,6 +173,23 @@ export function controls(
     'wheel',
     (e) => {
       e.preventDefault()
+      // Ignore isolated sub-pixel trackpad noise without dropping a slow scroll.
+      if ((current?.mode || current?.interior) && !e.deltaMode) {
+        if (e.timeStamp - lastWheel > 140) wheelTravel = 0
+        lastWheel = e.timeStamp
+        wheelTravel += Math.hypot(e.deltaX || 0, e.deltaY)
+        if (wheelTravel < 3) return
+      }
+      if (
+        space() &&
+        (e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey))
+      ) {
+        cancelTap()
+        stop()
+        navigate(false)
+        solar.pan(-(e.deltaX || e.deltaY), e.shiftKey ? 0 : e.deltaY, target)
+        return
+      }
       if (!e.deltaY) return
       cancelTap()
       navigate(false)
@@ -158,19 +200,28 @@ export function controls(
           Math.exp(
             -Math.sign(e.deltaY) * Math.min(0.25, Math.abs(e.deltaY) * 0.002),
           ),
+        space() ? screen(e.clientX, e.clientY) : undefined,
       )
     },
     { ...opts, passive: false },
   )
   el.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (space()) e.preventDefault()
+    },
+    opts,
+  )
+  el.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0) return
+      if (e.button !== 0 && !space()) return
+      panning = space() && (e.button !== 0 || e.shiftKey)
       suppressTap =
+        panning ||
         !!flight ||
-        speed.length() > 0.02 ||
         !!goal ||
-        Math.abs(target - zoom) > 0.01
+        (!space() && (speed.length() > 0.02 || Math.abs(target - zoom) > 0.01))
       // Delay commitment until a possible second tap has finished.
       clearTimeout(pending)
       stop()
@@ -200,9 +251,25 @@ export function controls(
       const next = new Vector2(e.clientX, e.clientY)
       if (pinch) {
         if (pointers.size === 2) {
+          if (
+            (current?.mode || current?.interior) &&
+            !drag &&
+            next.distanceTo(p) < 4
+          )
+            return
           const old = distance()
+          const [a, b] = pointers.values()
+          const mid = a.clone().lerp(b, 0.5)
           p.copy(next)
-          if (old > 1 && Math.abs(distance() - old) > 0.1) {
+          if (space()) {
+            if (!drag) navigate(false)
+            drag = true
+            if (old > 1 && distance() > 1)
+              scale((target * distance()) / old, screen(mid.x, mid.y))
+            const delta = a.clone().lerp(b, 0.5).sub(mid)
+            solar.pan(delta.x, -delta.y, target)
+            draw()
+          } else if (old > 1 && Math.abs(distance() - old) > 0.1) {
             if (!drag) navigate(false)
             drag = true
             scale((target * distance()) / old)
@@ -216,10 +283,20 @@ export function controls(
         navigate(false)
       }
       drag = true
+      if (panning) {
+        solar.pan(next.x - p.x, p.y - next.y, target)
+        p.copy(next)
+        draw()
+        return
+      }
       const d = next
         .clone()
         .sub(p)
-        .multiplyScalar(dragRate(earth.scale.x, zoom))
+        .multiplyScalar(
+          space()
+            ? 1 / (solar.radius * Math.sqrt(zoom))
+            : dragRate(earth.scale.x, zoom),
+        )
       rotate(d.x, d.y)
       speed
         .lerp(d.multiplyScalar(1000 / Math.max(8, e.timeStamp - prev)), 0.55)
@@ -239,11 +316,14 @@ export function controls(
       !suppressTap &&
       isTap(start.distanceTo(end), pinch, e.timeStamp - began)
     ) {
-      const p = pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
+      const p = space()
+        ? undefined
+        : pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
       if (pending && end.distanceTo(lastPoint) < 30) {
         cancelTap()
         if (current?.mode === 'solar' || current?.mode === 'field') {
-          scale(target * 1.4)
+          navigate(false)
+          scale(target * 1.4, screen(end.x, end.y))
         } else if (p) {
           goal = q
             .clone()
@@ -290,9 +370,11 @@ export function controls(
     opts,
   )
   return {
+    solar,
     aim(lat: number, lon: number, z: number) {
       stop()
       cancelTap()
+      solar.reset()
       goal = orientation({ lat, lon, zoom: z })
       scale(z)
     },
@@ -301,6 +383,7 @@ export function controls(
     },
     visit(destination?: Trip, arrive?: () => void) {
       cancelTap()
+      solar.reset(true)
       if (destination?.interior || destination?.mode) {
         saved ??= { rotation: q.clone(), zoom, trip: current }
       } else if (saved) {
@@ -332,6 +415,7 @@ export function controls(
         return zoom
       }
       const t = reduced ? 1 : 1 - Math.exp(-dt * 13)
+      if (space() && solar.step(t)) draw()
       if (reduced) speed.set(0, 0)
       if (goal) {
         q.slerp(goal, t)
