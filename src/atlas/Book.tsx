@@ -80,7 +80,9 @@ export function Learn({ id, open, visit }: BookProps) {
               ]),
             ]}
           />
-          <Visit visit={visit} trip={topic.trip} />
+          <Visit visit={visit} trip={topic.trip}>
+            {topic.trip.interior ? 'Explore inside Earth' : undefined}
+          </Visit>
         </div>
         {topic.id === 'directions' && <CompassRose />}
         {topic.sections.map((s) => (

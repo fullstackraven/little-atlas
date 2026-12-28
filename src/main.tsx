@@ -1,3 +1,4 @@
+import { inside } from './atlas/geology'
 import { places } from './atlas/destinations'
 import {
   overlays,
@@ -101,12 +102,14 @@ function Welcome() {
 }
 function Secondary({
   page,
+  enter,
   go,
   prefs,
   toggle,
   choose,
   overlay,
 }: Options & {
+  enter: () => void
   overlay: (key: Overlay) => void
   choose: (mode: Mode) => void
   page: Page
@@ -177,6 +180,11 @@ function Secondary({
                 />
               </label>
             ))}
+            <button className="row" onClick={enter}>
+              <Earth />
+              <span>Earth’s Interior</span>
+              <ChevronRight />
+            </button>
           </fieldset>
           <h3>General</h3>
           <button className="row" onClick={() => go('About')}>
@@ -293,7 +301,9 @@ function Secondary({
 }
 function App() {
   const [{ page, id }, show] = useState(() => route(location.hash))
-  const [trip, travel] = useState<Trip>()
+  const [previous, travel] = useState<Trip>()
+  const [interior, showInterior] = useState(false)
+  const trip = interior ? inside : previous
   const go = (next: Page, slug?: string) => {
     const path = '#' + next + (slug ? '/' + slug : '')
     if (path === location.hash) return
@@ -321,7 +331,8 @@ function App() {
     else go(page, slug)
   }
   function visit(destination: Trip) {
-    travel({ ...destination })
+    showInterior(!!destination.interior)
+    if (!destination.interior) travel({ ...destination })
     setIntro(false)
     go('Explore')
   }
@@ -344,6 +355,8 @@ function App() {
   useEffect(() => save(saved), [saved])
   const prefs = {
     ...saved,
+    auto: !interior && saved.auto,
+    outlines: !interior && saved.outlines,
     overlay: effectiveOverlay(saved.overlay, trip),
     style: trip?.style ?? saved.style,
     compass: trip?.compass ?? saved.compass,
@@ -366,6 +379,7 @@ function App() {
         data-reduced={prefs.reduced}
       >
         <Globe
+          exit={() => showInterior(false)}
           trip={trip}
           prefs={prefs}
           active={explore}
@@ -375,7 +389,7 @@ function App() {
             set((previous) => ({ ...previous, style }))
           }}
         />
-        {explore && trip && (
+        {explore && trip && !interior && (
           <button className="travel" onClick={() => travel(undefined)}>
             <X size={18} /> {trip.overlay ? 'End guide' : 'End visit'}
           </button>
@@ -397,7 +411,7 @@ function App() {
           )}
         </header>
         {explore ? (
-          <div className="invitation" aria-hidden={!intro}>
+          <div className="invitation" aria-hidden={!intro || interior}>
             <Welcome />
           </div>
         ) : page === 'Learn' ? (
@@ -407,8 +421,10 @@ function App() {
         ) : (
           <Secondary
             {...{ page, go, toggle }}
-            prefs={{ ...prefs, overlay: saved.overlay, compass: saved.compass }}
+            enter={() => visit(inside)}
+            prefs={{ ...saved, reduced: prefs.reduced }}
             overlay={(key) => {
+              showInterior(false)
               travel(undefined)
               set({ ...saved, overlay: key })
             }}

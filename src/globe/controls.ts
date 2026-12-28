@@ -1,11 +1,12 @@
-import { Flight } from './travel'
-import type { Target } from '../atlas/knowledge'
+import { Flight, orientation } from './travel.ts'
+import type { Trip } from '../atlas/topics'
 import { Euler, Mesh, Quaternion, Vector2, Vector3, type Camera } from 'three'
-import { pick, isTap, rad } from './math'
-import { maxZoom, surfaceDirection, dragRate } from './zoom'
+import { pick, isTap, rad } from './math.ts'
+import { maxZoom, surfaceDirection, dragRate } from './zoom.ts'
 const X = new Vector3(1, 0, 0),
   Y = new Vector3(0, 1, 0),
   Z = new Vector3(0, 0, 1)
+const modelZoom = 2.6
 const initial = new Quaternion().setFromEuler(new Euler(13 * rad, 8 * rad, 0))
 export function northAngle(q: Quaternion) {
   const p = Y.clone().applyQuaternion(q)
@@ -52,12 +53,14 @@ export function controls(
     )
     pivot = offset.length() < earth.scale.x ? offset : undefined
   }
+  let current: Trip | undefined
+  let saved: { rotation: Quaternion; zoom: number; trip?: Trip } | undefined
   let flight: Flight | undefined
   function stop() {
     if (flight) {
       flight.cancel()
       flight = undefined
-      target = zoom
+      target = saved ? Math.min(modelZoom, zoom) : zoom
     }
     pivot = undefined
     goal = null
@@ -65,7 +68,7 @@ export function controls(
     draw()
   }
   function scale(value: number) {
-    target = Math.min(maxZoom, Math.max(1, value))
+    target = Math.min(saved ? modelZoom : maxZoom, Math.max(1, value))
     draw()
   }
   function rotate(x: number, y: number) {
@@ -99,7 +102,7 @@ export function controls(
           .premultiply(new Quaternion().setFromAxisAngle(Z, northAngle(q) ?? 0))
         break
       case 'Home':
-        goal = initial
+        goal = current?.interior ? orientation(current) : initial
         scale(1)
         break
       case '+':
@@ -273,10 +276,24 @@ export function controls(
     cancelVisit() {
       if (flight) stop()
     },
-    visit(destination: Target, arrive?: () => void) {
-      stop()
+    visit(destination?: Trip, arrive?: () => void) {
       cancelTap()
-      flight = new Flight(q, zoom, destination, arrive)
+      if (destination?.interior) {
+        saved ??= { rotation: q.clone(), zoom, trip: current }
+      } else if (saved) {
+        stop()
+        q.copy(saved.rotation)
+        zoom = target = saved.zoom
+        const resume = saved.trip === destination
+        saved = undefined
+        current = destination
+        if (resume) return
+      }
+      current = destination
+      if (destination) {
+        stop()
+        flight = new Flight(q, zoom, destination, arrive)
+      } else if (flight) stop()
     },
     command,
     cancelTap,

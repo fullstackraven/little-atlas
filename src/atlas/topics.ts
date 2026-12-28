@@ -1,8 +1,10 @@
+import { inside, layers, modelNote } from './geology.ts'
 import type { Destination } from './destinations.ts'
 import type { Overlay } from '../globe/overlays.ts'
 import { concepts, type Concept } from './concepts.ts'
 import { world, countries, type Entry, type Target } from './knowledge.ts'
 export type Trip = Target & {
+  interior?: boolean
   destination?: Destination
   name?: string
   compass?: boolean
@@ -74,6 +76,33 @@ export const topics: Topic[] = [
       {
         title: 'A blanket of air',
         text: 'We live at the bottom of an ocean of air called the atmosphere. It holds the oxygen we breathe. Clouds form in it, too.',
+      },
+    ],
+  },
+  {
+    id: 'inside',
+    title: 'Inside Our Earth',
+    summary: 'Discover what lies beneath our feet.',
+    intro:
+      'Imagine traveling down through Earth’s four main layers. As you go deeper, the weight of the rock above you grows. Pressure and temperature generally rise.',
+    trip: inside,
+    sections: [
+      ...layers.map((layer) => ({
+        title: layer.name,
+        text: layer.intro + ' ' + layer.facts[0],
+      })),
+      {
+        title: 'How can rock move?',
+        text: 'The crust and the stiff rock just beneath it form huge pieces called plates. Hot rock deeper in the mantle can bend and creep. As it moves, it helps shift the plates above it.',
+      },
+      {
+        title: 'How do we know?',
+        text: 'No one has visited the core. Earthquakes send out vibrations called seismic waves. Some waves cannot pass through liquid. Scientists track where waves arrive and use clues from rocks and experiments to work out what is inside.',
+      },
+      {
+        title: 'Try the model',
+        text:
+          'Turn Earth and tap the cut faces to meet each layer. ' + modelNote,
       },
     ],
   },
