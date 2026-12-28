@@ -67,7 +67,7 @@
 .layer-copy:focus-visible {
   outline-offset: -4px;
 }
-.layer-copy .listen {
+.layer-copy .reader-controls {
   float: right;
   margin: 0 0 6px 9px;
   font-size: 14px;
@@ -116,7 +116,7 @@
   margin-left: var(--dot, 0px);
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .layer-copy .listen {
+  .layer-copy .reader-controls {
     float: none;
     margin-bottom: 8px;
   }

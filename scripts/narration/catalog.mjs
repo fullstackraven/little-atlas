@@ -1,0 +1,138 @@
+import {
+  geography,
+  lesson,
+  destination,
+  passage,
+  modelId,
+} from '../../src/narration/ids.ts'
+import { createHash } from 'node:crypto'
+import { world, countries } from '../../src/atlas/knowledge.ts'
+import { layers } from '../../src/atlas/geology.ts'
+import { readings, plates } from '../../src/atlas/science.ts'
+import { topics } from '../../src/atlas/topics.ts'
+import { places } from '../../src/atlas/destinations.ts'
+import { formatText } from '../../src/units.ts'
+
+export const config = {
+  model: 'kokoro-v1.0.int8',
+  voice: 'af_heart',
+  language: 'en-us',
+  speed: 0.96,
+  revision: 1,
+}
+const small =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' ',
+  )
+const tens =
+  'zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+function words(n) {
+  if (n < 20) return small[n]
+  if (n < 100)
+    return tens[Math.floor(n / 10)] + (n % 10 ? '-' + small[n % 10] : '')
+  for (const [size, name] of [
+    [1000000, 'million'],
+    [1000, 'thousand'],
+    [100, 'hundred'],
+  ])
+    if (n >= size)
+      return (
+        words(Math.floor(n / size)) +
+        ' ' +
+        name +
+        (n % size ? ' ' + words(n % size) : '')
+      )
+}
+export function spoken(line) {
+  return line
+    .replaceAll('%', ' percent')
+    .replaceAll('·', ',')
+    .replaceAll(' ,', ',')
+    .replaceAll('°', ' degrees')
+    .replaceAll('¼', ' and a quarter')
+    .replaceAll('½', ' and a half')
+    .replaceAll('’', "'")
+    .replaceAll('—', ', ')
+    .replaceAll('–', ' to ')
+    .replaceAll('&', 'and')
+    .replace(/[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?/g, (value) => {
+      const [integer, fraction] = value.replaceAll(',', '').split('.')
+      return (
+        words(Number(integer)) +
+        (fraction
+          ? ' point ' + [...fraction].map((d) => small[d]).join(' ')
+          : '')
+      )
+    })
+    .replace(/([^.!?])$/, '$1.')
+    .replaceAll('Washington D.C.', 'Washington, Dee See.')
+}
+const pronunciation = {
+  'São Tomé and Príncipe': 'saʊ toʊmˈeɪ ænd pɹˈɪnsɪpə',
+  Kiribati: 'kˌɪɹɪbˈæs',
+  Niue: 'niːˈuːeɪ',
+  Curaçao: 'kjʊɹəsˈaʊ',
+  Anguilla: 'æŋɡwˈɪlə',
+  Maoke: 'mɑːˈoʊkeɪ',
+  Åland: 'ˈoʊlɑːnd',
+  "Niuafo'ou": 'nˌiːuːəfoʊˈoʊ',
+  'Juan de Fuca': 'wˈɑːn də fˈuːkə',
+}
+export const hints = {}
+export const entries = {},
+  clips = {}
+function register(id, lines) {
+  if (id in entries) throw Error('Duplicate ' + id)
+  const variants = {}
+  for (const unit of ['us', 'metric']) {
+    const text = lines
+      .filter(Boolean)
+      .map((l) => spoken(formatText(l, unit)))
+      .join(' ')
+    const guidance = Object.entries(pronunciation).filter(([word]) =>
+      text.includes(word),
+    )
+    const key = createHash('sha256')
+      .update(JSON.stringify([config, text, ...guidance]))
+      .digest('hex')
+      .slice(0, 20)
+    if (guidance.length) hints[key] = Object.fromEntries(guidance)
+    clips[key] = text
+    variants[unit] = key
+  }
+  entries[id] =
+    variants.us === variants.metric
+      ? variants.us
+      : [variants.us, variants.metric]
+}
+register('preview', [
+  'Hello, little explorer! There’s a whole world waiting for us to discover. Where shall we go today?',
+])
+const descriptions = []
+function pair(id, e, lines) {
+  register(id, [e.name])
+  descriptions.push(() => register(passage(id), [e.name, ...lines]))
+}
+for (const e of [...world, ...countries])
+  pair(geography(e.id), e, [e.intro, ...e.facts])
+layers.forEach((e, i) =>
+  pair(modelId('layer', i), e, [
+    e.intro,
+    e.size,
+    'Estimated temperature. ' + e.heat,
+    ...e.facts,
+  ]),
+)
+for (const [mode, list] of Object.entries(readings))
+  list.forEach((e, i) =>
+    pair(modelId(mode, i, plates[i]?.code), e, [e.intro, e.detail, ...e.facts]),
+  )
+for (const describe of descriptions) describe()
+for (const e of places)
+  register(destination(e.id), [e.name, e.region, e.intro, ...e.facts])
+for (const t of topics)
+  register(lesson(t.id), [
+    t.title,
+    t.intro,
+    ...t.sections.flatMap((s) => [s.title, s.text, ...(s.entry?.facts ?? [])]),
+  ])

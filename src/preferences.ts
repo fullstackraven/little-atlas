@@ -6,6 +6,8 @@ export const defaults = {
   units: 'us' as Units,
   overlay: 'none' as Overlay,
   mode: 'tap' as Mode,
+  narration: true,
+  speed: 'normal' as 'slow' | 'normal' | 'fast',
   speak: true,
   compass: true,
   style: 'basic' as StyleId,
@@ -24,6 +26,8 @@ export function read(): Preferences {
         localStorage.getItem('little-atlas.v1') ??
         '{}',
     )
+    if (['slow', 'normal', 'fast'].includes(data?.speed))
+      prefs.speed = data.speed
     if (data?.units === 'metric') prefs.units = 'metric'
     if (overlayIds.includes(data?.overlay)) prefs.overlay = data.overlay
     prefs.style =
@@ -34,6 +38,7 @@ export function read(): Preferences {
     else if (typeof data?.labels === 'boolean')
       prefs.mode = data.labels ? 'always' : 'off'
     for (const k of [
+      'narration',
       'speak',
       'compass',
       'outlines',

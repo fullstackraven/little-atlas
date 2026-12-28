@@ -1,3 +1,4 @@
+import { destination } from '../narration/ids'
 import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -114,9 +115,7 @@ export function Arrival({
         <Gallery photos={place.gallery} />
         <h2 id="arrival-title">{place.name}</h2>
         <div className="location">{place.region}</div>
-        <Listen
-          lines={[place.name, place.region ?? '', place.intro, ...place.facts]}
-        />
+        <Listen id={destination(place.id)} />
         <p>
           <Text>{place.intro}</Text>
         </p>

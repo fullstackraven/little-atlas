@@ -1,3 +1,4 @@
+import { destination } from '../narration/ids'
 import { Text } from './Measure'
 import { ChevronRight } from 'lucide-react'
 import { places } from './destinations'
@@ -55,9 +56,7 @@ export function Discover({ id, open, visit }: BookProps) {
           <Visit trip={{ ...place, destination: place }} visit={visit}>
             Visit this place
           </Visit>
-          <Listen
-            lines={[place.name, place.region!, place.intro, ...place.facts]}
-          />
+          <Listen id={destination(place.id)} />
         </div>
         {place.facts.map((f) => (
           <div className="chapter" key={f}>

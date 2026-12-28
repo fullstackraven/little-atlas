@@ -62,7 +62,33 @@
   color: #20573d;
   font-weight: 900;
 }
-.listen + small {
+.reader-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  max-width: 100%;
+}
+.reader-controls .stop-voice {
+  padding: 0;
+}
+.reader-controls .listen:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.settings .reader-controls {
+  margin-top: 10px;
+}
+.settings select {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #dfebdd;
+  color: var(--green);
+  font: inherit;
+  padding: 0 12px;
+}
+.reader-controls small {
   display: block;
   margin-top: 8px;
 }

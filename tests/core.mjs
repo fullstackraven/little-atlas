@@ -1,10 +1,12 @@
+import { entries, clips, config } from '../scripts/narration/catalog.mjs'
+import { modelId } from '../src/narration/ids.ts'
 import {
   maxZoom,
   dragRate,
   cameraDepth,
   surfaceDirection,
 } from '../src/globe/zoom.ts'
-import { Narrator, recordings, preferredVoice } from '../src/globe/speech.ts'
+import { Narrator, clipPath } from '../src/globe/speech.ts'
 import { styles, styleFor, preview, resolveStyle } from '../src/globe/styles.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -255,117 +257,161 @@ test('regional zoom preserves the pinch anchor, slows angular movement and stays
   assert.equal(names[identify(map, lat, lon)], 'North America')
   assert.ok(Math.abs(lat - 44) < 0.001 && Math.abs(lon + 85) < 0.001)
 })
-test('each stable region ID has its own bundled MP3', () => {
-  assert.equal(recordings.length, names.length)
-  names.forEach((name, id) => {
-    assert.ok(
-      recordings[id].endsWith(
-        '/' + name.toLowerCase().replaceAll(' ', '-') + '.mp3',
-      ),
-    )
-    assert.ok(
-      readFileSync(
-        new URL('../public/audio/geography/' + recordings[id], import.meta.url),
-      ).length > 1000,
-    )
-  })
-})
-test('narration replaces active audio, ignores stale loads and falls back to local enhanced English', async (t) => {
-  const events = []
-  const voices = [
-    { name: 'Natural', localService: false, lang: 'en-US' },
-    { name: 'Basic', localService: true, lang: 'en-US' },
-    { name: 'Enhanced', localService: true, lang: 'en-US' },
-  ]
-  assert.equal(preferredVoice(voices), voices[2])
-  assert.equal(preferredVoice(voices.slice(0, 1)), undefined)
-  let available = [],
-    finish
-  let spoken
-  const synth = Object.assign(new EventTarget(), {
-    getVoices: () => available,
-    cancel() {},
-    speak: (u) => {
-      spoken = u
-      events.push(u.text, u.voice.name, u.rate)
-    },
-  })
-  const mock = {
-    window: { speechSynthesis: synth },
-    SpeechSynthesisUtterance: class {
-      constructor(text) {
-        this.text = text
-      }
-    },
-    AudioContext: class {
-      state = 'running'
-      createBufferSource() {
-        return {
-          connect() {},
-          start() {
-            events.push('play')
-          },
-          stop() {
-            events.push('stop')
-          },
-        }
-      }
-      decodeAudioData(bytes) {
-        return bytes
-      }
-      close() {}
-    },
-    fetch: async (url) =>
-      url.includes('africa')
-        ? new Promise((resolve) => {
-            finish = resolve
-          })
-        : new Response('', { status: url.includes('asia') ? 404 : 200 }),
+test('all spoken features and readings resolve with one voice and only necessary variants', () => {
+  assert.equal(config.voice, 'af_heart')
+  for (const [id, entry] of Object.entries(entries)) {
+    for (const units of ['us', 'metric']) {
+      const hash = Array.isArray(entry) ? entry[units === 'us' ? 0 : 1] : entry
+      assert.ok(clips[hash] && !/\[\[|·|°|%|\d/.test(clips[hash]), id)
+      assert.equal(clipPath(id, units), 'narration/' + hash + '.mp3')
+    }
+    if (Array.isArray(entry)) assert.notEqual(entry[0], entry[1])
   }
-  for (const [key, value] of Object.entries(mock)) {
-    const original = Object.getOwnPropertyDescriptor(globalThis, key)
-    Object.defineProperty(globalThis, key, { configurable: true, value })
-    t.after(() => {
-      if (original) Object.defineProperty(globalThis, key, original)
-      else delete globalThis[key]
+  for (const e of [...world, ...countries])
+    for (const suffix of ['', '.read'])
+      assert.ok(entries['geo.' + e.id + suffix])
+  for (const t of topics) assert.ok(entries['learn.' + t.id])
+  for (const p of places) assert.ok(entries['discover.' + p.id])
+  for (const [mode, features] of Object.entries({
+    ...readings,
+    layer: layers,
+  })) {
+    features.forEach((_, i) => {
+      const id = modelId(mode, i, plates[i]?.code)
+      assert.ok(entries[id] && entries[id + '.read'])
     })
   }
-  const player = new Narrator()
-  player.prepare()
-  available = voices
-  synth.dispatchEvent(new Event('voiceschanged'))
-  const stale = player.play(0, 'Africa', '/')
-  await player.play(1, 'Europe', '/')
-  finish(new Response(''))
-  await stale
-  await player.play(2, 'Asia', '/')
-  assert.deepEqual(events, ['play', 'stop', 'Asia', 'Enhanced', 0.93])
-  await player.play('CAN', 'Canada', '/')
-  assert.deepEqual(events.slice(-3), ['Canada', 'Enhanced', 0.93])
-  player.read(['First', 'Stale'], () =>
-    assert.fail('Interrupted stream completed'),
+  assert.equal(entries['geo.AUS'], entries['geo.australia'])
+  const [us, metric] = entries['solar.earth.read']
+  assert.match(clips[us], /seven thousand nine hundred eighteen miles/)
+  assert.match(
+    clips[metric],
+    /twelve thousand seven hundred forty-two kilometers/,
   )
-  const first = spoken
-  let finished = false
-  player.read(['Next', 'Last'], (ok) => {
-    finished = ok
-  })
-  first.onend()
-  assert.equal(spoken.text, 'Next')
-  spoken.onend()
-  assert.equal(spoken.text, 'Last')
-  spoken.onend()
-  assert.equal(finished, true)
-  player.read([layers[1].intro, layers[1].facts[0]], () =>
-    assert.fail('Stale layer reading'),
-  )
-  const oldLayer = spoken
-  await player.play('layer', layers[2].name, '/')
-  oldLayer.onend()
-  assert.equal(spoken.text, 'Outer Core')
-  player.dispose()
+  assert.match(clips[entries['layer.crust.read'][0]], /degrees Fahrenheit/)
+  assert.match(clips[entries['layer.crust.read'][1]], /degrees Celsius/)
 })
-
+test('the narration master and speed persist without resetting a muted tap preference', () => {
+  const storage = new Map([[key, '{"speak":false}']])
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => storage.get(k),
+      setItem: (k, v) => storage.set(k, v),
+    },
+  })
+  assert.deepEqual(read(), { ...defaults, speak: false })
+  save({ ...read(), speed: 'slow', narration: false })
+  assert.deepEqual(read(), {
+    ...defaults,
+    speed: 'slow',
+    narration: false,
+    speak: false,
+  })
+})
+test('one transport interrupts stale loads, handles missing files and keeps playback controls synchronized', async (t) => {
+  let audio, finish
+  const events = []
+  class Media {
+    constructor(url) {
+      audio = this
+      this.url = url
+    }
+    async play() {
+      this.paused = false
+      this.onplaying()
+    }
+    pause() {
+      this.paused = true
+      this.onpause?.()
+    }
+    removeAttribute() {}
+    load() {}
+  }
+  class Context {
+    state = 'running'
+    decodeAudioData(bytes) {
+      return bytes
+    }
+    createBufferSource() {
+      return {
+        playbackRate: {},
+        connect() {},
+        start() {
+          events.push('start')
+        },
+        stop() {
+          events.push('stop')
+        },
+        disconnect() {},
+      }
+    }
+    close() {}
+  }
+  for (const [name, value] of Object.entries({
+    Audio: Media,
+    AudioContext: Context,
+    fetch: async (url) => {
+      if (url === clipPath('geo.africa', 'us'))
+        return new Promise((r) => {
+          finish = r
+        })
+      return new Response('', {
+        status: url === clipPath('geo.asia', 'us') ? 404 : 200,
+      })
+    },
+  })) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name)
+    Object.defineProperty(globalThis, name, { configurable: true, value })
+    t.after(() => {
+      if (old) Object.defineProperty(globalThis, name, old)
+      else delete globalThis[name]
+    })
+  }
+  const n = new Narrator()
+  const statuses = []
+  const off = n.subscribe(() => statuses.push(n.snapshot().status))
+  const first = n.identify('geo.africa')
+  await n.identify('geo.CAN')
+  finish(new Response(''))
+  await first
+  assert.deepEqual(events, ['start'])
+  n.read('learn.planet')
+  assert.deepEqual(events, ['start', 'stop'])
+  const stale = audio.onended
+  n.pause()
+  assert.equal(n.snapshot().status, 'paused')
+  n.resume()
+  assert.equal(n.snapshot().status, 'playing')
+  n.configure({ ...defaults, speed: 'fast' })
+  assert.ok(audio.playbackRate > 1 && audio.preservesPitch)
+  n.read('preview')
+  stale()
+  assert.equal(n.snapshot().id, 'preview')
+  audio.onended()
+  assert.equal(n.snapshot().status, 'done')
+  n.read('preview')
+  const interrupted = audio
+  await n.identify('geo.asia')
+  assert.ok(interrupted.paused)
+  assert.equal(n.snapshot().status, 'unavailable')
+  n.read('does-not-exist')
+  assert.equal(n.snapshot().status, 'unavailable')
+  n.configure({ ...defaults, speak: false, units: 'metric' })
+  await n.identify('geo.CAN')
+  assert.deepEqual(events, ['start', 'stop'])
+  n.read('solar.earth.read')
+  assert.equal(audio.url, clipPath('solar.earth.read', 'metric'))
+  n.configure({ ...defaults, narration: false })
+  assert.equal(n.snapshot().status, 'idle')
+  assert.equal(n.snapshot().enabled, false)
+  assert.ok(audio.paused)
+  n.read('preview')
+  assert.equal(n.snapshot().status, 'idle')
+  assert.ok(statuses.includes('loading'))
+  off()
+  n.dispose()
+})
 test('registry has six distinct working styles, previews and no placeholders', () => {
   assert.deepEqual(
     styles.map((s) => s.id),

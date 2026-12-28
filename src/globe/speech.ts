@@ -1,154 +1,174 @@
-// Stable numeric feature IDs are shared with regions.bin. Translated display
-// names must never change the lookup paths.
-export const recordings = [
-  'continents/africa.mp3',
-  'continents/europe.mp3',
-  'continents/asia.mp3',
-  'continents/north-america.mp3',
-  'continents/south-america.mp3',
-  'continents/australia.mp3',
-  'continents/antarctica.mp3',
-  'oceans/atlantic-ocean.mp3',
-  'oceans/indian-ocean.mp3',
-  'oceans/pacific-ocean.mp3',
-  'oceans/southern-ocean.mp3',
-  'oceans/arctic-ocean.mp3',
-  'poles/north-pole.mp3',
-  'poles/south-pole.mp3',
-] as const
+import manifest from '../narration/manifest.json' with { type: 'json' }
+import { defaults, type Preferences } from '../preferences.ts'
 
-export function preferredVoice(voices: SpeechSynthesisVoice[]) {
-  let best: SpeechSynthesisVoice | undefined
-  let highest = -1
-  for (const voice of voices) {
-    // Never opt in to a server-backed synthesizer.
-    if (!voice.localService || !/^en([-_]|$)/i.test(voice.lang)) continue
-    const quality = /premium|enhanced|natural|neural/i.test(voice.name) ? 4 : 0
-    const score =
-      quality +
-      (/^en[-_]US$/i.test(voice.lang) ? 6 : 0) +
-      (voice.default ? 1 : 0)
-    if (score > highest) {
-      highest = score
-      best = voice
-    }
-  }
-  return best
+const registry: Record<string, string | string[]> = manifest
+export function clipPath(id: string, units: Preferences['units']) {
+  const entry = registry[id]
+  const hash = Array.isArray(entry) ? entry[units === 'metric' ? 1 : 0] : entry
+  return hash ? 'narration/' + hash + '.mp3' : undefined
 }
 
-export class Narrator {
-  private context?: AudioContext
-  private active?: AudioBufferSourceNode
-  private generation = 0
-  private voice?: SpeechSynthesisVoice
-  private synth?: SpeechSynthesis
-  private waiting?: ReturnType<typeof setTimeout>
-  private update = () => {
-    this.voice = preferredVoice(this.synth?.getVoices() ?? [])
-  }
+const rates = { slow: 0.92, normal: 1, fast: 1.09 }
+type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'done' | 'unavailable'
+type Snapshot = { id: string; status: Status; enabled: boolean }
 
-  // Unlock audio within the gesture. Selection still waits for double-tap
-  // discrimination, and no sound is emitted by this method.
+// A single transport owner. Short clips use the gesture-activated context
+// because tap recognition finishes after the double-tap window. Explicit
+// passages use native media playback to keep pitch stable at different speeds.
+export class Narrator {
+  private readonly base: string
+  constructor(base = '') {
+    this.base = base
+  }
+  private context?: AudioContext
+  private source?: AudioBufferSourceNode
+  private audio?: HTMLAudioElement
+  private request?: AbortController
+  private version = 0
+  private prefs = defaults
+  private listeners = new Set<() => void>()
+  private state: Snapshot = { id: '', status: 'idle', enabled: true }
+  snapshot = () => this.state
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn)
+    return () => {
+      this.listeners.delete(fn)
+    }
+  }
+  private publish(status: Status, id = this.state.id) {
+    this.state = { status, id, enabled: this.prefs.narration }
+    this.listeners.forEach((fn) => fn())
+  }
+  configure(prefs: Preferences) {
+    const old = this.prefs
+    this.prefs = prefs
+    if (
+      old.units !== prefs.units ||
+      old.narration !== prefs.narration ||
+      ((!prefs.speak || prefs.mode === 'off') && (this.request || this.source))
+    )
+      this.stop()
+    if (this.audio) {
+      this.audio.defaultPlaybackRate = rates[prefs.speed]
+      this.audio.playbackRate = rates[prefs.speed]
+    }
+    if (this.source) this.source.playbackRate.value = rates[prefs.speed]
+  }
   prepare() {
+    if (!this.prefs.narration || !this.prefs.speak || this.prefs.mode === 'off')
+      return
     try {
       this.context ??= new AudioContext()
-      if (this.context.state === 'suspended')
+      if (this.context.state !== 'running')
         void this.context.resume().catch(() => {})
     } catch {
-      /* Native speech can still be available. */
+      /* Continue to show the written label. */
     }
+  }
+  private release() {
+    this.version++
+    this.request?.abort()
+    this.request = undefined
+    if (this.source) {
+      this.source.onended = null
+      if (this.source.buffer) this.source.stop()
+      this.source.disconnect()
+      this.source = undefined
+    }
+    if (this.audio) {
+      const audio = this.audio
+      this.audio = undefined
+      audio.onended = audio.onerror = audio.onplaying = audio.onpause = null
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+  }
+  stop(id?: string) {
+    if (id !== undefined && this.state.id !== id) return
+    this.release()
+    this.publish('idle', '')
+  }
+  private finish(version: number, result: 'done' | 'unavailable') {
+    if (version !== this.version) return
+    this.release()
+    this.publish(result)
+  }
+  private begin(id: string) {
+    this.release()
+    const path = clipPath(id, this.prefs.units)
+    this.publish(path ? 'loading' : 'unavailable', id)
+    return path ? this.base + path : undefined
+  }
+  async identify(id: string) {
+    if (!this.prefs.narration || !this.prefs.speak || this.prefs.mode === 'off')
+      return
+    const url = this.begin(id)
+    if (!url) return
+    const version = this.version
     try {
-      if (!this.synth && window.speechSynthesis) {
-        this.synth = window.speechSynthesis
-        this.update()
-        this.synth.addEventListener('voiceschanged', this.update)
-      }
-    } catch {
-      /* Prerecorded playback doesn't depend on speech synthesis. */
-    }
-  }
-
-  stop() {
-    this.generation++
-    clearTimeout(this.waiting)
-    this.active?.stop()
-    this.active = undefined
-    this.synth?.cancel()
-  }
-
-  private fallback(name: string, token: number) {
-    const speak = () => {
-      if (token !== this.generation || !this.synth || !this.voice) return
-      try {
-        const phrase = new SpeechSynthesisUtterance(name)
-        phrase.voice = this.voice
-        phrase.lang = this.voice.lang
-        phrase.rate = 0.93
-        phrase.pitch = phrase.volume = 1
-        this.synth.speak(phrase)
-      } catch {
-        /* Labels remain available without audio. */
-      }
-    }
-    if (this.voice) speak()
-    else this.waiting = setTimeout(speak, 500)
-  }
-
-  read(lines: string[], done: (ok: boolean) => void) {
-    this.stop()
-    this.prepare()
-    const token = this.generation
-    let index = 0
-    const next = () => {
-      if (this.generation !== token) return
-      if (index >= lines.length) return done(true)
-      if (!this.voice || !this.synth) return done(false)
-      try {
-        const phrase = new SpeechSynthesisUtterance(lines[index++])
-        phrase.voice = this.voice
-        phrase.lang = this.voice.lang
-        phrase.rate = 0.93
-        phrase.onend = next
-        phrase.onerror = () => {
-          if (token === this.generation) done(false)
-        }
-        this.synth.speak(phrase)
-      } catch {
-        done(false)
-      }
-    }
-    if (this.voice) next()
-    else this.waiting = setTimeout(next, 800)
-  }
-
-  async play(id: number | string, name: string, base: string) {
-    this.stop()
-    const token = this.generation
-    const ctx = this.context
-    try {
-      if (typeof id === 'string' || !ctx || ctx.state !== 'running')
-        return this.fallback(name, token)
-      const response = await fetch(base + 'audio/geography/' + recordings[id])
-      if (!response.ok) return this.fallback(name, token)
-      const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
-      if (token !== this.generation) return
-      const source = ctx.createBufferSource()
+      this.prepare()
+      const ctx = this.context
+      if (!ctx) return this.finish(version, 'unavailable')
+      const request = (this.request = new AbortController())
+      const response = await fetch(url, { signal: request.signal })
+      if (!response.ok) throw Error('Missing identification clip')
+      const data = await response.arrayBuffer()
+      if (version !== this.version) return
+      const buffer = await ctx.decodeAudioData(data)
+      if (version !== this.version) return
+      if (ctx.state !== 'running') return this.finish(version, 'unavailable')
+      const source = (this.source = ctx.createBufferSource())
       source.buffer = buffer
+      source.playbackRate.value = rates[this.prefs.speed]
       source.connect(ctx.destination)
-      source.onended = () => {
-        if (this.active === source) this.active = undefined
-      }
+      source.onended = () => this.finish(version, 'done')
       source.start()
-      this.active = source
+      this.publish('playing')
     } catch {
-      if (token === this.generation) this.fallback(name, token)
+      this.finish(version, 'unavailable')
     }
+  }
+  read(id: string) {
+    if (!this.prefs.narration) return
+    const url = this.begin(id)
+    if (!url) return
+    const version = this.version
+    try {
+      const audio = (this.audio = new Audio(url))
+      audio.preservesPitch = true
+      audio.defaultPlaybackRate = rates[this.prefs.speed]
+      audio.playbackRate = rates[this.prefs.speed]
+      audio.onended = () => this.finish(version, 'done')
+      audio.onerror = () => this.finish(version, 'unavailable')
+      audio.onplaying = () => {
+        if (version === this.version && !audio.paused) this.publish('playing')
+      }
+      audio.onpause = () => {
+        if (version === this.version && audio.paused && !audio.ended)
+          this.publish('paused')
+      }
+      this.resume()
+    } catch {
+      this.finish(version, 'unavailable')
+    }
+  }
+  resume() {
+    const audio = this.audio
+    if (!audio) return
+    const version = this.version
+    this.publish('loading')
+    void audio.play().catch(() => this.finish(version, 'unavailable'))
+  }
+  pause() {
+    if (!this.audio) return
+    this.audio.pause()
+    this.publish('paused')
   }
   dispose() {
     this.stop()
-    this.synth?.removeEventListener('voiceschanged', this.update)
-    this.synth = undefined
     void this.context?.close()
     this.context = undefined
+    this.listeners.clear()
   }
 }
