@@ -1,0 +1,1232 @@
+{
+ "RUS": {
+  "region": "Europe and Asia",
+  "capital": "Moscow",
+  "flag": 0
+ },
+ "CAN": {
+  "region": "North America",
+  "capital": "Ottawa",
+  "flag": 1
+ },
+ "USA": {
+  "region": "North America",
+  "capital": "Washington D.C.",
+  "flag": 2
+ },
+ "CHN": {
+  "region": "Eastern Asia",
+  "capital": "Beijing",
+  "flag": 3
+ },
+ "BRA": {
+  "region": "South America",
+  "capital": "Brasília",
+  "flag": 4
+ },
+ "AUS": {
+  "region": "Australia and New Zealand",
+  "capital": "Canberra",
+  "flag": 5
+ },
+ "IND": {
+  "region": "Southern Asia",
+  "capital": "New Delhi",
+  "flag": 6
+ },
+ "ARG": {
+  "region": "South America",
+  "capital": "Buenos Aires",
+  "flag": 7
+ },
+ "KAZ": {
+  "region": "Asia and Europe",
+  "capital": "Astana",
+  "flag": 8
+ },
+ "COD": {
+  "region": "Middle Africa",
+  "capital": "Kinshasa",
+  "flag": 9
+ },
+ "DZA": {
+  "region": "Northern Africa",
+  "capital": "Algiers",
+  "flag": 10
+ },
+ "GRL": {
+  "region": "North America",
+  "capital": "Nuuk",
+  "flag": 11
+ },
+ "MEX": {
+  "region": "North America",
+  "capital": "Mexico City",
+  "flag": 12
+ },
+ "SAU": {
+  "region": "Western Asia",
+  "capital": "Riyadh",
+  "flag": 13
+ },
+ "IDN": {
+  "region": "South-Eastern Asia",
+  "capital": "Jakarta",
+  "flag": 14
+ },
+ "SDN": {
+  "region": "Northern Africa",
+  "capital": "Khartoum",
+  "flag": 15
+ },
+ "LBY": {
+  "region": "Northern Africa",
+  "capital": "Tripoli",
+  "flag": 16
+ },
+ "IRN": {
+  "region": "Southern Asia",
+  "capital": "Tehran",
+  "flag": 17
+ },
+ "MNG": {
+  "region": "Eastern Asia",
+  "capital": "Ulaanbaatar",
+  "flag": 18
+ },
+ "PER": {
+  "region": "South America",
+  "capital": "Lima",
+  "flag": 19
+ },
+ "TCD": {
+  "region": "Middle Africa",
+  "capital": "N'Djamena",
+  "flag": 20
+ },
+ "MLI": {
+  "region": "Western Africa",
+  "capital": "Bamako",
+  "flag": 21
+ },
+ "AGO": {
+  "region": "Middle Africa",
+  "capital": "Luanda",
+  "flag": 22
+ },
+ "ZAF": {
+  "region": "Southern Africa",
+  "capital": "Pretoria, Bloemfontein, Cape Town",
+  "flag": 23
+ },
+ "NER": {
+  "region": "Western Africa",
+  "capital": "Niamey",
+  "flag": 24
+ },
+ "COL": {
+  "region": "South America",
+  "capital": "Bogotá",
+  "flag": 25
+ },
+ "ETH": {
+  "region": "Eastern Africa",
+  "capital": "Addis Ababa",
+  "flag": 26
+ },
+ "BOL": {
+  "region": "South America",
+  "capital": "Sucre and La Paz",
+  "flag": 27
+ },
+ "MRT": {
+  "region": "Western Africa",
+  "capital": "Nouakchott",
+  "flag": 28
+ },
+ "EGY": {
+  "region": "Africa and Asia",
+  "capital": "Cairo",
+  "flag": 29
+ },
+ "TZA": {
+  "region": "Eastern Africa",
+  "capital": "Dodoma",
+  "flag": 30
+ },
+ "VEN": {
+  "region": "South America",
+  "capital": "Caracas",
+  "flag": 31
+ },
+ "NGA": {
+  "region": "Western Africa",
+  "capital": "Abuja",
+  "flag": 32
+ },
+ "PAK": {
+  "region": "Southern Asia",
+  "capital": "Islamabad",
+  "flag": 33
+ },
+ "CHL": {
+  "region": "South America",
+  "capital": "Santiago",
+  "flag": 34
+ },
+ "NAM": {
+  "region": "Southern Africa",
+  "capital": "Windhoek",
+  "flag": 35
+ },
+ "MOZ": {
+  "region": "Eastern Africa",
+  "capital": "Maputo",
+  "flag": 36
+ },
+ "TUR": {
+  "region": "Asia and Europe",
+  "capital": "Ankara",
+  "flag": 37
+ },
+ "ZMB": {
+  "region": "Eastern Africa",
+  "capital": "Lusaka",
+  "flag": 38
+ },
+ "MMR": {
+  "region": "South-Eastern Asia",
+  "capital": "Naypyidaw",
+  "flag": 39
+ },
+ "AFG": {
+  "region": "Southern Asia",
+  "capital": "Kabul",
+  "flag": 40
+ },
+ "SDS": {
+  "region": "Middle Africa",
+  "capital": "Juba",
+  "flag": 41
+ },
+ "CAF": {
+  "region": "Middle Africa",
+  "capital": "Bangui",
+  "flag": 42
+ },
+ "FRA": {
+  "region": "Western Europe",
+  "capital": "Paris",
+  "flag": 43
+ },
+ "MDG": {
+  "region": "Eastern Africa",
+  "capital": "Antananarivo",
+  "flag": 44
+ },
+ "KEN": {
+  "region": "Eastern Africa",
+  "capital": "Nairobi",
+  "flag": 45
+ },
+ "MAR": {
+  "region": "Northern Africa",
+  "capital": "Rabat",
+  "flag": 46
+ },
+ "BWA": {
+  "region": "Southern Africa",
+  "capital": "Gaborone",
+  "flag": 47
+ },
+ "UKR": {
+  "region": "Eastern Europe",
+  "capital": "Kyiv",
+  "flag": 48
+ },
+ "THA": {
+  "region": "South-Eastern Asia",
+  "capital": "Bangkok",
+  "flag": 49
+ },
+ "ESP": {
+  "region": "Southern Europe",
+  "capital": "Madrid",
+  "flag": 50
+ },
+ "NOR": {
+  "region": "Northern Europe",
+  "capital": "Oslo",
+  "flag": 51
+ },
+ "SOM": {
+  "region": "Eastern Africa",
+  "capital": "Mogadishu",
+  "flag": 52
+ },
+ "PNG": {
+  "region": "Melanesia",
+  "capital": "Port Moresby",
+  "flag": 53
+ },
+ "CMR": {
+  "region": "Middle Africa",
+  "capital": "Yaoundé",
+  "flag": 54
+ },
+ "TKM": {
+  "region": "Central Asia",
+  "capital": "Ashgabat",
+  "flag": 55
+ },
+ "YEM": {
+  "region": "Western Asia",
+  "capital": "Sana'a",
+  "flag": 56
+ },
+ "UZB": {
+  "region": "Central Asia",
+  "capital": "Tashkent",
+  "flag": 57
+ },
+ "IRQ": {
+  "region": "Western Asia",
+  "capital": "Baghdad",
+  "flag": 58
+ },
+ "PRY": {
+  "region": "South America",
+  "capital": "Asunción",
+  "flag": 59
+ },
+ "SWE": {
+  "region": "Northern Europe",
+  "capital": "Stockholm",
+  "flag": 60
+ },
+ "ZWE": {
+  "region": "Eastern Africa",
+  "capital": "Harare",
+  "flag": 61
+ },
+ "JPN": {
+  "region": "Eastern Asia",
+  "capital": "Tokyo",
+  "flag": 62
+ },
+ "DEU": {
+  "region": "Western Europe",
+  "capital": "Berlin",
+  "flag": 63
+ },
+ "COG": {
+  "region": "Middle Africa",
+  "capital": "Brazzaville",
+  "flag": 64
+ },
+ "FIN": {
+  "region": "Northern Europe",
+  "capital": "Helsinki",
+  "flag": 65
+ },
+ "MYS": {
+  "region": "South-Eastern Asia",
+  "capital": "Kuala Lumpur",
+  "flag": 66
+ },
+ "CIV": {
+  "region": "Western Africa",
+  "capital": "Yamoussoukro",
+  "flag": 67
+ },
+ "VNM": {
+  "region": "South-Eastern Asia",
+  "capital": "Hanoi",
+  "flag": 68
+ },
+ "POL": {
+  "region": "Central Europe",
+  "capital": "Warsaw",
+  "flag": 69
+ },
+ "OMN": {
+  "region": "Western Asia",
+  "capital": "Muscat",
+  "flag": 70
+ },
+ "ITA": {
+  "region": "Southern Europe",
+  "capital": "Rome",
+  "flag": 71
+ },
+ "PHL": {
+  "region": "South-Eastern Asia",
+  "capital": "Manila",
+  "flag": 72
+ },
+ "BFA": {
+  "region": "Western Africa",
+  "capital": "Ouagadougou",
+  "flag": 73
+ },
+ "GAB": {
+  "region": "Middle Africa",
+  "capital": "Libreville",
+  "flag": 74
+ },
+ "ECU": {
+  "region": "South America",
+  "capital": "Quito",
+  "flag": 75
+ },
+ "NZL": {
+  "region": "Australia and New Zealand",
+  "capital": "Wellington",
+  "flag": 76
+ },
+ "GBR": {
+  "region": "Northern Europe",
+  "capital": "London",
+  "flag": 77
+ },
+ "GIN": {
+  "region": "Western Africa",
+  "capital": "Conakry",
+  "flag": 78
+ },
+ "UGA": {
+  "region": "Eastern Africa",
+  "capital": "Kampala",
+  "flag": 79
+ },
+ "GHA": {
+  "region": "Western Africa",
+  "capital": "Accra",
+  "flag": 80
+ },
+ "ROU": {
+  "region": "Southeast Europe",
+  "capital": "Bucharest",
+  "flag": 81
+ },
+ "LAO": {
+  "region": "South-Eastern Asia",
+  "capital": "Vientiane",
+  "flag": 82
+ },
+ "GUY": {
+  "region": "South America",
+  "capital": "Georgetown",
+  "flag": 83
+ },
+ "BLR": {
+  "region": "Eastern Europe",
+  "capital": "Minsk",
+  "flag": 84
+ },
+ "KGZ": {
+  "region": "Central Asia",
+  "capital": "Bishkek",
+  "flag": 85
+ },
+ "SEN": {
+  "region": "Western Africa",
+  "capital": "Dakar",
+  "flag": 86
+ },
+ "SYR": {
+  "region": "Western Asia",
+  "capital": "Damascus",
+  "flag": 87
+ },
+ "KHM": {
+  "region": "South-Eastern Asia",
+  "capital": "Phnom Penh",
+  "flag": 88
+ },
+ "URY": {
+  "region": "South America",
+  "capital": "Montevideo",
+  "flag": 89
+ },
+ "SOL": {
+  "region": "Eastern Africa",
+  "capital": "Hargeisa",
+  "flag": -1
+ },
+ "TUN": {
+  "region": "Northern Africa",
+  "capital": "Tunis",
+  "flag": 90
+ },
+ "NPL": {
+  "region": "Southern Asia",
+  "capital": "Kathmandu",
+  "flag": 91
+ },
+ "SUR": {
+  "region": "South America",
+  "capital": "Paramaribo",
+  "flag": 92
+ },
+ "TJK": {
+  "region": "Central Asia",
+  "capital": "Dushanbe",
+  "flag": 93
+ },
+ "BGD": {
+  "region": "Southern Asia",
+  "capital": "Dhaka",
+  "flag": 94
+ },
+ "GRC": {
+  "region": "Southern Europe",
+  "capital": "Athens",
+  "flag": 95
+ },
+ "NIC": {
+  "region": "Central America",
+  "capital": "Managua",
+  "flag": 96
+ },
+ "PRK": {
+  "region": "Eastern Asia",
+  "capital": "Pyongyang",
+  "flag": 97
+ },
+ "ERI": {
+  "region": "Eastern Africa",
+  "capital": "Asmara",
+  "flag": 98
+ },
+ "MWI": {
+  "region": "Eastern Africa",
+  "capital": "Lilongwe",
+  "flag": 99
+ },
+ "BEN": {
+  "region": "Western Africa",
+  "capital": "Porto-Novo",
+  "flag": 100
+ },
+ "BGR": {
+  "region": "Southeast Europe",
+  "capital": "Sofia",
+  "flag": 101
+ },
+ "HND": {
+  "region": "Central America",
+  "capital": "Tegucigalpa",
+  "flag": 102
+ },
+ "CUB": {
+  "region": "Caribbean",
+  "capital": "Havana",
+  "flag": 103
+ },
+ "GTM": {
+  "region": "Central America",
+  "capital": "Guatemala City",
+  "flag": 104
+ },
+ "ISL": {
+  "region": "Northern Europe",
+  "capital": "Reykjavik",
+  "flag": 105
+ },
+ "KOR": {
+  "region": "Eastern Asia",
+  "capital": "Seoul",
+  "flag": 106
+ },
+ "LBR": {
+  "region": "Western Africa",
+  "capital": "Monrovia",
+  "flag": 107
+ },
+ "HUN": {
+  "region": "Central Europe",
+  "capital": "Budapest",
+  "flag": 108
+ },
+ "SAH": {
+  "region": "Northern Africa",
+  "capital": "",
+  "flag": 109
+ },
+ "PRT": {
+  "region": "Southern Europe",
+  "capital": "Lisbon",
+  "flag": 110
+ },
+ "JOR": {
+  "region": "Western Asia",
+  "capital": "Amman",
+  "flag": 111
+ },
+ "AZE": {
+  "region": "Western Asia",
+  "capital": "Baku",
+  "flag": 112
+ },
+ "AUT": {
+  "region": "Central Europe",
+  "capital": "Vienna",
+  "flag": 113
+ },
+ "CZE": {
+  "region": "Central Europe",
+  "capital": "Prague",
+  "flag": 114
+ },
+ "SRB": {
+  "region": "Southeast Europe",
+  "capital": "Belgrade",
+  "flag": 115
+ },
+ "PAN": {
+  "region": "Central America",
+  "capital": "Panama City",
+  "flag": 116
+ },
+ "SLE": {
+  "region": "Western Africa",
+  "capital": "Freetown",
+  "flag": 117
+ },
+ "ARE": {
+  "region": "Western Asia",
+  "capital": "Abu Dhabi",
+  "flag": 118
+ },
+ "IRL": {
+  "region": "Northern Europe",
+  "capital": "Dublin",
+  "flag": 119
+ },
+ "GEO": {
+  "region": "Western Asia",
+  "capital": "Tbilisi",
+  "flag": 120
+ },
+ "LKA": {
+  "region": "Southern Asia",
+  "capital": "Sri Jayawardenepura Kotte and Colombo",
+  "flag": 121
+ },
+ "LTU": {
+  "region": "Northern Europe",
+  "capital": "Vilnius",
+  "flag": 122
+ },
+ "LVA": {
+  "region": "Northern Europe",
+  "capital": "Riga",
+  "flag": 123
+ },
+ "TGO": {
+  "region": "Western Africa",
+  "capital": "Lomé",
+  "flag": 124
+ },
+ "HRV": {
+  "region": "Southeast Europe",
+  "capital": "Zagreb",
+  "flag": 125
+ },
+ "BIH": {
+  "region": "Southeast Europe",
+  "capital": "Sarajevo",
+  "flag": 126
+ },
+ "CRI": {
+  "region": "Central America",
+  "capital": "San José",
+  "flag": 127
+ },
+ "DOM": {
+  "region": "Caribbean",
+  "capital": "Santo Domingo",
+  "flag": 128
+ },
+ "SVK": {
+  "region": "Central Europe",
+  "capital": "Bratislava",
+  "flag": 129
+ },
+ "EST": {
+  "region": "Northern Europe",
+  "capital": "Tallinn",
+  "flag": 130
+ },
+ "DNK": {
+  "region": "Northern Europe",
+  "capital": "Copenhagen",
+  "flag": 131
+ },
+ "CHE": {
+  "region": "Western Europe",
+  "capital": "Bern",
+  "flag": 132
+ },
+ "BTN": {
+  "region": "Southern Asia",
+  "capital": "Thimphu",
+  "flag": 133
+ },
+ "NLD": {
+  "region": "Western Europe",
+  "capital": "Amsterdam",
+  "flag": 134
+ },
+ "TWN": {
+  "region": "Eastern Asia",
+  "capital": "Taipei",
+  "flag": 135
+ },
+ "MDA": {
+  "region": "Eastern Europe",
+  "capital": "Chișinău",
+  "flag": 136
+ },
+ "GNB": {
+  "region": "Western Africa",
+  "capital": "Bissau",
+  "flag": 137
+ },
+ "BEL": {
+  "region": "Western Europe",
+  "capital": "Brussels",
+  "flag": 138
+ },
+ "LSO": {
+  "region": "Southern Africa",
+  "capital": "Maseru",
+  "flag": 139
+ },
+ "ARM": {
+  "region": "Western Asia",
+  "capital": "Yerevan",
+  "flag": 140
+ },
+ "ALB": {
+  "region": "Southeast Europe",
+  "capital": "Tirana",
+  "flag": 141
+ },
+ "SLB": {
+  "region": "Melanesia",
+  "capital": "Honiara",
+  "flag": 142
+ },
+ "BDI": {
+  "region": "Eastern Africa",
+  "capital": "Gitega",
+  "flag": 143
+ },
+ "HTI": {
+  "region": "Caribbean",
+  "capital": "Port-au-Prince",
+  "flag": 144
+ },
+ "GNQ": {
+  "region": "Middle Africa",
+  "capital": "Ciudad de la Paz",
+  "flag": 145
+ },
+ "RWA": {
+  "region": "Eastern Africa",
+  "capital": "Kigali",
+  "flag": 146
+ },
+ "MKD": {
+  "region": "Southeast Europe",
+  "capital": "Skopje",
+  "flag": 147
+ },
+ "BLZ": {
+  "region": "Central America",
+  "capital": "Belmopan",
+  "flag": 148
+ },
+ "ISR": {
+  "region": "Western Asia",
+  "capital": "Jerusalem",
+  "flag": 149
+ },
+ "DJI": {
+  "region": "Eastern Africa",
+  "capital": "Djibouti",
+  "flag": 150
+ },
+ "SLV": {
+  "region": "Central America",
+  "capital": "San Salvador",
+  "flag": 151
+ },
+ "SVN": {
+  "region": "Central Europe",
+  "capital": "Ljubljana",
+  "flag": 152
+ },
+ "FJI": {
+  "region": "Melanesia",
+  "capital": "Suva",
+  "flag": 153
+ },
+ "NCL": {
+  "region": "Melanesia",
+  "capital": "Nouméa",
+  "flag": 154
+ },
+ "KWT": {
+  "region": "Western Asia",
+  "capital": "Kuwait City",
+  "flag": 155
+ },
+ "SWZ": {
+  "region": "Southern Africa",
+  "capital": "Mbabane and Lobamba",
+  "flag": 156
+ },
+ "TLS": {
+  "region": "South-Eastern Asia",
+  "capital": "Dili",
+  "flag": 157
+ },
+ "MNE": {
+  "region": "Southeast Europe",
+  "capital": "Podgorica",
+  "flag": 158
+ },
+ "BHS": {
+  "region": "Caribbean",
+  "capital": "Nassau",
+  "flag": 159
+ },
+ "VUT": {
+  "region": "Melanesia",
+  "capital": "Port Vila",
+  "flag": 160
+ },
+ "FLK": {
+  "region": "South America",
+  "capital": "Stanley",
+  "flag": 161
+ },
+ "QAT": {
+  "region": "Western Asia",
+  "capital": "Doha",
+  "flag": 162
+ },
+ "JAM": {
+  "region": "Caribbean",
+  "capital": "Kingston",
+  "flag": 163
+ },
+ "KOS": {
+  "region": "Southeast Europe",
+  "capital": "Pristina",
+  "flag": 164
+ },
+ "GMB": {
+  "region": "Western Africa",
+  "capital": "Banjul",
+  "flag": 165
+ },
+ "LBN": {
+  "region": "Western Asia",
+  "capital": "Beirut",
+  "flag": 166
+ },
+ "PRI": {
+  "region": "Caribbean",
+  "capital": "San Juan",
+  "flag": 167
+ },
+ "ATF": {
+  "region": "Indian Ocean",
+  "capital": "",
+  "flag": 168
+ },
+ "PSX": {
+  "region": "Western Asia",
+  "capital": "Ramallah",
+  "flag": 169
+ },
+ "BRN": {
+  "region": "South-Eastern Asia",
+  "capital": "Bandar Seri Begawan",
+  "flag": 170
+ },
+ "CYP": {
+  "region": "Southern Europe",
+  "capital": "Nicosia",
+  "flag": 171
+ },
+ "TTO": {
+  "region": "Caribbean",
+  "capital": "Port of Spain",
+  "flag": 172
+ },
+ "CPV": {
+  "region": "Western Africa",
+  "capital": "Praia",
+  "flag": 173
+ },
+ "SGS": {
+  "region": "South Atlantic",
+  "capital": "King Edward Point",
+  "flag": 174
+ },
+ "CYN": {
+  "region": "Western Asia",
+  "capital": "North Nicosia",
+  "flag": -1
+ },
+ "PYF": {
+  "region": "Polynesia",
+  "capital": "Papeetē",
+  "flag": 175
+ },
+ "WSM": {
+  "region": "Polynesia",
+  "capital": "Apia",
+  "flag": 176
+ },
+ "LUX": {
+  "region": "Western Europe",
+  "capital": "Luxembourg",
+  "flag": 177
+ },
+ "MUS": {
+  "region": "Eastern Africa",
+  "capital": "Port Louis",
+  "flag": 178
+ },
+ "COM": {
+  "region": "Eastern Africa",
+  "capital": "Moroni",
+  "flag": 179
+ },
+ "FRO": {
+  "region": "Northern Europe",
+  "capital": "Tórshavn",
+  "flag": 180
+ },
+ "STP": {
+  "region": "Middle Africa",
+  "capital": "São Tomé",
+  "flag": 181
+ },
+ "HKG": {
+  "region": "Eastern Asia",
+  "capital": "",
+  "flag": 182
+ },
+ "KIR": {
+  "region": "Micronesia",
+  "capital": "South Tarawa",
+  "flag": 183
+ },
+ "ALD": {
+  "region": "Northern Europe",
+  "capital": "Mariehamn",
+  "flag": 184
+ },
+ "DMA": {
+  "region": "Caribbean",
+  "capital": "Roseau",
+  "flag": 185
+ },
+ "BHR": {
+  "region": "Western Asia",
+  "capital": "Manama",
+  "flag": 186
+ },
+ "FSM": {
+  "region": "Micronesia",
+  "capital": "Palikir",
+  "flag": 187
+ },
+ "LCA": {
+  "region": "Caribbean",
+  "capital": "Castries",
+  "flag": 188
+ },
+ "TON": {
+  "region": "Polynesia",
+  "capital": "Nuku'alofa",
+  "flag": 189
+ },
+ "MNP": {
+  "region": "Micronesia",
+  "capital": "Saipan",
+  "flag": 190
+ },
+ "IMN": {
+  "region": "Northern Europe",
+  "capital": "Douglas",
+  "flag": 191
+ },
+ "GUM": {
+  "region": "Micronesia",
+  "capital": "Hagåtña",
+  "flag": 192
+ },
+ "SGP": {
+  "region": "South-Eastern Asia",
+  "capital": "Singapore",
+  "flag": 193
+ },
+ "PLW": {
+  "region": "Micronesia",
+  "capital": "Ngerulmud",
+  "flag": 194
+ },
+ "CUW": {
+  "region": "Caribbean",
+  "capital": "Willemstad",
+  "flag": 195
+ },
+ "ATG": {
+  "region": "Caribbean",
+  "capital": "Saint John's",
+  "flag": 196
+ },
+ "AND": {
+  "region": "Southern Europe",
+  "capital": "Andorra la Vella",
+  "flag": 197
+ },
+ "TCA": {
+  "region": "Caribbean",
+  "capital": "Cockburn Town",
+  "flag": 198
+ },
+ "BRB": {
+  "region": "Caribbean",
+  "capital": "Bridgetown",
+  "flag": 199
+ },
+ "SYC": {
+  "region": "Eastern Africa",
+  "capital": "Victoria",
+  "flag": 200
+ },
+ "SHN": {
+  "region": "Western Africa",
+  "capital": "Jamestown",
+  "flag": 201
+ },
+ "HMD": {
+  "region": "Indian Ocean",
+  "capital": "",
+  "flag": 202
+ },
+ "VCT": {
+  "region": "Caribbean",
+  "capital": "Kingstown",
+  "flag": 203
+ },
+ "VIR": {
+  "region": "Caribbean",
+  "capital": "Charlotte Amalie",
+  "flag": 204
+ },
+ "GRD": {
+  "region": "Caribbean",
+  "capital": "St. George's",
+  "flag": 205
+ },
+ "MLT": {
+  "region": "Southern Europe",
+  "capital": "Valletta",
+  "flag": 206
+ },
+ "CYM": {
+  "region": "Caribbean",
+  "capital": "George Town",
+  "flag": 207
+ },
+ "KNA": {
+  "region": "Caribbean",
+  "capital": "Basseterre",
+  "flag": 208
+ },
+ "SPM": {
+  "region": "North America",
+  "capital": "Saint-Pierre",
+  "flag": 209
+ },
+ "NIU": {
+  "region": "Polynesia",
+  "capital": "Alofi",
+  "flag": 210
+ },
+ "COK": {
+  "region": "Polynesia",
+  "capital": "Avarua",
+  "flag": 211
+ },
+ "ASM": {
+  "region": "Polynesia",
+  "capital": "Pago Pago",
+  "flag": 212
+ },
+ "ABW": {
+  "region": "Caribbean",
+  "capital": "Oranjestad",
+  "flag": 213
+ },
+ "MHL": {
+  "region": "Micronesia",
+  "capital": "Majuro",
+  "flag": 214
+ },
+ "VGB": {
+  "region": "Caribbean",
+  "capital": "Road Town",
+  "flag": 215
+ },
+ "WLF": {
+  "region": "Polynesia",
+  "capital": "Mata-Utu",
+  "flag": 216
+ },
+ "LIE": {
+  "region": "Western Europe",
+  "capital": "Vaduz",
+  "flag": 217
+ },
+ "ESB": {
+  "region": "Cyprus",
+  "capital": "Dhekelia",
+  "flag": 218
+ },
+ "JEY": {
+  "region": "Northern Europe",
+  "capital": "Saint Helier",
+  "flag": 219
+ },
+ "IOA": {
+  "region": "Indian Ocean",
+  "capital": "",
+  "flag": 220
+ },
+ "MDV": {
+  "region": "Southern Asia",
+  "capital": "Malé",
+  "flag": 221
+ },
+ "MSR": {
+  "region": "Caribbean",
+  "capital": "Brades",
+  "flag": 222
+ },
+ "WSB": {
+  "region": "Cyprus",
+  "capital": "Akrotiri",
+  "flag": 223
+ },
+ "AIA": {
+  "region": "Caribbean",
+  "capital": "The Valley",
+  "flag": 224
+ },
+ "GGY": {
+  "region": "Northern Europe",
+  "capital": "St. Peter Port",
+  "flag": 225
+ },
+ "MAF": {
+  "region": "Caribbean",
+  "capital": "Marigot",
+  "flag": 226
+ },
+ "BMU": {
+  "region": "North America",
+  "capital": "Hamilton",
+  "flag": 227
+ },
+ "SMR": {
+  "region": "Southern Europe",
+  "capital": "City of San Marino",
+  "flag": 228
+ },
+ "IOT": {
+  "region": "Eastern Africa",
+  "capital": "",
+  "flag": 229
+ },
+ "PCN": {
+  "region": "Polynesia",
+  "capital": "Adamstown",
+  "flag": 230
+ },
+ "NFK": {
+  "region": "Australia and New Zealand",
+  "capital": "Kingston",
+  "flag": 231
+ },
+ "MAC": {
+  "region": "Eastern Asia",
+  "capital": "",
+  "flag": 232
+ },
+ "UMI": {
+  "region": "Pacific and Caribbean",
+  "capital": "",
+  "flag": 233
+ },
+ "NRU": {
+  "region": "Micronesia",
+  "capital": "Yaren",
+  "flag": 234
+ },
+ "BLM": {
+  "region": "Caribbean",
+  "capital": "Gustavia",
+  "flag": 235
+ },
+ "SXM": {
+  "region": "Caribbean",
+  "capital": "Philipsburg",
+  "flag": 236
+ },
+ "TUV": {
+  "region": "Polynesia",
+  "capital": "Funafuti",
+  "flag": 237
+ },
+ "MCO": {
+  "region": "Western Europe",
+  "capital": "Monaco",
+  "flag": 238
+ },
+ "CLP": {
+  "region": "Pacific Ocean",
+  "capital": "",
+  "flag": 239
+ },
+ "GIB": {
+  "region": "Southern Europe",
+  "capital": "Gibraltar",
+  "flag": 240
+ },
+ "ATC": {
+  "region": "Indian Ocean",
+  "capital": "",
+  "flag": 241
+ },
+ "CSI": {
+  "region": "Pacific Ocean",
+  "capital": "",
+  "flag": 242
+ },
+ "VAT": {
+  "region": "Southern Europe",
+  "capital": "Vatican City",
+  "flag": 243
+ }
+}

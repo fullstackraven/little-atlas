@@ -1,3 +1,4 @@
+import { diagramShader } from './overlays'
 export const vertexShader = `
  attribute vec2 centerUV;
  varying vec2 mapUV, faceUV;
@@ -21,6 +22,7 @@ export const fragmentShader = `
  uniform sampler2D baseMap, relief, edges, hydro, fine, atlas, oldAtlas;
  uniform float outlines,magnification,blend;
  uniform int kind,oldKind;
+ ${diagramShader}
  const vec3 sun=vec3(-.45,.64,.85);
 
  vec3 atmosphere(vec3 color, vec3 n){
@@ -140,5 +142,6 @@ export const fragmentShader = `
   if(blend<1.) color=mix(paint(oldKind,oldAtlas,uv,n,base,water,local),color,smoothstep(0.,1.,blend));
   float edge=texture2D(edges,uv).r;
   color=mix(color,vec3(1.,.98,.89),outlines*smoothstep(.04+.58*local,.6+.3*local,edge));
+  if(diagram>0 && diagram<5) color=guides(color,normalize(localPosition));
   gl_FragColor=vec4(color,1.);
  }`

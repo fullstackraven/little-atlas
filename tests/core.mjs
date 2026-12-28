@@ -281,10 +281,14 @@ test('narration replaces active audio, ignores stale loads and falls back to loc
   assert.equal(preferredVoice(voices.slice(0, 1)), undefined)
   let available = [],
     finish
+  let spoken
   const synth = Object.assign(new EventTarget(), {
     getVoices: () => available,
     cancel() {},
-    speak: (u) => events.push(u.text, u.voice.name, u.rate),
+    speak: (u) => {
+      spoken = u
+      events.push(u.text, u.voice.name, u.rate)
+    },
   })
   const mock = {
     window: { speechSynthesis: synth },
@@ -338,6 +342,20 @@ test('narration replaces active audio, ignores stale loads and falls back to loc
   assert.deepEqual(events, ['play', 'stop', 'Asia', 'Enhanced', 0.93])
   await player.play('CAN', 'Canada', '/')
   assert.deepEqual(events.slice(-3), ['Canada', 'Enhanced', 0.93])
+  player.read(['First', 'Stale'], () =>
+    assert.fail('Interrupted stream completed'),
+  )
+  const first = spoken
+  let finished = false
+  player.read(['Next', 'Last'], (ok) => {
+    finished = ok
+  })
+  first.onend()
+  assert.equal(spoken.text, 'Next')
+  spoken.onend()
+  assert.equal(spoken.text, 'Last')
+  spoken.onend()
+  assert.equal(finished, true)
   player.dispose()
 })
 
@@ -549,4 +567,118 @@ test('replacing the sphere with the angular mesh preserves the zoomed center pic
     new Float32BufferAttribute(xyz, 3),
   )
   assert.ok(before.distanceTo(center()) < 1e-6)
+})
+
+import { world, countries, sources, entryFor } from '../src/atlas/knowledge.ts'
+import { concepts } from '../src/atlas/concepts.ts'
+import { topics } from '../src/atlas/topics.ts'
+import { places } from '../src/atlas/destinations.ts'
+import { route } from '../src/atlas/routes.ts'
+import { Flight, orientation } from '../src/globe/travel.ts'
+import { overlayIds, effectiveOverlay } from '../src/globe/overlays.ts'
+
+test('world and country catalog IDs map back to the existing hit-test indexes', () => {
+  assert.deepEqual(
+    world.map((e) => e.name),
+    [...names],
+  )
+  assert.equal(Object.keys(concepts).length, 30)
+  assert.equal(countries.length, catalog.length)
+  assert.equal(countries.filter((e) => e.intro).length, 26)
+  for (const [group, entries] of [
+    [false, world],
+    [true, countries],
+  ]) {
+    assert.equal(new Set(entries.map((e) => e.id)).size, entries.length)
+    entries.forEach((e, i) => {
+      assert.equal(entryFor(group, i), e)
+      if (group) {
+        assert.equal(e.id, catalog[i].code)
+        assert.ok(
+          e.region &&
+            e.facts.length &&
+            (e.flag >= 0 || ['SOL', 'CYN'].includes(e.id)),
+        )
+      } else assert.ok(e.intro && e.facts.length >= 2)
+    })
+  }
+  assert.ok(
+    countries
+      .find((e) => e.id === 'JPN')
+      .facts.some((s) => s.includes('Tokyo')),
+  )
+})
+test('all topic and place routes resolve, with valid targets and sources', () => {
+  assert.equal(topics.length, 10)
+  assert.equal(places.length, 24)
+  for (const [tab, entries] of [
+    ['Learn', topics],
+    ['Discover', places],
+  ]) {
+    assert.equal(new Set(entries.map((e) => e.id)).size, entries.length)
+    entries.forEach(({ id }) =>
+      assert.deepEqual(route('#' + tab + '/' + id), { page: tab, id }),
+    )
+  }
+  for (const entry of [...world, ...countries, ...places]) {
+    assert.ok(
+      entry.sources.length > 0 &&
+        entry.sources.every((s) => s in sources || s.startsWith('https://')),
+    )
+  }
+  for (const place of places)
+    assert.ok(place.intro && place.facts.length >= 2 && place.region)
+  for (const target of [
+    ...places,
+    ...countries,
+    ...world,
+    ...topics.flatMap((t) => [
+      t.trip,
+      ...t.sections.map((s) => s.trip).filter(Boolean),
+    ]),
+  ]) {
+    assert.ok(Math.abs(target.lat) <= 90 && Math.abs(target.lon) <= 180)
+    assert.ok(target.zoom >= 1 && target.zoom <= maxZoom)
+    assert.equal(styleFor(target.style).id, target.style)
+    if (target.overlay) assert.ok(overlayIds.includes(target.overlay))
+    assert.ok(
+      position(target.lat, target.lon)
+        .applyQuaternion(orientation(target))
+        .distanceTo(new Vector3(0, 0, 1)) < 1e-7,
+    )
+  }
+})
+test('travel is interruptible and reduced motion goes directly to the correct region', () => {
+  const q = new Quaternion()
+  const f = new Flight(q, 1, places[0])
+  const z = f.step(q, 0.3, false)
+  assert.ok(z > 1 && z < maxZoom)
+  f.cancel()
+  const manual = q.clone()
+  assert.equal(f.step(q, 0.2, false), undefined)
+  assert.ok(q.equals(manual))
+  const immediate = new Flight(q, z, places[0])
+  assert.equal(immediate.step(q, 0.016, true), places[0].zoom)
+  assert.ok(immediate.done)
+  assert.ok(q.angleTo(orientation(places[0])) < 1e-6)
+})
+test('temporary learning overlays leave stored preferences unchanged', () => {
+  const prefs = { ...defaults, overlay: 'axis', style: 'night', mode: 'off' }
+  save(prefs)
+  const lesson = topics.find((t) => t.id === 'maps')
+  assert.equal(effectiveOverlay(read().overlay, lesson.trip), 'grid')
+  assert.equal(effectiveOverlay(read().overlay), 'axis')
+  assert.deepEqual(read(), prefs)
+})
+test('local atlas illustrations and locator insets ship with the offline shell', () => {
+  for (const asset of [
+    'flat',
+    'flags',
+    ...places.map((e) => 'locators/' + e.id),
+  ]) {
+    const bytes = readFileSync(
+      new URL('../public/' + asset + '.webp', import.meta.url),
+    )
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+  }
 })

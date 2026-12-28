@@ -1,3 +1,4 @@
+import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
 import type { StyleId } from './styles'
@@ -25,7 +26,7 @@ import {
 } from 'three'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { controls, northAngle } from './controls'
-import { visible, coordinates } from './math'
+import { visible, coordinates, position } from './math'
 import { labels, countryLabels } from './labels'
 import { fragmentShader, vertexShader } from './paint'
 import type { Preferences } from '../preferences'
@@ -36,7 +37,9 @@ import { frame } from './framing'
 import { featureAt, groupFor, selections } from './countries'
 
 import { select, type Revealed } from './regions'
-import { Narrator } from './speech'
+import { Info } from 'lucide-react'
+import { InfoCard, voice as narrator } from '../atlas/Reading'
+import { entryFor, type Entry } from '../atlas/knowledge'
 import type { Vector3 } from 'three'
 
 let regions: DataView | undefined
@@ -48,7 +51,27 @@ fetch(import.meta.env.BASE_URL + 'regions.bin')
     /* Globe navigation still works if the dataset cannot be loaded. */
   })
 
+import type { Trip } from '../atlas/topics'
+const tag = (name: string, lat: number, lon: number) => ({
+  name,
+  point: position(lat, lon),
+})
+const belt = tag('Equator', 0, -16)
+const guideLabels = {
+  none: [],
+  equator: [belt],
+  northSouth: [belt, tag('North', 32, -12), tag('South', -32, -12)],
+  eastWest: [
+    tag('East', 0, 35),
+    tag('West', 0, -35),
+    tag('Prime Meridian', 20, 0),
+    tag('180°', 20, 180),
+  ],
+  grid: [belt, tag('Prime Meridian', 35, 0)],
+  axis: [tag('North Pole', 90, 0), tag('South Pole', -90, 0)],
+}
 type Props = {
+  trip?: Trip
   prefs: Preferences
   active: boolean
   navigate: (reset: boolean) => void
@@ -56,6 +79,8 @@ type Props = {
 }
 type Engine = Omit<Props, 'choose'> & {
   failed: (previous: StyleId) => void
+  selectedPoint?: Vector3
+  selected?: number
   revealed: Revealed
   tap: (point: Vector3) => void
   host: RefObject<HTMLDivElement | null>
@@ -63,6 +88,7 @@ type Engine = Omit<Props, 'choose'> & {
   status: (s: string) => void
 }
 function Earth({
+  trip,
   failed,
   prefs,
   host,
@@ -71,6 +97,8 @@ function Earth({
   active,
   navigate,
   tap,
+  selected,
+  selectedPoint,
   revealed,
 }: Engine) {
   const { camera, gl, invalidate } = useThree()
@@ -145,6 +173,7 @@ function Earth({
       blend: { value: 1 },
       atlas: { value: base },
       oldAtlas: { value: base },
+      diagram: { value: 0 },
       outlines: { value: 0 },
     }),
     [base, relief, edges, water, detail],
@@ -178,14 +207,31 @@ function Earth({
       canvas.removeEventListener('webglcontextrestored', ready)
     }
   }, [camera, gl, host, input, invalidate, status, navigate])
-  useEffect(() => invalidate(), [prefs, active, revealed, invalidate])
+  useEffect(
+    () => invalidate(),
+    [prefs, active, selected, selectedPoint, revealed, invalidate],
+  )
+  useEffect(() => {
+    if (trip) input.current?.visit(trip)
+    else input.current?.cancelVisit()
+  }, [trip, input])
+  const guides = guideLabels[prefs.overlay]
+  const destination = useMemo(
+    () => (trip?.name ? position(trip.lat, trip.lon) : null),
+    [trip],
+  )
   const order = useMemo(() => {
     const priority = [...revealed.keys()].reverse()
+    if (selected !== undefined && !revealed.has(selected))
+      priority.unshift(selected)
     const entries = prefs.style === 'countries' ? countryLabels : labels
     return prefs.mode === 'always'
-      ? [...priority, ...[...entries.keys()].filter((i) => !revealed.has(i))]
+      ? [
+          ...priority,
+          ...[...entries.keys()].filter((i) => !priority.includes(i)),
+        ]
       : priority
-  }, [revealed, prefs.style, prefs.mode])
+  }, [revealed, prefs.style, prefs.mode, selected])
   useFrame(({ size }, delta) => {
     const mesh = earth.current,
       el = host.current
@@ -198,17 +244,55 @@ function Earth({
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     if (appearance.update(mesh, dt, reduced)) invalidate()
+    mesh.material.uniforms.diagram.value = overlayIds.indexOf(prefs.overlay)
     mesh.material.uniforms.magnification.value = zoom
     mesh.material.uniforms.outlines.value = +prefs.outlines
     const compass = el.parentElement!.querySelector<HTMLElement>('.dial')
     if (compass) {
       const angle = northAngle(mesh.quaternion)
       compass.style.transform = 'rotate(' + (angle ?? 0) + 'rad)'
-      compass.style.visibility = angle === null ? 'hidden' : 'visible'
+      compass.style.visibility = angle === null ? 'hidden' : ''
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
+    const more = el.parentElement!.querySelector<HTMLElement>('.more')
+    let hasInfo = false
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
+    const pin = el.querySelector<HTMLElement>('.pin')
+    if (pin && destination) {
+      const local = destination.clone().applyQuaternion(mesh.quaternion)
+      const r = radius * appearance.distance(destination, mesh)
+      const x = layout.x + local.x * r,
+        y = -layout.y - local.y * r
+      pin.hidden =
+        local.z < 0.04 ||
+        Math.abs(x) > size.width / 2 ||
+        Math.abs(y) > size.height / 2
+      if (!pin.hidden) {
+        pin.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+        occupied.push([x, y - 21, 94])
+      }
+    }
+    const guideNodes = el.querySelectorAll<HTMLElement>('.guide-label')
+    guideNodes.forEach((node, i) => {
+      const { point } = guides[i]
+      const local = point.clone().applyQuaternion(mesh.quaternion)
+      if (local.z < 0.27) {
+        node.hidden = true
+        return
+      }
+      const r = radius * appearance.distance(point, mesh)
+      const x = layout.x + local.x * r,
+        y = -layout.y - local.y * r
+      node.hidden =
+        Math.abs(x) > size.width / 2 - 48 ||
+        Math.abs(y) > size.height / 2 - 24 ||
+        occupied.some(([a, b]) => Math.abs(x - a) < 105 && Math.abs(y - b) < 42)
+      if (!node.hidden) {
+        node.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+        occupied.push([x, y, 48])
+      }
+    })
     const font = Math.max(10, Math.min(16, 10 + radius * 0.012))
     const nodes = el.querySelectorAll<HTMLElement>('.place')
     // Newest selection gets first choice of space. Hidden anchors stay selected.
@@ -229,16 +313,18 @@ function Earth({
       : entries.length
     let used = 0
     for (const i of order) {
-      if (i >= limit && !revealed.has(i)) break
+      if (i >= limit && i !== selected && !revealed.has(i)) break
       const node = nodes[used]
       if (!node) break
       const { point: anchor, name, text, width } = entries[i]
-      const point = revealed.get(i) ?? anchor
+      const chosen = i === selected
+      const point =
+        chosen && selectedPoint ? selectedPoint : (revealed.get(i) ?? anchor)
       const p = point.clone().applyQuaternion(mesh.quaternion)
       const surfaceRadius = radius * appearance.distance(point, mesh)
       const px = layout.x + p.x * surfaceRadius,
         py = -layout.y - p.y * surfaceRadius
-      if (political && p.z <= (automatic ? 0.4 : 0)) continue
+      if (political && p.z <= (automatic && !chosen ? 0.4 : 0)) continue
       const labelFont = political
         ? Math.min(font, (size.width - 16) / (2 * width))
         : font
@@ -246,22 +332,44 @@ function Earth({
       const limitX = size.width / 2 - halfWidth
       const limitY = size.height / 2 - font * 1.4
       const x = Math.max(-limitX, Math.min(limitX, px))
-      const y = Math.max(-limitY, Math.min(limitY, py))
+      let y = Math.max(-limitY, Math.min(limitY, py))
+      if (
+        chosen &&
+        occupied.some(
+          ([a, b, w]) =>
+            Math.abs(x - a) < w + halfWidth && Math.abs(y - b) < font * 2.8,
+        )
+      ) {
+        y = Math.min(limitY, y + font * 3.4)
+      }
       const behindRail =
         automatic &&
+        !chosen &&
         political &&
         x + halfWidth > size.width / 2 - 85 &&
         y < size.height * -0.5 + 350
       const show =
         !behindRail &&
-        (political || visible(point, mesh, camera, automatic ? 0.4 : 0)) &&
-        Math.abs(px) < (automatic ? limitX : size.width / 2) &&
-        Math.abs(py) < (automatic ? limitY : size.height / 2) &&
-        !occupied.some(
-          ([a, b, w]) =>
-            Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
-        )
+        (political ||
+          visible(point, mesh, camera, automatic && !chosen ? 0.4 : 0)) &&
+        Math.abs(px) < (automatic && !chosen ? limitX : size.width / 2) &&
+        Math.abs(py) < (automatic && !chosen ? limitY : size.height / 2) &&
+        (chosen ||
+          !occupied.some(
+            ([a, b, w]) =>
+              Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
+          ))
       if (show) {
+        if (more && selected === i) {
+          hasInfo = true
+          const offset = x + halfWidth + 50 < size.width / 2 ? 1 : -1
+          const outside =
+            Math.abs(x + offset * (halfWidth + 24)) > size.width / 2 - 24
+          const bx = outside ? x : x + offset * (halfWidth + 24)
+          const by = outside ? y + (y < 0 ? 48 : -48) : y
+          more.style.transform = 'translate(' + bx + 'px,' + by + 'px)'
+          occupied.push([bx, by, 24])
+        }
         used++
         node.hidden = false
         if (node.textContent !== text) node.textContent = text
@@ -272,10 +380,17 @@ function Earth({
           'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)'
       }
     }
+    if (more) more.hidden = !hasInfo
     for (; used < nodes.length; used++) nodes[used].hidden = true
   })
   return (
     <mesh ref={earth} geometry={geometry}>
+      {prefs.overlay === 'axis' && (
+        <mesh>
+          <cylinderGeometry args={[0.008, 0.008, 2.39, 12]} />
+          <meshBasicMaterial color="#ffcd6b" />
+        </mesh>
+      )}
       <shaderMaterial {...{ uniforms, fragmentShader, vertexShader }} />
     </mesh>
   )
@@ -296,7 +411,7 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-function View({ prefs, active, navigate, choose }: Props) {
+function View({ trip, prefs, active, navigate, choose }: Props) {
   const host = useRef<HTMLDivElement>(null),
     input = useRef<ReturnType<typeof controls> | null>(null)
   const [problem, report] = useState(false)
@@ -317,13 +432,25 @@ function View({ prefs, active, navigate, choose }: Props) {
   useEffect(() => {
     input.current?.cancelTap()
   }, [group])
-  const [narrator] = useState(() => new Narrator())
-  useEffect(() => () => narrator.dispose(), [narrator])
+  const [card, open] = useState<Entry>()
+  const [focus, mark] = useState<{
+    group: string
+    id: number
+    point: Vector3
+  }>()
+  const selected =
+    focus?.group === group &&
+    (prefs.mode === 'always' || revealed.has(focus.id))
+      ? focus.id
+      : undefined
   useEffect(() => {
     if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
-    if (prefs.mode === 'off') update(selections())
-  }, [active, prefs.mode, prefs.speak, narrator])
+    if (prefs.mode === 'off') {
+      update(selections())
+      mark(undefined)
+    }
+  }, [active, prefs.mode, prefs.speak])
   function tap(point: Vector3) {
     if (!active || prefs.mode === 'off') return
     const { lat, lon } = coordinates(point)
@@ -337,6 +464,7 @@ function View({ prefs, active, navigate, choose }: Props) {
       prefs,
       country?.name,
     )
+    mark({ group, id, point: point.normalize() })
     if (prefs.mode === 'tap') update({ ...banks, [group]: next })
     if (announce)
       void narrator.play(
@@ -373,6 +501,7 @@ function View({ prefs, active, navigate, choose }: Props) {
           <Suspense fallback={null}>
             <Earth
               {...{
+                trip,
                 prefs,
                 host,
                 input,
@@ -380,6 +509,11 @@ function View({ prefs, active, navigate, choose }: Props) {
                 active,
                 navigate,
                 tap,
+                selected,
+                selectedPoint:
+                  prefs.mode === 'always' && selected !== undefined
+                    ? focus?.point
+                    : undefined,
                 revealed,
                 failed,
               }}
@@ -391,12 +525,41 @@ function View({ prefs, active, navigate, choose }: Props) {
             { length: prefs.style === 'countries' ? 42 : labels.length },
             (_, i) => <span hidden key={i} className="place" />,
           )}
+        {prefs.mode !== 'off' &&
+          guideLabels[prefs.overlay].map(({ name }) => (
+            <span className="guide-label" key={name} hidden>
+              {name}
+            </span>
+          ))}
+        {trip?.name && prefs.mode !== 'off' && (
+          <span hidden className="pin">
+            {trip.name}
+          </span>
+        )}
         {message && (
           <p role="status" className="status">
             {message}
           </p>
         )}
       </div>
+      {active && selected !== undefined && prefs.mode !== 'off' && (
+        <button
+          hidden
+          className="more"
+          aria-label={
+            'Learn about ' + entryFor(group === 'countries', selected).name
+          }
+          onClick={() => {
+            narrator.stop()
+            open(entryFor(group === 'countries', selected))
+          }}
+        >
+          <Info />
+        </button>
+      )}
+      {active && card && (
+        <InfoCard entry={card} close={() => open(undefined)} />
+      )}
       <div className="rail">
         <StylePicker value={prefs.style} choose={choose} />
         {problem && (

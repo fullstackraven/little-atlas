@@ -94,6 +94,33 @@ export class Narrator {
     else this.waiting = setTimeout(speak, 500)
   }
 
+  read(lines: string[], done: (ok: boolean) => void) {
+    this.stop()
+    this.prepare()
+    const token = this.generation
+    let index = 0
+    const next = () => {
+      if (this.generation !== token) return
+      if (index >= lines.length) return done(true)
+      if (!this.voice || !this.synth) return done(false)
+      try {
+        const phrase = new SpeechSynthesisUtterance(lines[index++])
+        phrase.voice = this.voice
+        phrase.lang = this.voice.lang
+        phrase.rate = 0.93
+        phrase.onend = next
+        phrase.onerror = () => {
+          if (token === this.generation) done(false)
+        }
+        this.synth.speak(phrase)
+      } catch {
+        done(false)
+      }
+    }
+    if (this.voice) next()
+    else this.waiting = setTimeout(next, 800)
+  }
+
   async play(id: number | string, name: string, base: string) {
     this.stop()
     const token = this.generation

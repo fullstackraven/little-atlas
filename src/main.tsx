@@ -1,6 +1,19 @@
-import { useState, useEffect, useCallback } from 'react'
+import { places } from './atlas/destinations'
+import {
+  overlays,
+  overlayIds,
+  effectiveOverlay,
+  type Overlay,
+} from './globe/overlays'
+import { Discover } from './atlas/Discover'
+import { Learn } from './atlas/Book'
+import { voice } from './atlas/Reading'
+import type { Trip } from './atlas/topics'
+import { route, type Page } from './atlas/routes'
+import { useLayoutEffect, useState, useEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  X,
   Earth,
   BookOpen,
   Telescope,
@@ -14,14 +27,18 @@ import {
 import { Globe } from './globe/Globe'
 import { read, save, type Mode, type Preferences } from './preferences'
 import './style.css'
+import './atlas/book.css'
+import { sources } from './atlas/knowledge'
 
 const tabs = [
   ['Explore', Earth],
   ['Learn', BookOpen],
   ['Discover', Telescope],
 ] as const
-type Page = (typeof tabs)[number][0] | 'Settings' | 'About'
-type Toggle = (key: Exclude<keyof Preferences, 'mode' | 'style'>) => void
+
+type Toggle = (
+  key: Exclude<keyof Preferences, 'mode' | 'style' | 'overlay'>,
+) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
   ['speak', 'Speak geographic names'],
@@ -88,32 +105,23 @@ function Secondary({
   prefs,
   toggle,
   choose,
+  overlay,
 }: Options & {
+  overlay: (key: Overlay) => void
   choose: (mode: Mode) => void
   page: Page
   go: (p: Page) => void
 }) {
-  if (page === 'Learn' || page === 'Discover') {
-    const learn = page === 'Learn',
-      Icon = learn ? BookOpen : Telescope
-    return (
-      <article className="intro">
-        <Icon size={68} />
-        <h1>{page}</h1>
-        <p>
-          {learn
-            ? 'Soon you’ll explore the stories of Earth’s continents and oceans.'
-            : 'Soon you’ll follow clues to find amazing places on the globe.'}
-        </p>
-      </article>
-    )
-  }
   return (
     <article className="settings">
       <div className="heading">
         <button
           aria-label="Back"
-          onClick={() => go(page === 'About' ? 'Settings' : 'Explore')}
+          onClick={() =>
+            history.state?.parent !== undefined
+              ? history.back()
+              : go(page === 'About' ? 'Settings' : 'Explore')
+          }
         >
           <ChevronLeft />
         </button>
@@ -156,6 +164,20 @@ function Secondary({
               ))}
             </section>
           ))}
+          <fieldset>
+            <legend>Educational overlays</legend>
+            {overlayIds.map((key) => (
+              <label key={key} className="row">
+                <span>{overlays[key]}</span>
+                <input
+                  type="radio"
+                  name="overlay"
+                  checked={prefs.overlay === key}
+                  onChange={() => overlay(key)}
+                />
+              </label>
+            ))}
+          </fieldset>
           <h3>General</h3>
           <button className="row" onClick={() => go('About')}>
             <Info />
@@ -194,8 +216,46 @@ function Secondary({
           </p>
           <h3>Geographic names</h3>
           <p>
-            An AI-generated voice reads the names. You can turn it off in
-            Settings.
+            An AI-generated voice reads the continent, ocean and pole names. You
+            can turn it off in Settings.
+          </p>
+          <h3>Educational sources</h3>
+          <p>
+            Country names and reading use local English voices when available.
+            Regional flags may represent a governing country. Some places have
+            no capital.
+          </p>
+          {Object.entries(sources).map(([title, url]) => (
+            <p key={title}>
+              <a href={url} rel="noreferrer" target="_blank">
+                {title}
+              </a>
+            </p>
+          ))}
+          <details>
+            <summary>Destination references</summary>
+            {places.map((place) => (
+              <p key={place.id}>
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    place.sources[0].startsWith('https://')
+                      ? place.sources[0]
+                      : sources.Antarctica
+                  }
+                >
+                  {place.name}
+                </a>
+              </p>
+            ))}
+          </details>
+          <p>
+            Country data adapted from World Countries by Mohammed Le Doze and
+            contributors.{' '}
+            <a href="./metadata-license.txt">Open Database License</a>. Flag
+            artwork by Panayiotis Lipiridis and contributors.{' '}
+            <a href="./flags-license.txt">MIT license</a>.
           </p>
           <h3>Privacy</h3>
           <p>
@@ -208,10 +268,45 @@ function Secondary({
   )
 }
 function App() {
-  const [page, go] = useState<Page>('Explore'),
-    [saved, set] = useState(read)
+  const [{ page, id }, show] = useState(() => route(location.hash))
+  const [trip, travel] = useState<Trip>()
+  const go = (next: Page, slug?: string) => {
+    const path = '#' + next + (slug ? '/' + slug : '')
+    if (path === location.hash) return
+    history.replaceState({ ...history.state, y: scrollY }, '')
+    history.pushState({ parent: location.hash }, '', path)
+    show(route(path))
+  }
+  useLayoutEffect(() => {
+    history.scrollRestoration = 'manual'
+    const change = () => show(route(location.hash))
+    window.addEventListener('popstate', change)
+    return () => window.removeEventListener('popstate', change)
+  }, [])
+  useLayoutEffect(() => {
+    voice.stop()
+    document.title = (page === 'Explore' ? '' : page + ' · ') + 'Little Atlas'
+    if (id)
+      document
+        .querySelector<HTMLElement>('.reader h1')
+        ?.focus({ preventScroll: true })
+    window.scrollTo(0, history.state?.y ?? 0)
+  }, [page, id])
+  function open(slug?: string) {
+    if (!slug && history.state?.parent === '#' + page) history.back()
+    else go(page, slug)
+  }
+  function visit(destination: Trip) {
+    travel({ ...destination })
+    setIntro(false)
+    go('Explore')
+  }
+  const [saved, set] = useState(read)
   const [intro, setIntro] = useState(true)
-  const navigate = useCallback((reset: boolean) => setIntro(reset), [])
+  const navigate = useCallback((reset: boolean) => {
+    setIntro(reset)
+    if (reset) travel(undefined)
+  }, [])
   const explore = page === 'Explore'
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -223,17 +318,44 @@ function App() {
     return () => query.removeEventListener('change', change)
   }, [])
   useEffect(() => save(saved), [saved])
-  const prefs = { ...saved, reduced: saved.reduced ?? system }
-  const toggle: Toggle = (k) => set({ ...saved, [k]: !prefs[k] })
+  const prefs = {
+    ...saved,
+    overlay: effectiveOverlay(saved.overlay, trip),
+    style: trip?.style ?? saved.style,
+    compass: trip?.compass ?? saved.compass,
+    reduced: saved.reduced ?? system,
+  }
+  const toggle: Toggle = (k) => {
+    if (k === 'compass' && trip?.compass) travel(undefined)
+    set({ ...saved, [k]: !saved[k] })
+  }
   return (
     <>
-      <main className={explore ? 'explore' : ''} data-reduced={prefs.reduced}>
+      <main
+        className={
+          explore
+            ? 'explore'
+            : page === 'Learn' || page === 'Discover'
+              ? 'book'
+              : ''
+        }
+        data-reduced={prefs.reduced}
+      >
         <Globe
+          trip={trip}
           prefs={prefs}
           active={explore}
           navigate={navigate}
-          choose={(style) => set((previous) => ({ ...previous, style }))}
+          choose={(style) => {
+            travel(undefined)
+            set((previous) => ({ ...previous, style }))
+          }}
         />
+        {explore && trip && (
+          <button className="travel" onClick={() => travel(undefined)}>
+            <X size={18} /> {trip.overlay ? 'End guide' : 'End visit'}
+          </button>
+        )}
         <header>
           <img width="58" alt="" src="./mark.svg" />
           <div>
@@ -254,9 +376,18 @@ function App() {
           <div className="invitation" aria-hidden={!intro}>
             <Welcome />
           </div>
+        ) : page === 'Learn' ? (
+          <Learn key={id} {...{ id, open, visit }} />
+        ) : page === 'Discover' ? (
+          <Discover key={id} {...{ id, open, visit }} />
         ) : (
           <Secondary
-            {...{ page, go, prefs, toggle }}
+            {...{ page, go, toggle }}
+            prefs={{ ...prefs, overlay: saved.overlay, compass: saved.compass }}
+            overlay={(key) => {
+              travel(undefined)
+              set({ ...saved, overlay: key })
+            }}
             choose={(mode) => set({ ...saved, mode })}
           />
         )}
