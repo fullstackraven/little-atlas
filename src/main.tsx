@@ -1,4 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { Learn } from './atlas/Book'
+import { voice } from './atlas/Reading'
+import type { Trip } from './atlas/topics'
+import { route, type Page } from './atlas/routes'
+import { useLayoutEffect, useState, useEffect, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Earth,
@@ -22,7 +26,7 @@ const tabs = [
   ['Learn', BookOpen],
   ['Discover', Telescope],
 ] as const
-type Page = (typeof tabs)[number][0] | 'Settings' | 'About'
+
 type Toggle = (key: Exclude<keyof Preferences, 'mode' | 'style'>) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
@@ -223,10 +227,40 @@ function Secondary({
   )
 }
 function App() {
-  const [page, go] = useState<Page>('Explore'),
-    [saved, set] = useState(read)
+  const [{ page, id }, show] = useState(() => route(location.hash))
+  const [trip, travel] = useState<Trip>()
+  const go = (next: Page, slug?: string) => {
+    const path = '#' + next + (slug ? '/' + slug : '')
+    if (path === location.hash) return
+    history.replaceState({ ...history.state, y: scrollY }, '')
+    history.pushState({ parent: location.hash }, '', path)
+    show(route(path))
+  }
+  useLayoutEffect(() => {
+    history.scrollRestoration = 'manual'
+    const change = () => show(route(location.hash))
+    window.addEventListener('popstate', change)
+    return () => window.removeEventListener('popstate', change)
+  }, [])
+  useLayoutEffect(() => {
+    voice.stop()
+    window.scrollTo(0, history.state?.y ?? 0)
+  }, [page, id])
+  function open(slug?: string) {
+    if (!slug && history.state?.parent === '#' + page) history.back()
+    else go(page, slug)
+  }
+  function visit(destination: Trip) {
+    travel({ ...destination })
+    setIntro(false)
+    go('Explore')
+  }
+  const [saved, set] = useState(read)
   const [intro, setIntro] = useState(true)
-  const navigate = useCallback((reset: boolean) => setIntro(reset), [])
+  const navigate = useCallback((reset: boolean) => {
+    setIntro(reset)
+    if (reset) travel(undefined)
+  }, [])
   const explore = page === 'Explore'
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -238,16 +272,34 @@ function App() {
     return () => query.removeEventListener('change', change)
   }, [])
   useEffect(() => save(saved), [saved])
-  const prefs = { ...saved, reduced: saved.reduced ?? system }
+  const prefs = {
+    ...saved,
+    style: trip?.style ?? saved.style,
+    compass: trip?.compass ?? saved.compass,
+    reduced: saved.reduced ?? system,
+  }
   const toggle: Toggle = (k) => set({ ...saved, [k]: !prefs[k] })
   return (
     <>
-      <main className={explore ? 'explore' : ''} data-reduced={prefs.reduced}>
+      <main
+        className={
+          explore
+            ? 'explore'
+            : page === 'Learn' || page === 'Discover'
+              ? 'book'
+              : ''
+        }
+        data-reduced={prefs.reduced}
+      >
         <Globe
+          trip={trip}
           prefs={prefs}
           active={explore}
           navigate={navigate}
-          choose={(style) => set((previous) => ({ ...previous, style }))}
+          choose={(style) => {
+            travel(undefined)
+            set((previous) => ({ ...previous, style }))
+          }}
         />
         <header>
           <img width="58" alt="" src="./mark.svg" />
@@ -269,6 +321,8 @@ function App() {
           <div className="invitation" aria-hidden={!intro}>
             <Welcome />
           </div>
+        ) : page === 'Learn' ? (
+          <Learn key={id} {...{ id, open, visit }} />
         ) : (
           <Secondary
             {...{ page, go, prefs, toggle }}

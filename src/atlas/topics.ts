@@ -1,0 +1,206 @@
+import { concepts, type Concept } from './concepts.ts'
+import { world, countries, type Entry, type Target } from './knowledge.ts'
+export type Trip = Target & { name?: string; compass?: boolean }
+export type Section = {
+  title: string
+  text: string
+  trip?: Trip
+  entry?: Entry
+}
+export type Topic = {
+  id: string
+  title: string
+  summary: string
+  intro: string
+  sections: Section[]
+  trip: Trip
+}
+const idea = (title: Concept, trip?: Trip) => ({
+  title,
+  text: concepts[title],
+  trip,
+})
+const feature = (entry: Entry): Section => ({
+  entry,
+  title: entry.name,
+  text: entry.intro,
+  trip: entry,
+})
+const example = (code: string) => feature(countries.find((e) => e.id === code)!)
+const home: Trip = { lat: 12, lon: -13, zoom: 1, style: 'basic' }
+const terrain: Trip = { lat: 31, lon: 84, zoom: 3, style: 'physical' }
+export const topics: Topic[] = [
+  {
+    id: 'planet',
+    title: 'Our Planet Earth',
+    summary: 'Meet our blue home in space.',
+    intro: concepts.Earth,
+    trip: home,
+    sections: [
+      {
+        title: 'How big is our home?',
+        text: 'Earth is the fifth largest of eight planets. A trip around its middle would be about 40,000 kilometers. That is a thousand marathons, give or take a few.',
+      },
+      {
+        title: 'Blue, green and brown',
+        text: 'Turn the globe. Blue shows water. Greens and browns show land, from low plains to high mountains. Can you turn Earth until you see mostly water?',
+      },
+      {
+        title: 'A blanket of air',
+        text: 'We live at the bottom of an ocean of air called the atmosphere. It holds the oxygen we breathe. Clouds form in it, too.',
+      },
+    ],
+  },
+  {
+    id: 'continents',
+    title: 'The Continents',
+    summary: 'Visit seven great lands.',
+    intro:
+      'A continent is one of Earth’s great areas of land. A single continent can hold many countries, languages and landscapes. This atlas groups the land into seven continents.',
+    trip: home,
+    sections: world.slice(0, 7).map(feature),
+  },
+  {
+    id: 'oceans',
+    title: 'The Oceans',
+    summary: 'Five names for one connected ocean.',
+    intro:
+      concepts.Oceans +
+      ' A whale can swim from one ocean to another without crossing land.',
+    trip: { ...home, lon: -155 },
+    sections: world.slice(7, 12).map(feature),
+  },
+  {
+    id: 'directions',
+    title: 'Finding Your Way',
+    summary: 'Follow the points of a compass.',
+    intro:
+      'The four main directions help us tell someone which way to go. A compass rose shows how the directions fit together. Touch a letter to try it.',
+    trip: { ...home, compass: true },
+    sections: [
+      idea('North'),
+      idea('South'),
+      idea('East'),
+      idea('West'),
+      {
+        title: 'Try the globe',
+        text: 'Turn Earth. The red tip on the compass shows geographic north on the globe. Tap it to put north at the top again.',
+      },
+    ],
+  },
+  {
+    id: 'poles',
+    title: 'The Poles',
+    summary: 'Find land and sea beneath the ice.',
+    intro:
+      'The ends of Earth’s spin axis are called poles. Stand at the North Pole and every step away takes you south. At the South Pole every step takes you north.',
+    trip: world[12],
+    sections: [
+      ...world.slice(12).map(feature),
+      {
+        title: 'Try it with a flashlight',
+        text: 'Shine a light straight down on paper. Now tip it sideways. The same light covers a bigger patch. Sunlight spreads out like that near the poles, so each patch gets less heat.',
+      },
+    ],
+  },
+  {
+    id: 'halves',
+    title: 'Half a World',
+    summary: 'Divide the globe with invisible lines.',
+    intro:
+      'A hemisphere is half a ball. We can divide Earth into halves in different ways. The lines are guides we imagine, so you would never trip over one.',
+    trip: { ...home, lat: 0 },
+    sections: [
+      idea('Equator'),
+      idea('Northern Hemisphere'),
+      idea('Southern Hemisphere'),
+      idea('Eastern Hemisphere'),
+      idea('Western Hemisphere'),
+      idea('Prime Meridian'),
+      idea('International Date Line'),
+    ],
+  },
+  {
+    id: 'countries',
+    title: 'Countries of the World',
+    summary: 'Look for borders, flags and capitals.',
+    intro:
+      'A continent is a great area of land. A country is a place with its own government. One continent can hold many countries. Some countries stretch across two continents.',
+    trip: { ...home, style: 'countries' },
+    sections: [
+      {
+        title: 'Lines between neighbors',
+        text: 'Borders show where one country meets another. Some follow rivers or mountains. Some borders are disputed, so maps can differ.',
+      },
+      {
+        title: 'A place to make decisions',
+        text: 'A capital is a city where national leaders work. Some countries share this work between cities. A capital need not be the largest city.',
+      },
+      {
+        title: 'Many ways to belong',
+        text: 'Flags are symbols for places. People in the same country may speak different languages and share many different traditions. In Countries, tap a place and open its information button to see its flag.',
+      },
+      ...['CAN', 'PER', 'KEN', 'JPN', 'NZL'].map(example),
+    ],
+  },
+  {
+    id: 'land',
+    title: 'Land and Water',
+    summary: 'Trace a river from peaks to plains.',
+    intro:
+      'Elevation tells how high a place is compared with sea level. Water flows from higher places toward lower ones. Follow the slopes on Physical Earth.',
+    trip: terrain,
+    sections: [
+      idea('Mountains', terrain),
+      idea('Valleys'),
+      idea('Rivers', { ...terrain, lat: 26, lon: 31, zoom: 8 }),
+      idea('Lakes', { ...home, lat: 45, lon: -84, zoom: 8 }),
+      idea('Islands'),
+      idea('Peninsulas'),
+      idea('Deserts'),
+      idea('Plains'),
+      idea('Plateaus'),
+      idea('Forests'),
+      idea('Glaciers'),
+    ],
+  },
+  {
+    id: 'motion',
+    title: 'Earth in Motion',
+    summary: 'One spin makes a day. One trip makes a year.',
+    intro:
+      'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins in place as it follows the path.',
+    trip: home,
+    sections: [
+      idea('Earth’s rotation'),
+      idea('Day and night'),
+      idea('Earth’s orbit'),
+      idea('Earth’s axis'),
+      {
+        title: 'A changing year',
+        text: 'As Earth travels, its axis keeps pointing almost the same way. The half tilted toward the Sun has longer days and more direct light. This tilt gives us seasons.',
+      },
+    ],
+  },
+  {
+    id: 'maps',
+    title: 'Understanding Maps',
+    summary: 'Compare a round globe with a flat map.',
+    intro:
+      'A map shows a place from above. A globe keeps Earth’s round shape. A flat map can show the whole world at once.',
+    trip: home,
+    sections: [
+      {
+        title: 'Try flattening an orange peel',
+        text: 'A curved peel tears or stretches when you press it flat. A flat world map has to change something too. On this map, land near the poles looks wider than it does on a globe.',
+      },
+      {
+        title: 'Look for a key',
+        text: 'A map key explains the symbols. On our little map a blue line means a river, a triangle means a mountain and a dot means a town.',
+      },
+      idea('Latitude'),
+      idea('Longitude'),
+      idea('Prime Meridian'),
+    ],
+  },
+]

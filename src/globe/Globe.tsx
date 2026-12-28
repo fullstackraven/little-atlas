@@ -50,7 +50,9 @@ fetch(import.meta.env.BASE_URL + 'regions.bin')
     /* Globe navigation still works if the dataset cannot be loaded. */
   })
 
+import type { Trip } from '../atlas/topics'
 type Props = {
+  trip?: Trip
   prefs: Preferences
   active: boolean
   navigate: (reset: boolean) => void
@@ -66,6 +68,7 @@ type Engine = Omit<Props, 'choose'> & {
   status: (s: string) => void
 }
 function Earth({
+  trip,
   failed,
   prefs,
   host,
@@ -183,6 +186,9 @@ function Earth({
     }
   }, [camera, gl, host, input, invalidate, status, navigate])
   useEffect(() => invalidate(), [prefs, active, selected, revealed, invalidate])
+  useEffect(() => {
+    if (trip) input.current?.visit(trip)
+  }, [trip, input])
   const order = useMemo(() => {
     const priority = [...revealed.keys()].reverse()
     const entries = prefs.style === 'countries' ? countryLabels : labels
@@ -308,7 +314,7 @@ class Boundary extends Component<{ children: ReactNode }> {
     )
   }
 }
-function View({ prefs, active, navigate, choose }: Props) {
+function View({ trip, prefs, active, navigate, choose }: Props) {
   const host = useRef<HTMLDivElement>(null),
     input = useRef<ReturnType<typeof controls> | null>(null)
   const [problem, report] = useState(false)
@@ -391,6 +397,7 @@ function View({ prefs, active, navigate, choose }: Props) {
           <Suspense fallback={null}>
             <Earth
               {...{
+                trip,
                 prefs,
                 host,
                 input,

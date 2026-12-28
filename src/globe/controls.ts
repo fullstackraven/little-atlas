@@ -1,3 +1,5 @@
+import { Flight } from './travel'
+import type { Target } from '../atlas/knowledge'
 import { Euler, Mesh, Quaternion, Vector2, Vector3, type Camera } from 'three'
 import { pick, isTap, rad } from './math'
 import { maxZoom, surfaceDirection, dragRate } from './zoom'
@@ -50,7 +52,13 @@ export function controls(
     )
     pivot = offset.length() < earth.scale.x ? offset : undefined
   }
+  let flight: Flight | undefined
   function stop() {
+    if (flight) {
+      flight.cancel()
+      flight = undefined
+      target = zoom
+    }
     pivot = undefined
     goal = null
     speed.set(0, 0)
@@ -150,7 +158,10 @@ export function controls(
     (e) => {
       if (e.button !== 0) return
       suppressTap =
-        speed.length() > 0.02 || !!goal || Math.abs(target - zoom) > 0.01
+        !!flight ||
+        speed.length() > 0.02 ||
+        !!goal ||
+        Math.abs(target - zoom) > 0.01
       // Delay commitment until a possible second tap has finished.
       clearTimeout(pending)
       stop()
@@ -259,6 +270,11 @@ export function controls(
     opts,
   )
   return {
+    visit(destination: Target) {
+      stop()
+      cancelTap()
+      flight = new Flight(q, zoom, destination)
+    },
     command,
     cancelTap,
     dispose: () => {
@@ -266,6 +282,12 @@ export function controls(
       abort.abort()
     },
     step(dt: number, reduced: boolean, auto: boolean) {
+      if (flight) {
+        zoom = target = flight.step(q, dt, reduced) ?? zoom
+        if (flight.done) flight = undefined
+        else draw()
+        return zoom
+      }
       const t = reduced ? 1 : 1 - Math.exp(-dt * 13)
       if (reduced) speed.set(0, 0)
       if (goal) {

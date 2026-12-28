@@ -1,0 +1,308 @@
+import { useState } from 'react'
+
+const directions = ['N', 'E', 'S', 'W']
+const colors = ['#b9dfed', '#f4cb89', '#abcdb1', '#9ecfd5']
+export function Art({ id }: { id: string }) {
+  const globe = (style = 'basic', x = 225, y = 110, r = 86) => (
+    <image
+      href={'./styles/' + style + '-preview.webp'}
+      x={x - r}
+      y={y - r}
+      width={r * 2}
+      height={r * 2}
+    />
+  )
+  const space = id === 'motion' || id === 'planet'
+  return (
+    <svg
+      className="art"
+      viewBox="0 0 450 220"
+      role="img"
+      aria-label={
+        (
+          {
+            planet: 'Earth in space',
+            continents: 'World map showing land and oceans',
+            oceans: 'Waves and a sailboat',
+            countries: 'A political globe and flags',
+            directions: 'Compass rose',
+            poles: 'Icebergs in polar waters',
+            halves: 'A globe divided at the Equator',
+            land: 'A river flowing down to the plains',
+            motion:
+              'Orbit around the Sun and tilted spin axis beside a perpendicular guide, sizes and distances exaggerated',
+            maps: 'Flat world map and globe with river, mountain and town symbols',
+          } as Record<string, string>
+        )[id]
+      }
+    >
+      <rect
+        width="450"
+        height="220"
+        fill={
+          space
+            ? '#163452'
+            : id === 'poles'
+              ? '#b3dce8'
+              : id === 'directions'
+                ? '#f5d89e'
+                : '#bce1dc'
+        }
+      />
+      {space ? (
+        Array.from({ length: 38 }, (_, i) => (
+          <circle
+            key={i}
+            cx={(i * 137) % 447}
+            cy={(i * i * 73) % 218}
+            r={i % 5 === 0 ? 2 : 1}
+            fill="#ffedbd"
+          />
+        ))
+      ) : (
+        <>
+          <circle cx={345} cy={49} r={30} fill="#ffe394" />
+          {[30, 267, 369].map((x, i) => (
+            <path
+              key={x}
+              transform={'translate(' + x + ' ' + (36 + i * 19) + ')'}
+              d="M0 10Q2 -1 14 0Q28 -22 42 1Q60 -1 61 10Z"
+              fill="#fff8e8"
+              opacity=".84"
+            />
+          ))}
+        </>
+      )}
+      {id === 'planet' && (
+        <>
+          <circle cx="225" cy="110" r="100" fill="#326281" />
+          {globe('basic', 225, 110, 96)}
+          <path
+            d="M136 127C-50 229 560 52 316 83"
+            stroke="#c4eeff"
+            fill="none"
+            strokeWidth="2"
+            strokeDasharray="5 6"
+          />
+          <circle cx="107" cy="150" r="7" fill="#f5b972" />
+        </>
+      )}
+      {id === 'motion' && (
+        <g fill="#fff5dd" fontWeight="850" fontSize="13">
+          <ellipse
+            cx="112"
+            cy="102"
+            rx="93"
+            ry="68"
+            stroke="#e4edf3"
+            strokeDasharray="5 4"
+            fill="none"
+          />
+          <circle cx="112" cy="102" r="36" fill="#ffbc59" />
+          {globe('basic', 190, 66, 19)}
+          <text x="112" y="107" textAnchor="middle" fill="#633a20">
+            Sun
+          </text>
+          <text x="111" y="204" textAnchor="middle">
+            One year
+          </text>
+          <path d="M337 13V188" stroke="#fff" strokeDasharray="4 4" />
+          <g transform="rotate(23.4 337 101)">
+            {globe('basic', 337, 101, 58)}
+            <path d="M337 8V191" stroke="#f9cd73" strokeWidth="3" />
+          </g>
+          <path d="M337 45A56 56 0 0 1 359 50" stroke="white" fill="none" />
+          <text x="375" y="42">
+            23.4°
+          </text>
+          <text x="337" y="207" textAnchor="middle">
+            Tilt of the axis
+          </text>
+        </g>
+      )}
+      {id === 'directions' && (
+        <g transform="translate(225 110)">
+          <circle r="100" fill="#fff8df" stroke="#c48b4e" strokeWidth="5" />
+          <circle
+            r="70"
+            fill="none"
+            stroke="#97bab0"
+            strokeWidth="2"
+            strokeDasharray="2 5"
+          />
+          {directions.map((d, i) => (
+            <g key={d} transform={'rotate(' + i * 90 + ')'}>
+              <path
+                d="M-15 -15L0 -67L15 -15L0 0Z"
+                fill={i ? '#326067' : '#cf5d43'}
+              />
+              <path d="M0 -65L14 -15L0 0" fill={i ? '#81aca4' : '#ffa881'} />
+              <text
+                y="-76"
+                transform={'rotate(' + -i * 90 + ' 0 -83)'}
+                fontSize="20"
+                fontWeight="950"
+                textAnchor="middle"
+                fill="#183654"
+              >
+                {d}
+              </text>
+            </g>
+          ))}
+          <circle r="8" fill="#edb450" />
+        </g>
+      )}
+      {id === 'halves' && (
+        <>
+          {globe('basic', 225, 110, 101)}
+          <path
+            d="M128 109 Q225 149 322 109"
+            fill="none"
+            stroke="#fff4aa"
+            strokeWidth="4"
+          />
+          <text x="326" y="114" fill="#14283f" fontWeight="900">
+            Equator
+          </text>
+        </>
+      )}
+      {id === 'countries' && (
+        <>
+          {globe('countries', 225, 110, 103)}
+          <path d="M55 158V61M351 158V61" stroke="#244155" strokeWidth="4" />
+          <path d="M57 63h47v31H57Z" fill="white" />
+          <circle cx="80" cy="78" r="9" fill="#ba2343" />
+          <path d="M353 63h48v32h-48Z" fill="#c44439" />
+          <path d="M353 63h48v16h-48Z" fill="white" />
+        </>
+      )}
+      {id === 'continents' && (
+        <image href="./flat.webp" x="19" y="7" width="412" height="206" />
+      )}
+      {id === 'maps' && (
+        <>
+          <image href="./flat.webp" x="22" y="37" width="240" height="120" />
+          {globe('basic', 356, 95, 75)}
+          <g fill="#183952" fontWeight="900">
+            <path
+              d="M52 192q12-14 24 0t24 0"
+              fill="none"
+              stroke="#388cb6"
+              strokeWidth="4"
+            />
+            <text x="108" y="197">
+              River
+            </text>
+            <path d="M183 198l10 -18 10 18" />
+            <text x="210" y="197">
+              Mountain
+            </text>
+            <circle cx="329" cy="192" r="6" />
+            <text x="344" y="197">
+              Town
+            </text>
+          </g>
+        </>
+      )}
+      {id === 'poles' && (
+        <>
+          <path
+            fill="#5988ad"
+            d="M0 146L97 38 190 124 240 86 340 137 406 67 450 120V220H0Z"
+          />
+          <path fill="#fff" d="M0 140L97 38 184 119 110 86 97 112 81 81Z" />
+          <path fill="#37789a" d="M0 145H450V220H0Z" />
+          <path
+            fill="#91cee3"
+            d="M112 165L151 82 207 55 253 75 269 123 320 140 349 166Z"
+          />
+          <path
+            fill="#fffdf0"
+            d="M112 165L151 82 207 55 253 75 181 101 145 165Z"
+          />
+          <path
+            fill="#d4f1f4"
+            d="M69 178H171L162 186H47ZM323 194H411L387 199H294Z"
+          />
+        </>
+      )}
+      {id === 'oceans' && (
+        <>
+          <path fill="#f7f4dd" d="M233 28V132H145Z" />
+          <path fill="#e6754d" d="M239 54L297 132H239Z" />
+          <path fill="#794834" d="M130 140H310L282 163H161Z" />
+          {['#4586a5', '#52b6c6', '#31749b', '#224e73'].map((color, i) => (
+            <path
+              key={color}
+              transform={'translate(' + -i * 24 + ' ' + (147 + i * 19) + ')'}
+              fill={color}
+              d="M0 0q33 -17 66 0t66 0t66 0t66 0t66 0t66 0t66 0t66 0V100H0Z"
+            />
+          ))}
+        </>
+      )}
+      {id === 'land' && <Landscape type="mountain" seed={0} />}
+    </svg>
+  )
+}
+
+export function CompassRose() {
+  const [i, set] = useState(0)
+  return (
+    <div className="rose">
+      {directions.map((d, k) => (
+        <button key={d} aria-pressed={i === k} onClick={() => set(k)}>
+          {d}
+        </button>
+      ))}
+      <span>
+        {['North', 'East', 'South', 'West'][i]}　{['↑', '→', '↓', '←'][i]}
+      </span>
+    </div>
+  )
+}
+export function Landscape({ type, seed }: { type: string; seed: number }) {
+  const x = 130 + (seed % 5) * 30
+  return (
+    <g>
+      <path
+        fill={colors[2]}
+        d="M0 138L67 66 123 115 211 92 299 125 373 71 450 136V220H0Z"
+      />
+      <path
+        fill="#537b87"
+        d={`M0 164L${x} 22 325 157 382 104 450 151V220H0Z`}
+      />
+      <path fill="#355267" d={`M${x} 22L325 157H${x + 37}L${x - 12} 101Z`} />
+      <path
+        fill="#fff9e9"
+        d={`M${x - 65} ${22 + 9230 / x}L${x} 22L${x + (325 - x) * 0.42} 79L${x + 28} 66L${x + 15} 93L${x - 10} 67Z`}
+      />
+      <path fill="#789e61" d="M0 119Q170 187 310 140T450 130V220H0Z" />
+      <path fill="#b4c97a" d="M0 208Q149 138 295 159T450 151V220H0Z" />
+      <path
+        fill="#5aaec7"
+        d="M216 149Q359 165 220 179T294 220H105Q25 190 184 173T216 149"
+      />
+      {Array.from({ length: 19 }, (_, i) => (
+        <path
+          key={i}
+          transform={
+            'translate(' +
+            (i % 2 ? i * 6 : 445 - i * 7) +
+            ' ' +
+            (165 + ((i * i) % 66)) +
+            ') scale(' +
+            (i * 0.043 + 0.25) +
+            ')'
+          }
+          fill={i % 3 ? '#214e48' : '#33715b'}
+          d="M0 -63L-17 -26H-10L-23 0H23L10 -26H17Z"
+        />
+      ))}
+      {type === 'mountain' && (
+        <path d="M0 197Q40 183 94 220H0Z" fill="#214a43" />
+      )}
+    </g>
+  )
+}
