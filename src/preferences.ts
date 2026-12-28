@@ -1,7 +1,9 @@
 import { overlayIds, type Overlay } from './globe/overlays.ts'
 import { styleFor, type StyleId } from './globe/styles.ts'
+import type { Units } from './units'
 export type Mode = 'always' | 'tap' | 'off'
 export const defaults = {
+  units: 'us' as Units,
   overlay: 'none' as Overlay,
   mode: 'tap' as Mode,
   speak: true,
@@ -22,6 +24,7 @@ export function read(): Preferences {
         localStorage.getItem('little-atlas.v1') ??
         '{}',
     )
+    if (data?.units === 'metric') prefs.units = 'metric'
     if (overlayIds.includes(data?.overlay)) prefs.overlay = data.overlay
     prefs.style =
       data?.style === undefined && data?.terrain === true

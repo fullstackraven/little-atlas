@@ -1,3 +1,4 @@
+import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Destination, Photograph } from './destinations'
@@ -116,10 +117,14 @@ export function Arrival({
         <Listen
           lines={[place.name, place.region ?? '', place.intro, ...place.facts]}
         />
-        <p>{place.intro}</p>
+        <p>
+          <Text>{place.intro}</Text>
+        </p>
         <ul>
           {place.facts.map((f) => (
-            <li key={f}>{f}</li>
+            <li key={f}>
+              <Text>{f}</Text>
+            </li>
           ))}
         </ul>
         <button className="continue" onClick={close}>

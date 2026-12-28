@@ -1,3 +1,4 @@
+import { Text } from './Measure'
 import { ChevronRight } from 'lucide-react'
 import { places } from './destinations'
 import { Visit, Back, type BookProps } from './Book'
@@ -47,7 +48,9 @@ export function Discover({ id, open, visit }: BookProps) {
       <div className="copy">
         <div className="eyebrow">{place.region}</div>
         <h1 tabIndex={-1}>{place.name}</h1>
-        <p>{place.intro}</p>
+        <p>
+          <Text>{place.intro}</Text>
+        </p>
         <div className="actions">
           <Visit trip={{ ...place, destination: place }} visit={visit}>
             Visit this place
@@ -58,7 +61,7 @@ export function Discover({ id, open, visit }: BookProps) {
         </div>
         {place.facts.map((f) => (
           <div className="chapter" key={f}>
-            {f}
+            <Text>{f}</Text>
           </div>
         ))}
         <p>

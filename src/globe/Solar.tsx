@@ -1,6 +1,25 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { DoubleSide, Group, Mesh, ShaderMaterial, Vector3 } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  DoubleSide,
+  Group,
+  Mesh,
+  ShaderMaterial,
+  Vector3,
+  TextureLoader,
+  RepeatWrapping,
+  type LineBasicMaterial,
+  type LineSegments,
+  type BufferGeometry,
+} from 'three'
+import {
+  worlds,
+  journey,
+  journeyTime,
+  ease,
+  duration,
+  playing,
+} from './journey'
 import { paths, radii, orbit } from './scienceMath'
 import { tags, type SceneProps } from './ScienceScene'
 const vertexShader = `
@@ -15,52 +34,52 @@ varying vec3 p,n;
 varying vec2 mapUV;
 uniform int body;
 uniform sampler2D atlas;
-float hash(vec3 v){return fract(sin(dot(v,vec3(127.1,311.7,74.7)))*43758.5453);}
-float noise(vec3 p){
- vec3 a=floor(p),b=fract(p);
- b=b*b*(3.-2.*b);
- vec3 x=vec3(1,0,0),y=x.yxz,z=x.yzx;
- return mix(mix(mix(hash(a),hash(a+x),b.x),mix(hash(a+y),hash(a+x+y),b.x),b.y),
- mix(mix(hash(a+z),hash(a+x+z),b.x),mix(hash(a+y+z),hash(a+x+y+z),b.x),b.y),b.z);
-}
+
+uniform bool loaded;
+uniform vec3 tint;
 void main(){
- vec3 v=normalize(p), normal=normalize(n);
- float f=.55*noise(v*4.)+.27*noise(v*10.)+.13*noise(v*23.)+.05*noise(v*66.);
- float h=v.y+.06*(f-.5);
- float band=sin(26.*h+f*1.8)*.24+sin(h*59.)*.09+sin(12.*h)*.13;
- vec3 c=vec3(1.);
- if(body==0){c=mix(vec3(1.,.45,.04),vec3(1.,.96,.56),f*.85+normal.z*.33);}
- if(body==1||body==10){
- c=mix(vec3(.39,.37,.36),vec3(.94,.92,.87),f);
- if(body==1)c*=vec3(.93,.84,.77);
- for(int j=0;j<2;j++){
- vec3 cell=v*(j==0?4.:10.);
- float d=length(fract(cell)-.5);
- float r=.11+.23*hash(floor(cell));
- c*=1.-.29*(1.-smoothstep(r*.7,r,d))+.19*(1.-smoothstep(.0,.047,abs(d-r)));
- }}
- if(body==2)c=mix(vec3(.85,.54,.2),vec3(1.,.96,.74),f+.32*band);
- if(body==3)c=texture2D(atlas,mapUV).rgb;
- if(body==4){c=mix(vec3(.51,.19,.10),vec3(1.,.59,.31),smoothstep(.23,.78,f));c=mix(c,vec3(.98,.9,.8),smoothstep(.92,1.,abs(v.y)+.1*f));}
- if(body==5){
- c=mix(vec3(.59,.31,.18),vec3(1.,.91,.75),.59+band+.25*(f-.5));
- float spot=length((v-vec3(.35,-.27,.9))*vec3(3.4,7.,2.));
- c=mix(c,vec3(.78,.29,.12),1.-smoothstep(.63,1.,spot));}
- if(body==6)c=mix(vec3(.68,.44,.24),vec3(1.,.92,.69),.55+band*.58);
- if(body==7)c=vec3(.55,.875,.9)+band*.045+f*.06;
- if(body==8)c=vec3(.32,.64,.86)+band*.077+.15*f+smoothstep(.75,.9,f)*.2;
- if(body==9){
- c=mix(vec3(.55,.34,.2),vec3(.96,.88,.76),f);
- float heart=length(vec2(abs(v.x)-.19,v.y-.12))+.46*max(0.,-v.y);
- if(v.z>.5)c=mix(c,vec3(.99,.9,.78),1.-smoothstep(.32,.42,heart+.08*f));}
- float light=max(0.,dot(normal,normalize(vec3(-.52,.65,.88))));
- if(body!=0)c*=.54+.53*light;
+ vec3 normal=normalize(n);
+ // These original WebP swatches and the shared atlas are display-referred.
+ vec3 c=loaded?texture2D(atlas,mapUV).rgb:tint;
+ float light=dot(normal,normalize(vec3(-.52,.65,.88)));
+ float rim=pow(1.-max(0.,normal.z),2.);
+ if(body==0)c*=1.04-.21*rim;
+ else if(body==3)c*=.54+.53*max(0.,light);
+ else {
+ c*=.43+.66*smoothstep(-.5,1.,light);
+ c+=rim*.13*mix(c,vec3(.91,.96,1.),.6);
+ }
  gl_FragColor=vec4(c,1.);
 }`
-const ease = (x: number) => {
-  const t = Math.max(0, Math.min(1, x))
-  return t * t * (3 - 2 * t)
-}
+const rings = `
+varying vec3 p;
+uniform vec3 sun;
+void main(){
+ float r=length(p.xy);
+ float gap=1.-smoothstep(.025,.04,abs(r-1.975));
+ float dust=smoothstep(1.23,1.56,r);
+ float grooves=sin(81.*r)*.07+sin(219.*r)*.064+sin(33.*r)*.12;
+ float alpha=(.32+.58*dust+grooves)*(1.-.96*gap)*(1.-.25*smoothstep(2.,2.2,r));
+ vec3 color=mix(vec3(.61,.49,.4),vec3(1.,.88,.66),.38+.55*dust+grooves);
+ if(r>2.)color=mix(color,vec3(.68,.61,.55),.44);
+ // A ray toward the light intersects the planet on the far arc.
+ float behind=max(0.,-dot(p,sun));
+ float shade=smoothstep(.87,1.07,sqrt(max(0.,r*r-behind*behind)));
+ gl_FragColor=vec4(color*(.39+.61*shade),alpha);
+}`
+const tints = [
+  [1, 0.72, 0.15],
+  [0.62, 0.56, 0.5],
+  [1, 0.85, 0.55],
+  [0.2, 0.55, 0.8],
+  [0.79, 0.4, 0.23],
+  [0.92, 0.74, 0.51],
+  [0.9, 0.72, 0.46],
+  [0.58, 0.84, 0.87],
+  [0.38, 0.62, 0.85],
+  [0.88, 0.76, 0.65],
+  [0.75, 0.75, 0.72],
+]
 const orbitLines = new Float32Array(
   paths
     .slice(1)
@@ -75,44 +94,77 @@ const orbitLines = new Float32Array(
     ),
 )
 function Body({ index }: { index: number }) {
+  const invalidate = useThree((state) => state.invalidate)
+  const shader = useRef<ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ body: { value: index }, atlas: { value: null } }),
+    () => ({
+      body: { value: index },
+      atlas: { value: null },
+      loaded: { value: index === 3 },
+      tint: { value: new Vector3(...tints[index]) },
+    }),
     [index],
   )
+  const ringLight = useMemo(() => ({ sun: { value: new Vector3() } }), [])
+  useEffect(() => {
+    const name = worlds[index]
+    if (!name) return
+    let mounted = true
+    const texture = new TextureLoader().load(
+      import.meta.env.BASE_URL + 'worlds/' + name + '.webp',
+      (map) => {
+        if (!mounted || !shader.current) return
+        map.wrapS = RepeatWrapping
+        map.anisotropy = 2
+        shader.current.uniforms.atlas.value = map
+        shader.current.uniforms.loaded.value = true
+        invalidate()
+      },
+    )
+    return () => {
+      mounted = false
+      texture.dispose()
+    }
+  }, [index, invalidate])
   return (
     <group>
       <mesh rotation={[0, index === 3 ? -Math.PI / 2 : 0, 0]}>
-        <sphereGeometry args={[1, 48, 32]} />
-        <shaderMaterial {...{ uniforms, fragmentShader, vertexShader }} />
+        <sphereGeometry args={[1, 72, 48]} />
+        <shaderMaterial
+          ref={shader}
+          {...{ uniforms, fragmentShader, vertexShader }}
+        />
       </mesh>
-      {index === 6 &&
-        [
-          [1.23, 1.56],
-          [1.61, 1.81],
-          [1.85, 2.05],
-        ].map(([a, b]) => (
-          <mesh key={a} rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[a, b, 100]} />
-            <meshBasicMaterial
-              color="#f6d7a1"
-              transparent
-              opacity={a === 1.61 ? 0.62 : 0.88}
-              side={DoubleSide}
-            />
-          </mesh>
-        ))}
-      {index === 0 &&
-        [1.06, 1.14, 1.24].map((k) => (
-          <mesh key={k} scale={k}>
-            <sphereGeometry args={[1, 32, 20]} />
-            <meshBasicMaterial
-              color="#ffbd47"
-              transparent
-              opacity={0.09}
-              depthWrite={false}
-            />
-          </mesh>
-        ))}
+      {index === 6 && (
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[1.23, 2.24, 160]} />
+          <shaderMaterial
+            uniforms={ringLight}
+            vertexShader={vertexShader}
+            fragmentShader={rings}
+            transparent
+            side={DoubleSide}
+            depthWrite={false}
+            forceSinglePass
+          />
+        </mesh>
+      )}
+      {index === 0 && (
+        <mesh scale={1.34}>
+          <sphereGeometry args={[1, 48, 28]} />
+          <shaderMaterial
+            vertexShader={vertexShader}
+            transparent
+            depthWrite={false}
+            fragmentShader={`
+            varying vec3 n;
+            void main(){
+              float r=length(normalize(n).xy)*1.34;
+              gl_FragColor=vec4(1.,.67,.18,.44*exp(-10.*max(0.,r-1.))*smoothstep(0.,.15,1.34-r));
+            }`}
+          />
+        </mesh>
+      )}
     </group>
   )
 }
@@ -131,28 +183,37 @@ export default function Solar({ earth, state: s }: SceneProps) {
   useFrame(({ invalidate }, delta) => {
     const e = earth.current,
       root = system.current
-    if (!s.active || !e || !root) return
+    if (!s.active || !e || !root || document.hidden) return
     e.visible = false
     const c = clock.current
     const dt = Math.min(0.055, delta)
-    const running = s.flags[2] && !document.hidden && s.selected === undefined
-    if (running) {
-      c.time += dt * (s.reduced ? 0.25 : 1)
-      if (!s.reduced) c.rotation += dt * 0.23
+
+    c.progress = journeyTime(
+      c.progress,
+      delta,
+      s.arrived || s.selected !== undefined,
+      s.reduced,
+      s.leaving,
+    )
+    if (c.progress === duration && !s.arrived) s.setArrived(true)
+    if (
+      playing(
+        s.flags[2],
+        c.progress,
+        s.selected !== undefined || c.strength > 0,
+        s.leaving,
+        document.hidden,
+      )
+    ) {
+      c.time += dt * (s.reduced ? 0.17 : 0.48)
+      if (!s.reduced) c.rotation += dt * 0.105
       invalidate()
     }
-    c.progress =
-      s.reduced || s.selected !== undefined
-        ? 1
-        : Math.min(
-            1,
-            Math.max(0, c.progress + (s.leaving ? -dt * 1.65 : dt * 0.68)),
-          )
     if (s.leaving && (s.reduced || c.progress === 0)) {
       s.exit()
       return
     }
-    if (c.progress < 1 || s.leaving) invalidate()
+    if (c.progress < duration || s.leaving) invalidate()
     if (s.selected !== undefined && s.selected !== c.focus) {
       c.focus = s.selected
       c.strength = 0
@@ -161,19 +222,31 @@ export default function Solar({ earth, state: s }: SceneProps) {
     c.strength = s.reduced
       ? target
       : Math.min(1, Math.max(0, c.strength + (target ? 1 : -1) * dt * 2.1))
-    if (c.strength !== target) invalidate()
+    if (c.strength !== target || (target === 0 && c.focus !== -1)) invalidate()
+    if (c.strength === 0 && target === 0) c.focus = -1
     const focus = ease(c.strength)
-    const journey = ease(c.progress),
-      reveal = ease((c.progress - 0.32) / 0.68)
+    const stage = journey(c.progress),
+      reveal = stage.reveal
     const unit = e.scale.x
     const show = tags(s)
     const spots: { i: number; p: Vector3; r: number }[] = []
     const center = e.position
-    const orbits = root.children[0]
-    orbits.position.copy(center)
+    const orbits = root.children[0] as LineSegments<
+      BufferGeometry,
+      LineBasicMaterial
+    >
+    orbits.material.opacity = 0.32 * stage.paths * (1 - focus)
+    // Pull back from the Earth–Moon pair. Carry the orbit lines and planets
+    // together so the Sun enters below Earth instead of growing through it.
+    const spread = 1 + 3 * (1 - reveal) ** 2
+    const offset = orbit(3, c.time)
+      .applyQuaternion(e.quaternion)
+      .multiplyScalar(0.89 * (reveal - spread))
+    offset.x -= 0.24 * (1 - reveal)
+    orbits.position.copy(center).addScaledVector(offset, unit)
     orbits.quaternion.copy(e.quaternion)
-    orbits.scale.setScalar(unit * 0.89)
-    orbits.visible = s.flags[0] && reveal > 0.28 && focus < 0.4
+    orbits.scale.setScalar(unit * 0.89 * spread)
+    orbits.visible = s.flags[0] && stage.paths > 0 && focus < 1
     for (let i = 0; i < radii.length; i++) {
       const body = root.children[i + 1]
       const chosen = i === c.focus
@@ -182,15 +255,18 @@ export default function Solar({ earth, state: s }: SceneProps) {
         .applyQuaternion(e.quaternion)
         .multiplyScalar(0.89)
       if (intro) {
-        const start = i === 3 ? new Vector3() : new Vector3(0.75, 0.25, 0.16)
+        const start =
+          i === 3
+            ? new Vector3(-0.24 * stage.pair, 0, 0)
+            : new Vector3(0.58, 0.13, 0.16)
         pos.lerp(start, 1 - reveal)
-      }
+      } else pos.multiplyScalar(spread).add(offset)
       const large = i === 6 ? 0.37 : i === 0 ? 0.6 : 0.64
       const size =
         i === 3
-          ? 1 - journey * (1 - radii[i])
+          ? stage.earth * (1 - reveal) + radii[i] * reveal
           : i === 10
-            ? radii[i] * journey + 0.13 * Math.sin(Math.PI * journey)
+            ? stage.moon * (1 - reveal) + radii[i] * reveal
             : radii[i] * reveal
       const r =
         unit *
@@ -210,8 +286,19 @@ export default function Solar({ earth, state: s }: SceneProps) {
           (i === 2 ? -1 : 1),
       )
       const sphere = body.children[0] as Mesh
-      ;(sphere.material as ShaderMaterial).uniforms.atlas.value =
-        e.material.uniforms.baseMap.value
+      if (i === 6) {
+        const ring = body.children[1] as Mesh
+        const light = (ring.material as ShaderMaterial).uniforms.sun
+          .value as Vector3
+        light
+          .set(-0.52, 0.65, 0.88)
+          .normalize()
+          .applyQuaternion(body.quaternion.clone().invert())
+          .applyQuaternion(ring.quaternion.clone().invert())
+      }
+      if (i === 3)
+        (sphere.material as ShaderMaterial).uniforms.atlas.value =
+          e.material.uniforms.baseMap.value
       spots.push({ i, p: body.position.clone(), r })
     }
     spots.sort((a, b) => b.p.z - a.p.z)
@@ -226,6 +313,10 @@ export default function Solar({ earth, state: s }: SceneProps) {
         .map((b) => ({ i: b.i, d: Math.hypot(x - b.p.x, y - b.p.y) - b.r }))
         .filter((b) => b.d < 18)
         .sort((a, b) => a.d - b.d)[0]?.i
+    if (stage.pair > 0.96 && reveal < 0.08 && s.labelsOn && s.flags[1])
+      for (const { i, p, r } of visible)
+        if (i === 3 || i === 10)
+          show(i, p.clone().add(new Vector3(0, r + 17, 0)))
     if (reveal > 0.8 && s.labelsOn)
       for (const { i, p, r } of [...visible].sort((a, b) => b.r - a.r)) {
         if (

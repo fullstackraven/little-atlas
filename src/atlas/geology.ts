@@ -1,3 +1,4 @@
+import { measure } from '../units.ts'
 import type { Trip } from './topics.ts'
 import type { Entry } from './knowledge.ts'
 
@@ -22,8 +23,8 @@ export const layers: Layer[] = [
     color: '#98613c',
     intro:
       'We live on a thin shell of solid rock. It forms the mountains, valleys and ocean floor.',
-    size: 'About 5–10 km thick under oceans and usually 30–70 km under continents.',
-    heat: 'It varies with depth. Near the bottom it can be around 200–400 °C.',
+    size: `About ${measure('km', 5, 10)} thick under oceans and usually ${measure('km', 30, 70)} under continents.`,
+    heat: `It varies with depth. Near the bottom it can be around ${measure('C', 200, 400)}.`,
     facts: [
       'Think of an apple. The crust is like the thin skin around it.',
       'The crust and the stiff top of the mantle make a shell called the lithosphere. It is split into huge moving plates.',
@@ -35,8 +36,8 @@ export const layers: Layer[] = [
     color: '#df6433',
     intro:
       'The mantle is hot rock. Most of it is solid, yet it can slowly change shape and flow over millions of years.',
-    size: 'About 2,900 km thick.',
-    heat: 'Roughly 1,000–3,700 °C from top to bottom.',
+    size: `About ${measure('km', 2900)} thick.`,
+    heat: `Roughly ${measure('C', 1000, 3700)} from top to bottom.`,
     facts: [
       'The mantle fills about 84% of Earth’s volume.',
       'Slow movement here helps move the plates above. In some places a little rock melts to form magma.',
@@ -48,8 +49,8 @@ export const layers: Layer[] = [
     color: '#ffac27',
     intro:
       'A sea of liquid metal surrounds the inner core. It is mostly iron with some nickel.',
-    size: 'About 2,260 km thick.',
-    heat: 'Roughly 4,500–5,500 °C.',
+    size: `About ${measure('km', 2260)} thick.`,
+    heat: `Roughly ${measure('C', 4500, 5500)}.`,
     facts: [
       'This moving metal carries electric currents that help make Earth’s magnetic field.',
       'The field shields us from many tiny charged particles that stream from the Sun.',
@@ -61,8 +62,8 @@ export const layers: Layer[] = [
     color: '#ffe788',
     intro:
       'At Earth’s center sits a solid ball made mostly of iron. It is very hot, but enormous pressure squeezes the iron so tightly that it stays solid.',
-    size: 'About 1,220 km from center to edge, or 2,440 km across.',
-    heat: 'Roughly 5,000–6,000 °C.',
+    size: `About ${measure('km', 1220)} from center to edge, or ${measure('km', 2440)} across.`,
+    heat: `Roughly ${measure('C', 5000, 6000)}.`,
     facts: [
       'That is about as hot as the visible surface of the Sun.',
       'Waves from earthquakes travel through the inner core at different speeds in different directions.',

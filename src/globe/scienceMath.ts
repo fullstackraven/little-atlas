@@ -52,3 +52,41 @@ export function orbit(i: number, time: number): Vector3 {
   const a = phase[i] * rad - (time * 0.47) / Math.max(1, i)
   return new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(paths[i])
 }
+
+// Coordinates in the dipole frame. Wind flows along +X. Only the
+// part beyond the surface is stretched, keeping both footpoints fixed.
+export function closedLine(
+  shell: number,
+  lon: number,
+  t: number,
+  wind: boolean,
+) {
+  const p = fieldPoint(shell, lon, t)
+  if (wind) {
+    const altitude = Math.max(0, p.length() - 1)
+    p.x += (altitude * (p.x < 0 ? 0.32 : 0.78) * Math.abs(p.x)) / shell
+  }
+  return p
+}
+export function tailPoint(sign: number, azimuth: number, t: number) {
+  const a = azimuth * rad
+  const start = position(sign * 74, azimuth)
+  const h = 1 - (1 - t) ** 5
+  return new Vector3(
+    start.x * (1 - h) + 4.25 * t ** 1.6,
+    sign *
+      (Math.abs(start.y) + h * (0.81 + 0.26 * Math.sin(a)) - 0.63 * t ** 1.7),
+    start.z + Math.cos(a) * h * 0.64,
+  )
+}
+export function streamPoint(row: number, t: number, out = new Vector3()) {
+  const side = row % 2 ? 1 : -1
+  const x = -3.1 + 7.6 * t
+  const h = (row % 9) / 9
+  const approach = Math.max(0, Math.min(1, (x + 3.05) / 3.15))
+  const bend = approach * approach * (3 - 2 * approach)
+  const d = 0.12 + h * 1.96
+  const y = d + (2.22 + h * 0.42 - d) * bend - 0.24 * t
+  const angle = ((row % 5) - 2) * 0.36
+  return out.set(x, side * y * Math.cos(angle), y * Math.sin(angle))
+}

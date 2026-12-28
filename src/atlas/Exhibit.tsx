@@ -1,3 +1,4 @@
+import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
 import { X, ChevronRight } from 'lucide-react'
 import type { Vector3 } from 'three'
@@ -14,7 +15,7 @@ const options = {
 const notes = {
   plates: 'Tap a plate. Arrows compare neighbors at one spot.',
   field:
-    'Lines show an invisible field. Solar wind stretches the real shield into a tail.',
+    'Invisible field and wind. The tail points away from the Sun. Not to scale.',
   solar:
     'Sizes, distances and speeds are not to scale. Positions are examples.',
 }
@@ -31,20 +32,25 @@ export function useExhibit(
   const aim = useRef<(lat: number, lon: number, zoom: number) => void>(null)
   const hit = useRef<Hit>(null)
   const labels = useRef<HTMLDivElement>(null)
+  const [arrived, setArrived] = useState(false)
   const [ready, setReady] = useState(false)
   useEffect(() => {
     hit.current = null
     select(undefined)
     leave(false)
     setReady(false)
-    set([true, true, mode !== 'solar'])
+    setArrived(false)
+    set([true, true, true])
   }, [mode])
   useEffect(() => {
     if (!active) {
       select(undefined)
-      set((old) => (mode === 'solar' ? [old[0], old[1], false] : old))
+      if (mode === 'solar') setArrived(true)
     }
   }, [active, mode])
+  useEffect(() => {
+    if (mode === 'solar' && prefs.reduced) set((old) => [old[0], old[1], false])
+  }, [mode, prefs.reduced])
   const entry =
     mode && selected !== undefined ? readings[mode][selected] : undefined
   useEffect(() => {
@@ -62,7 +68,7 @@ export function useExhibit(
     if (mode === 'solar') {
       if (i !== undefined || selected !== undefined)
         aim.current?.(i === undefined ? 46 : i === 6 ? 23 : 6, 0, 1)
-      set((f) => [f[0], f[1], false])
+      setArrived(true)
     }
   }
   return {
@@ -76,6 +82,8 @@ export function useExhibit(
     labels,
     hit,
     active,
+    arrived,
+    setArrived,
     ready,
     setReady,
     leaving,
@@ -148,18 +156,24 @@ export function ExhibitPanel({
             lines={[
               entry.name,
               entry.intro,
-              entry.detail?.replace(' km', ' kilometers') ?? '',
+              entry.detail ?? '',
               ...entry.facts,
             ]}
           />
-          <p>{entry.intro}</p>
+          <p>
+            <Text>{entry.intro}</Text>
+          </p>
           {entry.detail && (
             <p>
-              <b>{entry.detail}</b>
+              <b>
+                <Text>{entry.detail}</Text>
+              </b>
             </p>
           )}
           {entry.facts.map((f) => (
-            <p key={f}>{f}</p>
+            <p key={f}>
+              <Text>{f}</Text>
+            </p>
           ))}
           {entry.destination && (
             <button
@@ -177,6 +191,12 @@ export function ExhibitPanel({
               const blocked = i === 1 && m !== 'field' && !s.labelsOn
               if (blocked) return null
               const motion = m === 'solar' && i === 2
+              if (motion && !s.arrived && !s.leaving)
+                return (
+                  <button key={label} onClick={() => s.setArrived(true)}>
+                    Skip
+                  </button>
+                )
               return (
                 <button
                   key={label}

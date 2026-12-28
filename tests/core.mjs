@@ -760,7 +760,9 @@ test('Inside Our Earth uses a temporary Basic model and four sourced readings', 
   for (const l of layers) {
     assert.ok(l.sources.every((key) => key in sources))
     assert.ok(
-      l.facts.length === 2 && l.heat.includes('°C') && l.size.includes('km'),
+      l.facts.length === 2 &&
+        l.heat.includes('[[C:') &&
+        l.size.includes('[[km:'),
     )
     assert.ok(topic.sections.some((s) => s.text.includes(l.intro)))
   }
@@ -956,4 +958,118 @@ test('nested model switches restore the original regional camera and keep its tr
   assert.equal(step(), zoom)
   assert.ok(mesh.quaternion.equals(q))
   input.dispose()
+})
+
+import { formatText, measure } from '../src/units.ts'
+import { fadeOpacity } from '../src/viewport.ts'
+import { closedLine, tailPoint, streamPoint } from '../src/globe/scienceMath.ts'
+import {
+  duration,
+  journey,
+  journeyTime,
+  playing,
+  worlds,
+} from '../src/globe/journey.ts'
+
+test('unit defaults and persistence preserve the other settings', () => {
+  const stored = new Map()
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => stored.get(k),
+      setItem: (k, v) => stored.set(k, v),
+    },
+  })
+  assert.equal(read().units, 'us')
+  stored.set(key, JSON.stringify({ style: 'clay', units: 'invalid' }))
+  assert.equal(read().units, 'us')
+  save({ ...read(), units: 'metric' })
+  assert.deepEqual(read(), { ...defaults, style: 'clay', units: 'metric' })
+})
+test('display and narration share full unit names, ranges and untouched angles', () => {
+  const us = (kind, n, b) => formatText(measure(kind, n, b), 'us')
+  assert.equal(us('km', 12742), '7,918 miles')
+  assert.equal(us('m', 8849), '29,032 feet')
+  assert.equal(us('C', -40, 100), '-40 to 212 degrees Fahrenheit')
+  assert.equal(us('rate', 2.54), '1 inch a year')
+  assert.equal(us('speed', 100), '62 miles per hour')
+  assert.equal(us('area', 100), '39 square miles')
+  assert.equal(formatText('90° north', 'us'), '90° north')
+  assert.match(
+    formatText(layers[0].heat, 'metric'),
+    /200 to 400 degrees Celsius/,
+  )
+  assert.match(formatText(places[0].intro, 'us'), /29,032 feet/)
+  assert.match(formatText(readings.solar[3].detail, 'us'), /7,918 miles/)
+  const all = JSON.stringify([readings, topics, places, layers])
+  for (const system of ['us', 'metric']) {
+    const text = formatText(all, system)
+    assert.doesNotMatch(text, /\[\[\w+:/)
+    assert.doesNotMatch(
+      text,
+      system === 'us'
+        ? /kilometers|centimeters|degrees Celsius|\bmeters\b/
+        : /miles|inches|degrees Fahrenheit|\d feet/,
+    )
+  }
+})
+test('the paper fade is a single transparent-at-rest, non-blurring treatment', () => {
+  assert.deepEqual(
+    [-50, 0, 14, 47, 80, 120].map(fadeOpacity),
+    [0, 0, 0, 0.5, 1, 1],
+  )
+  const css =
+    readFileSync('src/style.css', 'utf8') +
+    readFileSync('src/atlas/book.css', 'utf8')
+  assert.equal(css.match(/linear-gradient\(/g).length, 1)
+  assert.doesNotMatch(css, /backdrop-filter/)
+  assert.match(css, /opacity: var\(--fade, 0\)/)
+})
+test('solar wind compresses the upwind dipole and flows down the tail', () => {
+  for (const lon of [90, 270]) {
+    for (const t of [0, 1])
+      assert.ok(Math.abs(closedLine(2, lon, t, true).length() - 1) < 1e-6)
+    assert.equal(closedLine(2, lon, 0.5, false).length(), 2)
+    assert.ok(
+      closedLine(2, lon, 0.5, true).x > closedLine(2, lon, 0.5, false).x,
+    )
+  }
+  assert.ok(tailPoint(1, 36, 1).x > closedLine(2.33, 90, 0.5, true).x)
+  for (let row = 0; row < 28; row++) {
+    assert.ok(streamPoint(row, 0).x < 0 && streamPoint(row, 1).x > 4)
+    for (let i = 0; i <= 50; i++)
+      assert.ok(streamPoint(row, i / 50).length() > 1)
+  }
+})
+test('solar maps exist and Earth reuses its atlas', () => {
+  assert.equal(worlds[3], null)
+  assert.equal(worlds.length, readings.solar.length)
+  worlds.forEach((world, i) => {
+    if (!world) return
+    assert.equal(world, readings.solar[i].name.toLowerCase())
+    const map = readFileSync('public/worlds/' + world + '.webp')
+    assert.equal(map.toString('ascii', 8, 12), 'WEBP')
+  })
+})
+test('journey holds the Earth and Moon before automatic playback and honors pause', () => {
+  assert.equal(journeyTime(0, 0.02, false, true, false), duration)
+  assert.equal(journeyTime(3, 0.02, true, false, false), duration)
+  assert.equal(journeyTime(0.1, 0.02, true, false, true), 0)
+  assert.equal(journey(0).earth, 1)
+  assert.equal(journey(0).moon, 0)
+  assert.deepEqual(journey(4.3), journey(5.5))
+  assert.ok(journey(4.3).moon > 0.12 && !journey(4.3).reveal)
+  assert.ok(journey(8).paths > 0)
+  assert.equal(journey(duration).reveal, 1)
+  assert.equal(playing(true, 9, false, false, false), false)
+  assert.equal(playing(true, duration, false, false, false), true)
+  for (const stop of [
+    [false, false, false, false],
+    [true, true, false, false],
+    [true, false, true, false],
+    [true, false, false, true],
+  ]) {
+    const [wanted, ...rest] = stop
+    assert.equal(playing(wanted, duration, ...rest), false)
+  }
 })

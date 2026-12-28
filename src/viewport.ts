@@ -1,5 +1,9 @@
 import { useLayoutEffect } from 'react'
-export function useViewport(space: boolean) {
+export function fadeOpacity(scroll: number) {
+  const t = Math.max(0, Math.min(1, (scroll - 14) / 66))
+  return t * t * (3 - 2 * t)
+}
+export function useViewport(space: boolean, route: string) {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.page = space ? 'space' : 'paper'
@@ -10,10 +14,7 @@ export function useViewport(space: boolean) {
     let frame = 0
     const update = () => {
       frame = 0
-      root.style.setProperty(
-        '--fade',
-        String(Math.max(0, Math.min(1, (scrollY - 14) / 66))),
-      )
+      root.style.setProperty('--fade', String(fadeOpacity(scrollY)))
     }
     const scroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -25,5 +26,5 @@ export function useViewport(space: boolean) {
       window.removeEventListener('scroll', scroll)
       root.style.removeProperty('--fade')
     }
-  }, [space])
+  }, [space, route])
 }

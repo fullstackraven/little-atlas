@@ -1,3 +1,4 @@
+import { Text } from './Measure'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
 import { Fragment } from 'react'
 import { actions } from './science'
@@ -84,7 +85,9 @@ export function Learn({ id, open, visit }: BookProps) {
       <Art id={topic.id} />
       <div className="copy">
         <h1 tabIndex={-1}>{topic.title}</h1>
-        <p>{topic.intro}</p>
+        <p>
+          <Text>{topic.intro}</Text>
+        </p>
         <div className="actions">
           <Listen
             lines={[
@@ -110,11 +113,13 @@ export function Learn({ id, open, visit }: BookProps) {
           <div className="chapter" key={s.title}>
             {s.entry && <Flag entry={s.entry} />}
             <h2>{s.title}</h2>
-            <p>{s.text}</p>
+            <p>
+              <Text>{s.text}</Text>
+            </p>
             {s.title === 'Day and night' && <Sunlight />}
             {s.entry?.facts.map((f) => (
               <p className="fact" key={f}>
-                {f}
+                <Text>{f}</Text>
               </p>
             ))}
             {s.trip && <Visit trip={s.trip} visit={visit} />}

@@ -1,3 +1,4 @@
+import { estimate, measure } from '../units.ts'
 import { world, type Entry } from './knowledge.ts'
 import photos from './photos.json' with { type: 'json' }
 export type Photograph = {
@@ -62,7 +63,9 @@ const entries: Entry[] = [
     86.925,
     12,
     'Mount-Everest',
-    'The highest mountain above sea level rises where Nepal meets China. Its summit is nearly nine kilometers above the sea.',
+    'The highest mountain above sea level rises where Nepal meets China. Its summit is about ' +
+      measure('m', 8849) +
+      ' above the sea.',
     'The rocks near the top include limestone that formed in an ancient sea.',
     'Air is so thin near the summit that each breath gives you much less oxygen.',
   ),
@@ -193,7 +196,9 @@ const entries: Entry[] = [
     10,
     'Lake-Baikal',
     'A long split in Earth’s crust holds the deepest lake in the world.',
-    'Its deepest water is more than a kilometer below the surface.',
+    'Its deepest water is more than ' +
+      estimate('m', 1000, 100) +
+      ' below the surface.',
     'A freshwater seal called the nerpa lives here.',
   ),
   place(
@@ -325,7 +330,9 @@ const entries: Entry[] = [
     'Mariana-Trench',
     'Far below these waves is a long, narrow valley in the ocean floor. The globe shows the water above it.',
     'Its deepest known part is called Challenger Deep.',
-    'It is nearly eleven kilometers deep. Mount Everest would fit inside with water above the summit.',
+    'It is nearly ' +
+      estimate('m', 11000, 1000) +
+      ' deep. Mount Everest would fit inside with water above the summit.',
   ),
   place(
     'amazon-forest',

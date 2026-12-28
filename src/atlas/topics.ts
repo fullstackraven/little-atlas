@@ -1,3 +1,4 @@
+import { estimate } from '../units.ts'
 import { lessons, type Mode } from './science.ts'
 import { inside, layers, modelNote } from './geology.ts'
 import type { Destination } from './destinations.ts'
@@ -70,7 +71,10 @@ export const topics: Topic[] = [
     sections: [
       {
         title: 'How big is our home?',
-        text: 'Earth is the fifth largest of eight planets. A trip around its middle would be about 40,000 kilometers. That is about 950 marathons in a row.',
+        text:
+          'Earth is the fifth largest of eight planets. A trip around its middle would be about ' +
+          estimate('km', 40000, 1000) +
+          '. That is about 950 marathons in a row.',
       },
       {
         title: 'Blue, green and brown',
