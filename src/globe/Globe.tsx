@@ -36,7 +36,9 @@ import { frame } from './framing'
 import { featureAt, groupFor, selections } from './countries'
 
 import { select, type Revealed } from './regions'
-import { Narrator } from './speech'
+import { Info } from 'lucide-react'
+import { InfoCard, voice as narrator } from '../atlas/Reading'
+import { entryFor, type Entry } from '../atlas/knowledge'
 import type { Vector3 } from 'three'
 
 let regions: DataView | undefined
@@ -56,6 +58,7 @@ type Props = {
 }
 type Engine = Omit<Props, 'choose'> & {
   failed: (previous: StyleId) => void
+  selected?: number
   revealed: Revealed
   tap: (point: Vector3) => void
   host: RefObject<HTMLDivElement | null>
@@ -71,6 +74,7 @@ function Earth({
   active,
   navigate,
   tap,
+  selected,
   revealed,
 }: Engine) {
   const { camera, gl, invalidate } = useThree()
@@ -178,7 +182,7 @@ function Earth({
       canvas.removeEventListener('webglcontextrestored', ready)
     }
   }, [camera, gl, host, input, invalidate, status, navigate])
-  useEffect(() => invalidate(), [prefs, active, revealed, invalidate])
+  useEffect(() => invalidate(), [prefs, active, selected, revealed, invalidate])
   const order = useMemo(() => {
     const priority = [...revealed.keys()].reverse()
     const entries = prefs.style === 'countries' ? countryLabels : labels
@@ -207,6 +211,8 @@ function Earth({
       compass.style.visibility = angle === null ? 'hidden' : 'visible'
       compass.parentElement!.toggleAttribute('disabled', angle === null)
     }
+    const more = el.parentElement!.querySelector<HTMLElement>('.more')
+    if (more) more.hidden = true
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
     const font = Math.max(10, Math.min(16, 10 + radius * 0.012))
@@ -262,6 +268,12 @@ function Earth({
             Math.abs(x - a) < halfWidth + w && Math.abs(y - b) < font * 2.8,
         )
       if (show) {
+        if (more && selected === i) {
+          more.hidden = false
+          const offset = x + halfWidth + 50 < size.width / 2 ? 1 : -1
+          more.style.transform =
+            'translate(' + (x + offset * (halfWidth + 24)) + 'px,' + y + 'px)'
+        }
         used++
         node.hidden = false
         if (node.textContent !== text) node.textContent = text
@@ -317,13 +329,18 @@ function View({ prefs, active, navigate, choose }: Props) {
   useEffect(() => {
     input.current?.cancelTap()
   }, [group])
-  const [narrator] = useState(() => new Narrator())
-  useEffect(() => () => narrator.dispose(), [narrator])
+  const [card, open] = useState<Entry>()
+  const [focus, mark] = useState<{ group: string; id: number }>()
+  const selected =
+    focus?.group === group &&
+    (prefs.mode === 'always' || revealed.has(focus.id))
+      ? focus.id
+      : undefined
   useEffect(() => {
     if (!active || !prefs.speak || prefs.mode === 'off') narrator.stop()
     if (!active) input.current?.cancelTap()
     if (prefs.mode === 'off') update(selections())
-  }, [active, prefs.mode, prefs.speak, narrator])
+  }, [active, prefs.mode, prefs.speak])
   function tap(point: Vector3) {
     if (!active || prefs.mode === 'off') return
     const { lat, lon } = coordinates(point)
@@ -337,6 +354,7 @@ function View({ prefs, active, navigate, choose }: Props) {
       prefs,
       country?.name,
     )
+    mark({ group, id })
     if (prefs.mode === 'tap') update({ ...banks, [group]: next })
     if (announce)
       void narrator.play(
@@ -380,6 +398,7 @@ function View({ prefs, active, navigate, choose }: Props) {
                 active,
                 navigate,
                 tap,
+                selected,
                 revealed,
                 failed,
               }}
@@ -397,6 +416,24 @@ function View({ prefs, active, navigate, choose }: Props) {
           </p>
         )}
       </div>
+      {active && selected !== undefined && prefs.mode !== 'off' && (
+        <button
+          hidden
+          className="more"
+          aria-label={
+            'Learn about ' + entryFor(group === 'countries', selected).name
+          }
+          onClick={() => {
+            narrator.stop()
+            open(entryFor(group === 'countries', selected))
+          }}
+        >
+          <Info />
+        </button>
+      )}
+      {active && card && (
+        <InfoCard entry={card} close={() => open(undefined)} />
+      )}
       <div className="rail">
         <StylePicker value={prefs.style} choose={choose} />
         {problem && (

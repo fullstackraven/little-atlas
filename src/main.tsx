@@ -14,6 +14,8 @@ import {
 import { Globe } from './globe/Globe'
 import { read, save, type Mode, type Preferences } from './preferences'
 import './style.css'
+import './atlas/book.css'
+import { sources } from './atlas/knowledge'
 
 const tabs = [
   ['Explore', Earth],
@@ -194,9 +196,22 @@ function Secondary({
           </p>
           <h3>Geographic names</h3>
           <p>
-            An AI-generated voice reads the names. You can turn it off in
-            Settings.
+            An AI-generated voice reads the continent, ocean and pole names. You
+            can turn it off in Settings.
           </p>
+          <h3>Educational sources</h3>
+          <p>
+            Country names and reading use local English voices when available.
+            Regional flags may represent a governing country. Some places have
+            no capital.
+          </p>
+          {Object.entries(sources).map(([title, url]) => (
+            <p key={title}>
+              <a href={url} rel="noreferrer" target="_blank">
+                {title}
+              </a>
+            </p>
+          ))}
           <h3>Privacy</h3>
           <p>
             Preferences stay on this device. Little Atlas collects no personal

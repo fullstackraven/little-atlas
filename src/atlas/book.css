@@ -1,0 +1,81 @@
+.flag {
+  display: block;
+  width: 64px;
+  aspect-ratio: 4/3;
+  background: url('/flags.webp') 0 0/1600% 1600%;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #14283f30;
+  margin-bottom: 12px;
+}
+.infoCard {
+  border: 0;
+  border-radius: 26px;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(450px, 94vw);
+  max-height: 67dvh;
+  margin: auto auto calc(var(--safe) + 18px);
+  box-shadow: 0 12px 60px #05152866;
+}
+.infoCard::backdrop {
+  background: #081b322b;
+}
+.infoCard > div {
+  padding: 24px;
+  line-height: 1.5;
+}
+.infoCard strong,
+.eyebrow {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.infoCard h2 {
+  font-size: 29px;
+  font-weight: 950;
+  margin: 3px 0 8px;
+}
+.infoCard ul {
+  padding-left: 20px;
+}
+.infoCard li {
+  margin: 7px 0;
+}
+.infoCard li::marker {
+  color: var(--green);
+}
+.close {
+  float: right;
+  border-radius: 50%;
+  background: #132c4210;
+}
+.listen,
+.visit,
+.travel {
+  border-radius: 25px;
+  padding: 10px 17px;
+  gap: 8px;
+  background: #dfebdd;
+  color: #20573d;
+  font-weight: 900;
+}
+.listen + small {
+  display: block;
+  margin-top: 8px;
+}
+.more {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #06193742;
+  translate: -50% -50%;
+}
+.more[hidden] {
+  display: none;
+}
