@@ -1,3 +1,4 @@
+import { estimate, measure } from '../units.ts'
 import plates from './plates.json' with { type: 'json' }
 import type { Trip, Topic } from './topics.ts'
 export type Mode = 'plates' | 'field' | 'solar'
@@ -39,7 +40,9 @@ export const lessons: Topic[] = [
     summary: 'Our moving planet.',
     trip: models.plates,
     intro:
-      'Earth’s hard shell is cracked into moving pieces called plates. Each includes the crust and the stiff top of the mantle. Many move just a few centimeters a year.',
+      'Earth’s hard shell is cracked into moving pieces called plates. Each includes the crust and the stiff top of the mantle. Many move about ' +
+      measure('rate', 5) +
+      '.',
     sections: [
       {
         title: 'A moving puzzle',
@@ -141,24 +144,24 @@ export const magnetic = [
   ),
   feature(
     'Solar wind',
-    'The Sun constantly sends out tiny charged particles. The arrows show them coming toward Earth.',
+    'The Sun constantly sends out tiny charged particles. The golden trails show their paths. Some particles can slip inside the shield.',
     'The field steers many particles away. It lets sunlight through.',
   ),
   feature(
     'Magnetosphere',
     'This huge region around Earth is shaped by our magnetic field and the solar wind.',
-    'The wind squashes the sunny side and stretches a tail far behind Earth. Our small, even loops show only the simpler field near Earth.',
+    'The wind squashes the sunny side and stretches a tail far behind Earth. The tail reaches much farther than this model can show.',
   ),
   feature(
     'Auroras',
     'Energetic particles can follow the field into the upper atmosphere. Gases glow when particles bump into them.',
-    'The green rings show where these lights often appear. Oxygen can glow green or red.',
+    'The shimmering curtains show where these lights often appear. Oxygen can glow green or red.',
   ),
 ]
 function body(
   name: string,
   kind: string,
-  km: string,
+  km: number,
   period: string,
   intro: string,
   a: string,
@@ -169,8 +172,8 @@ function body(
     detail:
       kind +
       ' · About ' +
-      km +
-      ' km across.' +
+      (km >= 100000 ? estimate('km', km, 1000) : measure('km', km)) +
+      ' across.' +
       (period ? ' One orbit takes about ' + period + '.' : ''),
   }
 }
@@ -178,7 +181,7 @@ export const bodies = [
   body(
     'Sun',
     'Star',
-    '1,400,000',
+    1400000,
     '',
     'Our star gives us light and warmth.',
     'Deep inside, hydrogen joins to make helium, releasing energy.',
@@ -187,7 +190,7 @@ export const bodies = [
   body(
     'Mercury',
     'Rocky planet',
-    '4,880',
+    4880,
     '88 Earth days',
     'The smallest planet races closest to the Sun.',
     'Space rocks left many round craters.',
@@ -196,7 +199,7 @@ export const bodies = [
   body(
     'Venus',
     'Rocky planet',
-    '12,100',
+    12100,
     '225 Earth days',
     'A thick blanket of gas traps heat on Venus.',
     'It is hotter than Mercury.',
@@ -205,7 +208,7 @@ export const bodies = [
   body(
     'Earth',
     'Rocky planet',
-    '12,740',
+    12742,
     '365¼ days',
     'Our home has oceans of liquid water.',
     'Water covers most of its surface.',
@@ -214,7 +217,7 @@ export const bodies = [
   body(
     'Mars',
     'Rocky planet',
-    '6,780',
+    6780,
     '687 Earth days',
     'Rusty minerals give Mars its red color.',
     'Ice caps sit near the poles.',
@@ -223,7 +226,7 @@ export const bodies = [
   body(
     'Jupiter',
     'Gas giant',
-    '140,000',
+    140000,
     '12 Earth years',
     'Jupiter is the largest planet.',
     'Its Great Red Spot is a huge storm.',
@@ -232,7 +235,7 @@ export const bodies = [
   body(
     'Saturn',
     'Gas giant',
-    '120,500',
+    120500,
     '29½ Earth years',
     'Bright rings circle Saturn.',
     'The rings are mostly pieces of ice.',
@@ -241,7 +244,7 @@ export const bodies = [
   body(
     'Uranus',
     'Ice giant',
-    '51,100',
+    51100,
     '84 Earth years',
     'Uranus spins almost on its side.',
     'Methane in its air absorbs red light.',
@@ -250,7 +253,7 @@ export const bodies = [
   body(
     'Neptune',
     'Ice giant',
-    '49,500',
+    49500,
     '165 Earth years',
     'Neptune is the most distant major planet.',
     'Powerful winds blow through its clouds.',
@@ -259,7 +262,7 @@ export const bodies = [
   body(
     'Pluto',
     'Dwarf planet',
-    '2,380',
+    2380,
     '248 Earth years',
     'Pluto is a small world of ice and rock.',
     'A bright area looks like a heart.',
@@ -268,7 +271,7 @@ export const bodies = [
   body(
     'Moon',
     'Earth’s natural satellite',
-    '3,480',
+    3480,
     '27 days around Earth',
     'Our nearest neighbor shines by reflecting sunlight.',
     'The Moon spins once during each orbit around Earth.',
@@ -366,8 +369,8 @@ export const plateReadings = plates.map((p) => {
         near.name +
         ' Plate.',
       'Here the model gives a speed of about ' +
-        p.speed +
-        ' centimeters a year. The speed and direction can change across a plate.',
+        measure('rate', p.speed) +
+        '. The speed and direction can change across a plate.',
     ),
     destination: links[p.code],
   }

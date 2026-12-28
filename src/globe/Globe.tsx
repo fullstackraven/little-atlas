@@ -306,8 +306,12 @@ function Earth({
       invalidate()
     }
     const layout = { ...framing, y: framing.y + lift.current }
-    const radius = layout.r * zoom * (trip?.mode === 'field' ? 0.49 : 1)
-    mesh.position.set(layout.x, layout.y, 0)
+    const radius = layout.r * zoom * (trip?.mode === 'field' ? 0.29 : 1)
+    mesh.position.set(
+      layout.x - (trip?.mode === 'field' ? layout.r * 0.19 : 0),
+      layout.y,
+      0,
+    )
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     if (appearance.update(mesh, dt, reduced)) invalidate()

@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { Text, UnitContext } from './Measure'
+import { formatText } from '../units'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Volume2, Square, X } from 'lucide-react'
 import { Narrator } from '../globe/speech'
 import type { Entry } from './knowledge'
 export const voice = new Narrator()
 export function Listen({ lines }: { lines: string[] }) {
+  const units = useContext(UnitContext)
   const [state, set] = useState<'play' | 'stop' | 'missing'>('play')
   useEffect(() => () => voice.stop(), [])
   return (
@@ -17,8 +20,9 @@ export function Listen({ lines }: { lines: string[] }) {
             return
           }
           set('stop')
-          voice.read(lines.filter(Boolean), (ok) =>
-            set(ok ? 'play' : 'missing'),
+          voice.read(
+            lines.filter(Boolean).map((line) => formatText(line, units)),
+            (ok) => set(ok ? 'play' : 'missing'),
           )
         }}
       >
@@ -83,10 +87,16 @@ export function InfoCard({
         <Flag entry={entry} />
         <strong>{entry.category}</strong>
         <h2 id="title">{entry.name}</h2>
-        {entry.intro && <p>{entry.intro}</p>}
+        {entry.intro && (
+          <p>
+            <Text>{entry.intro}</Text>
+          </p>
+        )}
         <ul>
           {entry.facts.map((f) => (
-            <li key={f}>{f}</li>
+            <li key={f}>
+              <Text>{f}</Text>
+            </li>
           ))}
         </ul>
         <Listen lines={[entry.name, entry.intro, ...entry.facts]} />

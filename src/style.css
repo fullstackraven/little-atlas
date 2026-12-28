@@ -747,9 +747,13 @@ main:not(.explore)::before {
   content: '';
   position: fixed;
   inset: 0 0 auto;
-  height: calc(var(--top) + 36px);
+  height: calc(var(--top) + 24px);
   pointer-events: none;
   z-index: 1;
-  background: linear-gradient(var(--book) var(--top), transparent);
+  background: linear-gradient(
+    var(--book),
+    color-mix(in srgb, var(--book) 88%, transparent) 38%,
+    transparent
+  );
   opacity: var(--fade, 0);
 }

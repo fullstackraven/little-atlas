@@ -1,3 +1,4 @@
+import { Text } from './Measure'
 import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { anchor, type Sample } from '../globe/section'
@@ -44,21 +45,26 @@ export function LayerPanel({
             lines={[
               layer.name,
               layer.intro,
-              layer.size.replaceAll('km', 'kilometers').replaceAll('–', ' to '),
-              'Estimated temperature. ' +
-                layer.heat
-                  .replace('°C', 'degrees Celsius')
-                  .replace('–', ' to '),
+              layer.size,
+              'Estimated temperature. ' + layer.heat,
               ...layer.facts,
             ]}
           />
-          <p>{layer.intro}</p>
           <p>
-            <b>{layer.size}</b>
+            <Text>{layer.intro}</Text>
           </p>
-          <p>Estimated temperature · {layer.heat}</p>
+          <p>
+            <b>
+              <Text>{layer.size}</Text>
+            </b>
+          </p>
+          <p>
+            Estimated temperature · <Text>{layer.heat}</Text>
+          </p>
           {layer.facts.map((f) => (
-            <p key={f}>{f}</p>
+            <p key={f}>
+              <Text>{f}</Text>
+            </p>
           ))}
         </div>
       ) : (

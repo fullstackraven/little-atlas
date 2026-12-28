@@ -1,3 +1,4 @@
+import { UnitContext } from './atlas/Measure'
 import { useViewport } from './viewport'
 import { lessons } from './atlas/science'
 import { inside } from './atlas/geology'
@@ -40,7 +41,7 @@ const tabs = [
 ] as const
 
 type Toggle = (
-  key: Exclude<keyof Preferences, 'mode' | 'style' | 'overlay'>,
+  key: Exclude<keyof Preferences, 'units' | 'mode' | 'style' | 'overlay'>,
 ) => void
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
@@ -109,10 +110,12 @@ function Secondary({
   prefs,
   toggle,
   choose,
+  units,
   overlay,
 }: Options & {
   enter: (trip: Trip) => void
   overlay: (key: Overlay) => void
+  units: (key: Preferences['units']) => void
   choose: (mode: Mode) => void
   page: Page
   go: (p: Page) => void
@@ -147,6 +150,27 @@ function Secondary({
                   name="labels"
                   checked={prefs.mode === mode}
                   onChange={() => choose(mode)}
+                />
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Measurement units</legend>
+            {(['us', 'metric'] as const).map((key) => (
+              <label className="row" key={key}>
+                <span>
+                  {key === 'us' ? 'US customary' : 'Metric'}
+                  <small>
+                    {key === 'us'
+                      ? 'Feet, miles and Fahrenheit'
+                      : 'Meters, kilometers and Celsius'}
+                  </small>
+                </span>
+                <input
+                  type="radio"
+                  name="units"
+                  checked={prefs.units === key}
+                  onChange={() => units(key)}
                 />
               </label>
             ))}
@@ -353,7 +377,7 @@ function App() {
     if (reset) travel(undefined)
   }, [])
   const explore = page === 'Explore'
-  useViewport(explore)
+  useViewport(explore, page + id)
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -378,7 +402,7 @@ function App() {
     set({ ...saved, [k]: !saved[k] })
   }
   return (
-    <>
+    <UnitContext.Provider value={saved.units}>
       <main
         className={
           explore
@@ -440,6 +464,7 @@ function App() {
               travel(undefined)
               set({ ...saved, overlay: key })
             }}
+            units={(units) => set({ ...saved, units })}
             choose={(mode) => set({ ...saved, mode })}
           />
         )}
@@ -456,7 +481,7 @@ function App() {
           </button>
         ))}
       </nav>
-    </>
+    </UnitContext.Provider>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
