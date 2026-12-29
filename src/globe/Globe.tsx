@@ -117,6 +117,7 @@ type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
   exhibit: Exhibit
   sample?: Sample
   pickLayer: (sample: Sample) => void
+  discoveryCard: boolean
   arrive: (place: Destination | Entry) => void
   contextHit?: (x: number, y: number, p?: Vector3) => (() => void) | undefined
   failed: (previous: StyleId) => void
@@ -133,6 +134,7 @@ function Earth({
   trip,
   sample,
   pickLayer,
+  discoveryCard,
   arrive,
   contextHit,
   failed,
@@ -338,8 +340,8 @@ function Earth({
     const side =
       size.width >= 960 || (size.height <= 540 && size.width > size.height)
     const target =
-      trip?.destination && !side
-        ? Math.max(0, size.height * 0.2 - framing.y)
+      (trip?.destination || discoveryCard) && !side
+        ? Math.max(0, size.height * (discoveryCard ? 0.23 : 0.2) - framing.y)
         : 0
     const diff = target - lift.current
     if (reduced || Math.abs(diff) < 0.1) lift.current = target
@@ -708,6 +710,10 @@ function View({
     arrive(entry)
     if (prefs.speak) void narrator.identify(geography(entry.id))
   }
+  function selectMarker(place: Destination) {
+    input.current?.focusMarker(place)
+    arrive(place)
+  }
   function contextHit(x: number, y: number, point?: Vector3) {
     const surface = host.current
     if (!surface || !context || context === 'halves') return
@@ -727,7 +733,7 @@ function View({
         ]
       })
       const hits = markerHits(points, px, py)
-      if (hits.length === 1) return () => arrive(hits[0])
+      if (hits.length === 1) return () => selectMarker(hits[0])
       if (hits.length)
         return () => {
           narrator.stop()
@@ -823,6 +829,7 @@ function View({
                 sample,
                 pickLayer,
                 prefs: card ? { ...prefs, auto: false } : prefs,
+                discoveryCard: context === 'discovery' && !!card,
                 arrive,
                 host,
                 input,
@@ -863,7 +870,7 @@ function View({
               aria-label={p.name}
               aria-pressed={card === p}
               onClick={(e) => {
-                if (e.detail === 0) arrive(p)
+                if (e.detail === 0) selectMarker(p)
               }}
             />
           ))}
@@ -928,7 +935,7 @@ function View({
           change={switchGuide}
           started={started}
           nearby={nearby}
-          choose={arrive}
+          choose={selectMarker}
         />
       )}
       {active && exhibit.mode && (
@@ -969,7 +976,14 @@ function View({
       {active &&
         card &&
         ('gallery' in card ? (
-          <Arrival key={card.id} place={card} close={() => open(undefined)} />
+          <Arrival
+            key={card.id}
+            place={card}
+            close={() => {
+              if (context === 'discovery') input.current?.cancelVisit()
+              open(undefined)
+            }}
+          />
         ) : (
           <InfoCard entry={card} close={() => open(undefined)} />
         ))}

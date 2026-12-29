@@ -2,6 +2,7 @@ import { isTemporary } from '../atlas/context.ts'
 import { turnVolcano } from './volcanoFlight.ts'
 import { SolarView, overviewLimit, focusLimit } from './solarView.ts'
 import { Flight, orientation } from './travel.ts'
+import type { Target } from '../atlas/knowledge.ts'
 import type { Trip } from '../atlas/topics'
 import { Euler, Mesh, Quaternion, Vector2, Vector3, type Camera } from 'three'
 import { pick, isTap, rad } from './math.ts'
@@ -232,7 +233,7 @@ export function controls(
       panning = space() && (e.button !== 0 || e.shiftKey)
       suppressTap =
         panning ||
-        !!flight ||
+        (!!flight && current?.context !== 'discovery') ||
         !!goal ||
         (!space() && (speed.length() > 0.02 || Math.abs(target - zoom) > 0.01))
       // Delay commitment until a possible second tap has finished.
@@ -324,10 +325,20 @@ export function controls(
       !suppressTap &&
       isTap(start.distanceTo(end), pinch, e.timeStamp - began)
     ) {
-      const p = space()
-        ? undefined
-        : pick(end.x, end.y, el.getBoundingClientRect(), camera, earth)
-      if (pending && end.distanceTo(lastPoint) < 30) {
+      const rect = el.getBoundingClientRect()
+      const p = space() ? undefined : pick(end.x, end.y, rect, camera, earth)
+      const hit =
+        current?.mode || current?.context
+          ? special?.(
+              end.x - rect.left - rect.width / 2,
+              rect.top + rect.height / 2 - end.y,
+              p?.normalize(),
+            )
+          : undefined
+      if (current?.context === 'discovery' && hit) {
+        cancelTap()
+        hit()
+      } else if (pending && end.distanceTo(lastPoint) < 30) {
         cancelTap()
         if (space() || current?.mode === 'field') {
           navigate(false)
@@ -346,14 +357,9 @@ export function controls(
         }
       } else {
         if (pending) commitTap()
-        const rect = el.getBoundingClientRect()
         lastHit =
           current?.mode || current?.context
-            ? special?.(
-                end.x - rect.left - rect.width / 2,
-                rect.top + rect.height / 2 - end.y,
-                p?.normalize(),
-              )
+            ? hit
             : p
               ? () => tap(p.normalize())
               : undefined
@@ -387,6 +393,12 @@ export function controls(
       solar.reset()
       goal = orientation({ lat, lon, zoom: z })
       scale(z)
+    },
+    focusMarker(place: Target) {
+      if (current?.context !== 'discovery') return
+      cancelTap()
+      stop()
+      flight = Flight.toMarker(q, zoom, place)
     },
     cancelVisit() {
       if (flight) stop()
