@@ -672,8 +672,8 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
 })
 test('all topic and place routes resolve, with valid targets and sources', () => {
   assert.equal(topics.length, 15)
-  assert.equal(places.length, 100)
-  assert.equal(new Set(places.map((p) => p.name)).size, 100)
+  assert.equal(places.length, 113)
+  assert.equal(new Set(places.map((p) => p.name)).size, 113)
   const counts = {
     Mountains: 15,
     Rivers: 15,
@@ -682,10 +682,11 @@ test('all topic and place routes resolve, with valid targets and sources', () =>
     'Natural wonders': 16,
     'Remote places': 14,
     Forests: 14,
+    'Cities of the World': 13,
   }
-  assert.equal(markersFor('').length, 100)
+  assert.equal(markersFor(categories).length, 113)
   for (const [category, count] of Object.entries(counts)) {
-    const markers = markersFor(category)
+    const markers = markersFor([category])
     assert.equal(markers.length, count)
     for (const { place, index } of markers) {
       assert.equal(place.category, category)
@@ -1760,4 +1761,56 @@ test('local dates advance once across leap day, midnight, year and clock changes
     if (before === undefined) delete process.env.TZ
     else process.env.TZ = before
   }
+})
+
+import { humanCategory } from '../src/atlas/human.ts'
+import { arrivalReading, destination } from '../src/narration/ids.ts'
+
+test('human geography uses paired 2025 urban estimates and a seasonal station', () => {
+  const profiles = markersFor([humanCategory]).map(({ place }) => place)
+  const groups = new Map()
+  for (const place of profiles) {
+    const p = place.profile
+    assert.equal(place.gallery.length, 3)
+    assert.ok(place.facts.length >= 4 && p.history && p.life)
+    assert.ok(
+      p.references.every((r) => r.claims && r.title && r.publisher && r.year),
+    )
+    assert.equal(place.zoom, maxZoom)
+    const full = entries[destination(place.id)],
+      short = entries[arrivalReading(place.id)]
+    assert.ok(full && short && full !== short)
+    if (p.kind === 'station') {
+      assert.equal(place.id, 'mcmurdo-station')
+      assert.equal(p.continent, 'Antarctica')
+      assert.ok(!('rank' in p) && !('population' in p))
+      for (const pair of [short, full]) {
+        assert.match(clips[pair[0]], /about zero degrees Fahrenheit/)
+        assert.match(clips[pair[1]], /minus eighteen degrees Celsius/)
+      }
+    } else {
+      assert.equal(p.year, 2025)
+      assert.equal(p.definition, 'Degree of Urbanisation')
+      assert.ok(Number.isInteger(p.population) && p.population > 0)
+      assert.ok(clips[short].includes('million people'))
+      if (!groups.has(p.continent)) groups.set(p.continent, [])
+      groups.get(p.continent).push(p)
+    }
+  }
+  assert.equal(groups.size, 6)
+  for (const group of groups.values()) {
+    assert.deepEqual(
+      group.map((c) => c.rank),
+      [1, 2],
+    )
+    assert.ok(group[0].population > group[1].population)
+  }
+})
+test('combining filters retains registry indices and excludes hidden places', () => {
+  const natural = categories.filter((c) => c !== humanCategory)
+  assert.equal(markersFor(natural).length, 100)
+  const combined = markersFor(['Rivers', humanCategory])
+  assert.equal(combined.length, 28)
+  assert.ok(combined.every(({ index, place }) => places[index] === place))
+  assert.deepEqual(markersFor([]), [])
 })

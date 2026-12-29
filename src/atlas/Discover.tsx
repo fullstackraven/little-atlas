@@ -1,3 +1,5 @@
+import { Gallery } from './Arrival'
+import { sizeText, definition } from './human'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { localDay, rotation } from './daily'
 import { discovery } from './context'
@@ -180,13 +182,28 @@ export function Discover(props: Props) {
   const [offsets] = useState(() => new Map<string, number>())
   const place = places.find((p) => p.id === id)
   if (!place) return <Library {...props} offsets={offsets} />
+  const profile = place.profile
   return (
     <section className="reader">
       <Back name="Discover" open={open} />
-      <Postcard place={place} />
+      {profile ? (
+        <Gallery photos={place.gallery} />
+      ) : (
+        <Postcard place={place} />
+      )}
       <div className="copy">
         <div className="eyebrow">{place.region}</div>
         <h1 tabIndex={-1}>{place.name}</h1>
+        {profile && (
+          <div className="profile">
+            <b>{sizeText(profile)}</b>
+            {definition(profile)}
+            <small>
+              {Math.abs(place.lat).toFixed(2)}° {place.lat < 0 ? 'S' : 'N'} ·{' '}
+              {Math.abs(place.lon).toFixed(2)}° {place.lon < 0 ? 'W' : 'E'}
+            </small>
+          </div>
+        )}
         <p>
           <Text>{place.intro}</Text>
         </p>
@@ -196,6 +213,15 @@ export function Discover(props: Props) {
           </Visit>
           <Listen id={destination(place.id)} />
         </div>
+        {profile && (
+          <>
+            <h2>How it began</h2>
+            <p>{profile.history}</p>
+            <h2>Everyday life</h2>
+            <p>{profile.life}</p>
+            <h2>Did you know?</h2>
+          </>
+        )}
         {place.facts.map((f) => (
           <div className="chapter" key={f}>
             <Text>{f}</Text>
@@ -206,6 +232,33 @@ export function Discover(props: Props) {
             The globe shows the region. A pin marks one spot when labels are on.
           </small>
         </p>
+        {profile && (
+          <details className="references">
+            <summary>Sources and photo credits</summary>
+            {profile.references.map((r) => (
+              <div key={r.url}>
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  {r.title} · {r.publisher} ({r.year})
+                </a>
+                {r.claims}
+              </div>
+            ))}
+            <small>
+              Years indicate the data edition or reference year. Photos resized
+              to WebP under their original licenses.
+            </small>
+            {place.gallery.map((p) => (
+              <div key={p.file}>
+                <a href={p.source} target="_blank" rel="noreferrer">
+                  {p.title} · {p.credit}
+                </a>
+                <a href={p.licenseUrl} target="_blank" rel="noreferrer">
+                  {p.license}
+                </a>
+              </div>
+            ))}
+          </details>
+        )}
       </div>
     </section>
   )

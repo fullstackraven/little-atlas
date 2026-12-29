@@ -196,3 +196,68 @@ button.place {
 button.place[hidden] {
   display: none;
 }
+
+.discovery-dot[data-human='true']::before {
+  background: #a5eaff;
+  border-color: #edfcff;
+  box-shadow:
+    0 0 0 2px #123e62cc,
+    0 0 8px #65c9f0;
+}
+.discovery-dot[data-human='true']::after {
+  border-color: #65c9f0ba;
+}
+.discovery-dot[data-human='true'][aria-pressed='true']::before {
+  background: #65c9f0;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+.combine {
+  margin: 0 16px;
+  flex: none;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 800;
+}
+.combine summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.combine div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+}
+.combine label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.combine input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--green);
+}
+.marker-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 6px 16px 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.marker-key span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffbf42;
+  border: 1px solid #59381299;
+  margin-right: 5px;
+}
+.marker-key span + span::before {
+  background: #a5eaff;
+  border-color: #226689;
+}

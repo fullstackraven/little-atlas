@@ -2,6 +2,7 @@ import type { Mode } from '../atlas/science.ts'
 export const geography = (id: string) => 'geo.' + id
 export const lesson = (id: string) => 'learn.' + id
 export const destination = (id: string) => 'discover.' + id
+export const arrivalReading = (id: string) => destination(id) + '.arrival'
 export const passage = (id: string) => id + '.read'
 const modelIds = {
   volcano: [

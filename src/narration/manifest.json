@@ -1002,6 +1002,38 @@
   "discover.monteverde": "e8ee452a325d994108fc",
   "discover.valdivian": "6185a9317f92ba796c2d",
   "discover.bialowieza": "95c31879988e51943b9d",
+  "discover.mexico-city.arrival": "202446759d284301eb1a",
+  "discover.mexico-city": "adcf32138c8a1fced444",
+  "discover.new-york.arrival": "e3ea1a5678e53a6e109e",
+  "discover.new-york": "9f23e9b118c3962897e0",
+  "discover.sao-paulo.arrival": "e6dc46d0440abcf2e2f2",
+  "discover.sao-paulo": "1f0a6fa965f8fcd85e45",
+  "discover.buenos-aires.arrival": "1ea36a4766f10b4d477d",
+  "discover.buenos-aires": "d1ff3e72d7079c3b2cca",
+  "discover.moscow.arrival": "5fe35f33345c3b6a7caa",
+  "discover.moscow": "d078fa0573c2c66a7a56",
+  "discover.london.arrival": "ee9494819aadc88c61c4",
+  "discover.london": "a799d71f327296433422",
+  "discover.cairo.arrival": "69a84b344875a218783f",
+  "discover.cairo": "5ae535d875306ce0755e",
+  "discover.lagos.arrival": "688b86ac811a311a13ad",
+  "discover.lagos": "c99d97393413e7a72446",
+  "discover.jakarta.arrival": "4322e9ed538e5d947afb",
+  "discover.jakarta": "05871b95906d6438255a",
+  "discover.dhaka.arrival": "0a5c20c2c4c9457046d1",
+  "discover.dhaka": "0cabb83daff94981c5b4",
+  "discover.sydney.arrival": "b21b4e5da2e594287a09",
+  "discover.sydney": "aafe4f0878bfae66f3a5",
+  "discover.melbourne.arrival": "a2cf74b5f0952d231859",
+  "discover.melbourne": "638dfca043e9ee5f05b3",
+  "discover.mcmurdo-station.arrival": [
+    "d2888fa4444d2339e562",
+    "6a8d8e5f114766c72568"
+  ],
+  "discover.mcmurdo-station": [
+    "e906a3e1ce549d226bc9",
+    "f1f1518889493734e168"
+  ],
   "learn.planet": [
     "c4e99401162e6c2e1e90",
     "52737be202be122891d8"

@@ -1,7 +1,7 @@
 import { lesson } from '../narration/ids'
 import { Text } from './Measure'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
-import { Fragment } from 'react'
+import { Fragment, useRef, useLayoutEffect } from 'react'
 import { actions } from './science'
 import { topics, type Trip } from './topics'
 import { Art, Sunlight } from './Art'
@@ -51,13 +51,27 @@ export function Learn({ id, open, visit }: BookProps) {
     inside: 'How Earth works',
     solar: 'Beyond our planet',
   }
-  const ordered = [
-    topics[0],
-    ...topics.filter(
-      (t) => !t.trip.interior && !t.trip.mode && t.id !== 'planet',
-    ),
-    ...topics.filter((t) => t.trip.interior || t.trip.mode),
-  ]
+  const row = useRef<HTMLDivElement>(null)
+  const offset = useRef(0)
+  useLayoutEffect(() => {
+    if (row.current) row.current.scrollLeft = offset.current
+  }, [id])
+  const world = topics.filter(
+    (t) => !t.trip.interior && !t.trip.mode && t.id !== 'planet',
+  )
+  const models = topics.filter((t) => t.trip.interior || t.trip.mode)
+  function tile(t: (typeof topics)[number]) {
+    return (
+      <button key={t.id} className={'tile ' + t.id} onClick={() => open(t.id)}>
+        <Art id={t.id} />
+        <span>
+          <b>{t.title}</b>
+          <small>{t.summary}</small>
+        </span>
+        <ChevronRight size={21} />
+      </button>
+    )
+  }
   const topic = topics.find((t) => t.id === id)
   if (!topic)
     return (
@@ -65,17 +79,24 @@ export function Learn({ id, open, visit }: BookProps) {
         <h1>Let’s learn.</h1>
         <p>Big ideas about our incredible little planet.</p>
         <div className="shelf">
-          {ordered.map((t) => (
+          {tile(topics[0])}
+          <h2 id="world-lessons">{groups.continents}</h2>
+          <div
+            className="gallery world-lessons"
+            role="group"
+            aria-labelledby="world-lessons"
+            data-rows="2"
+            ref={row}
+            onScroll={(e) => {
+              offset.current = e.currentTarget.scrollLeft
+            }}
+          >
+            {world.map(tile)}
+          </div>
+          {models.map((t) => (
             <Fragment key={t.id}>
               {groups[t.id] && <h2>{groups[t.id]}</h2>}
-              <button className={'tile ' + t.id} onClick={() => open(t.id)}>
-                <Art id={t.id} />
-                <span>
-                  <b>{t.title}</b>
-                  <small>{t.summary}</small>
-                </span>
-                <ChevronRight size={21} />
-              </button>
+              {tile(t)}
             </Fragment>
           ))}
         </div>

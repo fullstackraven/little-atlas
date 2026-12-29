@@ -84,7 +84,7 @@ button.pin[hidden],
 .slide img[data-fit='contain'] {
   object-fit: contain;
 }
-.arrival figcaption {
+.destination-gallery figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -95,7 +95,7 @@ button.pin[hidden],
   font-weight: 750;
   margin: 6px 0 12px;
 }
-.arrival figcaption button {
+.destination-gallery figcaption button {
   border-radius: 50%;
   background: #e5ecde;
   color: var(--green);

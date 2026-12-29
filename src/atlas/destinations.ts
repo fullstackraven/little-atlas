@@ -1,3 +1,4 @@
+import { humanPlaces, type Profile } from './human.ts'
 import { estimate, measure } from '../units.ts'
 import { world, type Entry } from './knowledge.ts'
 import photos from './photos.json' with { type: 'json' }
@@ -13,7 +14,11 @@ export type Photograph = {
   license: string
   licenseUrl: string
 }
-export type Destination = Entry & { gallery: Photograph[]; postcard?: string }
+export type Destination = Entry & {
+  gallery: Photograph[]
+  postcard?: string
+  profile?: Profile
+}
 const mountains = 'Mountains',
   rivers = 'Rivers',
   lakes = 'Lakes',
@@ -1645,7 +1650,10 @@ const additions: Entry[] = [
 
 export const places: Destination[] = [
   ...entries,
-  ...additions.map((e) => ({ ...e, postcard: 'postcards/' + e.id + '.svg' })),
+  ...[...additions, ...humanPlaces].map((e) => ({
+    ...e,
+    postcard: 'postcards/' + e.id + '.svg',
+  })),
 ].map((entry) => ({
   ...entry,
   gallery: photos[entry.id as keyof typeof photos],
