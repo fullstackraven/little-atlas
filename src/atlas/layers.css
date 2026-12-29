@@ -127,6 +127,7 @@
   }
 }
 
+.arrival,
 .strata,
 .model-info {
   transition:
@@ -168,6 +169,7 @@
   padding: 0 16px;
   font-weight: 800;
 }
+.arrival[inert],
 .strata[inert],
 .model-info.round[inert] {
   pointer-events: none;
@@ -179,7 +181,7 @@
 .model-info.round[inert] {
   transform: translate(-10px, -6px) scale(0.83);
 }
-[data-reduced='true'] :is(.strata, .model-info.round) {
+[data-reduced='true'] :is(.arrival, .strata, .model-info.round) {
   transition: none;
 }
 @media (orientation: landscape) and (max-height: 540px) {

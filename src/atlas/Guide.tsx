@@ -39,30 +39,6 @@ export function Guide({
 }) {
   if (!trip.context) return null
   const discovery = trip.context === 'discovery'
-  const selector = discovery && (
-    <select
-      aria-label="Filter destinations"
-      value={
-        selectedCategories.length === categories.length
-          ? ''
-          : selectedCategories.length === 1
-            ? selectedCategories[0]
-            : 'mixed'
-      }
-      onChange={(e) => filter(e.target.value ? [e.target.value] : categories)}
-    >
-      <option value="">All places</option>
-      {selectedCategories.length !== 1 &&
-        selectedCategories.length !== categories.length && (
-          <option disabled value="mixed">
-            {selectedCategories.length} categories
-          </option>
-        )}
-      {categories.map((c) => (
-        <option key={c}>{c}</option>
-      ))}
-    </select>
-  )
   if (discovery && !reading)
     return (
       <ModelCard
@@ -71,10 +47,21 @@ export function Guide({
         exit={exit}
         exitLabel="Exit Discovery"
       >
-        <div className="discovery-filter">{selector}</div>
-        <details className="combine">
-          <summary>Combine categories</summary>
-          <div>
+        <div className="discovery-body">
+          {nearby.length > 0 && (
+            <div className="nearby">
+              {nearby.map((p) => (
+                <button key={p.id} onClick={() => choose(p)}>
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div
+            className="discovery-filter"
+            role="group"
+            aria-label="Destination categories"
+          >
             {categories.map((c) => (
               <label key={c}>
                 <input
@@ -92,26 +79,12 @@ export function Guide({
               </label>
             ))}
           </div>
-        </details>
-        <div className="marker-key">
-          <span>Natural geography</span>
-          <span>Cities and research stations</span>
-        </div>
-        {nearby.length ? (
-          <div className="nearby">
-            {nearby.map((p) => (
-              <button key={p.id} onClick={() => choose(p)}>
-                {p.name}
-              </button>
-            ))}
+          <div className="marker-key">
+            <span>Natural geography</span>
+            <span>Cities and research stations</span>
           </div>
-        ) : !selectedCategories.length ? (
-          <small>Choose a category or select All places.</small>
-        ) : (
-          !started && (
-            <small>Spin Earth and tap a glowing dot to discover a place.</small>
-          )
-        )}
+          <small>Spin Earth and tap a glowing dot to discover a place.</small>
+        </div>
       </ModelCard>
     )
   const half =
@@ -132,7 +105,7 @@ export function Guide({
             ))}
           </select>
         ) : (
-          selector || <strong>{titles[trip.context]}</strong>
+          <strong>{titles[trip.context]}</strong>
         )}
         <button onClick={exit}>
           <X size={16} />
@@ -145,6 +118,7 @@ export function Guide({
           {half.text}
         </div>
       ) : (
+        !discovery &&
         !started && (
           <small>
             {trip.context === 'land'

@@ -681,8 +681,15 @@ function View({
   const onNavigate = useCallback(
     (reset: boolean) => {
       if (reset) narrator.stop()
+      if (context === 'discovery' && !reset) {
+        // Leave any arrival mounted so its reading and camera framing survive.
+        setCollapsed(true)
+        setNearby(noChoices)
+        return
+      }
       open(undefined)
       if (context) {
+        if (context === 'discovery') setCollapsed(false)
         begin(true)
         setNearby(noChoices)
         return
@@ -736,6 +743,7 @@ function View({
     if (prefs.speak) void narrator.identify(geography(entry.id))
   }
   function selectMarker(place: Destination) {
+    setCollapsed(false)
     input.current?.focusMarker(place)
     arrive(place)
   }
@@ -815,7 +823,7 @@ function View({
   useEffect(() => {
     exhibit.aim.current = (lat, lon, zoom) => input.current?.aim(lat, lon, zoom)
   }, [exhibit.aim])
-  const send = (key: string) => input.current?.command(key)
+  const send = (key: string) => input.current?.command(key, true)
   return (
     <div className="scene" inert={!active} aria-hidden={!active}>
       <div
@@ -970,7 +978,7 @@ function View({
           nearby={nearby}
           card={modelCard}
           selectedCategories={selectedCategories}
-          reading={!!card}
+          reading={!!card && !collapsed}
           filter={(next) => {
             input.current?.cancelTap()
             setNearby(noChoices)
@@ -1025,6 +1033,7 @@ function View({
         ('gallery' in card ? (
           <Arrival
             key={card.id}
+            collapsed={context === 'discovery' && collapsed}
             place={card}
             close={() => {
               if (context === 'discovery') input.current?.cancelVisit()

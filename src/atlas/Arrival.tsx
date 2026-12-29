@@ -89,9 +89,11 @@ export function Gallery({ photos }: { photos: Photograph[] }) {
 
 export function Arrival({
   place,
+  collapsed,
   close,
 }: {
   place: Destination
+  collapsed?: boolean
   close: () => void
 }) {
   const dismiss = useRef<HTMLButtonElement>(null)
@@ -101,6 +103,7 @@ export function Arrival({
   return (
     <aside
       className="arrival"
+      inert={collapsed}
       aria-labelledby="arrival-title"
       onKeyDown={(e) => {
         if (e.key === 'Escape') close()
