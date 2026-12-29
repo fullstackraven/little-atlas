@@ -372,7 +372,7 @@ function Secondary({
           <details>
             <summary>Photography credits</summary>
             <p>
-              From Wikimedia Commons. Photos are resized and converted to WebP.
+              Photos from Wikimedia Commons are resized and converted to WebP.
               Framing varies by screen. Each adaptation keeps its original
               license.
             </p>
@@ -385,9 +385,17 @@ function Secondary({
                       {photo.title}
                     </a>{' '}
                     · {photo.location} · {photo.credit} ·{' '}
-                    <a href={photo.licenseUrl} target="_blank" rel="noreferrer">
-                      {photo.license}
-                    </a>
+                    {photo.licenseUrl ? (
+                      <a
+                        href={photo.licenseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {photo.license}
+                      </a>
+                    ) : (
+                      photo.license
+                    )}
                   </p>
                 ))}
               </div>
@@ -408,6 +416,15 @@ function Secondary({
                 >
                   {place.name}
                 </a>
+                {place.sources.slice(1).map((url) => (
+                  <span key={url}>
+                    {' '}
+                    ·{' '}
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {new URL(url).hostname.replace(/^www\./, '')}
+                    </a>
+                  </span>
+                ))}
               </p>
             ))}
           </details>
@@ -602,7 +619,7 @@ function App() {
         ) : page === 'Learn' ? (
           <Learn key={id} {...{ id, open, visit }} />
         ) : page === 'Discover' ? (
-          <Discover key={id} {...{ id, open, visit }} />
+          <Discover {...{ id, open, visit }} />
         ) : (
           <Secondary
             {...{ page, go, toggle }}

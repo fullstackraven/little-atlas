@@ -600,5 +600,1006 @@
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
     }
+  ],
+  "kilimanjaro": [
+    {
+      "file": "photography/field/kilimanjaro-1ff9368936.webp",
+      "location": "Amboseli National Park, Kenya, looking toward Tanzania",
+      "caption": "Kilimanjaro from Amboseli",
+      "alt": "Clouds cling to the snowy top above a grassy plain.",
+      "credit": "Sergey Pesterev",
+      "source": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+      "title": "Kilimanjaro from Amboseli.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "fuji": [
+    {
+      "file": "photography/field/fuji-8e1ffe5c49.webp",
+      "location": "Mount Fuji · Japan, Asia",
+      "caption": "The cone of Mount Fuji",
+      "alt": "A white cap sits on almost matching slopes.",
+      "credit": "Suicasmo",
+      "source": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg",
+      "title": "View of Mount Fuji from Ōwakudani 20211202.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "denali": [
+    {
+      "file": "photography/field/denali-6e0a86bcca.webp",
+      "location": "Denali · Alaska, North America",
+      "caption": "Denali beyond Wonder Lake",
+      "alt": "Snowy peaks appear twice, above the shore and reflected in the lake.",
+      "credit": "Denali National Park and Preserve",
+      "source": "https://commons.wikimedia.org/wiki/File:Wonder_Lake_and_Denali.jpg",
+      "title": "Wonder Lake and Denali.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "appalachians": [
+    {
+      "file": "photography/field/appalachians-a5574fd612.webp",
+      "location": "Appalachian Mountains · Eastern North America",
+      "caption": "Blue Ridge Parkway",
+      "alt": "Rounded ridges fade into the sunset beyond a leafy slope.",
+      "credit": "J Guth",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_Ridge_Parkway_Sunset_(43691100).jpeg",
+      "title": "Blue Ridge Parkway Sunset (43691100).jpeg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "atlas": [
+    {
+      "file": "photography/field/atlas-a6513b86b5.webp",
+      "location": "Atlas Mountains · Northwestern Africa",
+      "caption": "Yagour Plateau in the Atlas",
+      "alt": "Rocks and pools of water dot a high meadow below snowy cliffs.",
+      "credit": "Mounir Neddi",
+      "source": "https://commons.wikimedia.org/wiki/File:Plateau_Yagour,_Agdal,_Morocco.jpg",
+      "title": "Plateau Yagour, Agdal, Morocco.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fit": "contain"
+    }
+  ],
+  "urals": [
+    {
+      "file": "photography/field/urals-2b79269932.webp",
+      "location": "Ural Mountains · Russia",
+      "caption": "The northern Urals",
+      "alt": "A trail of loose stones leads toward long bare ridges.",
+      "credit": "ugraland",
+      "source": "https://commons.wikimedia.org/wiki/File:Landscape_view_in_Circumpolar_Urals.jpg",
+      "title": "Landscape view in Circumpolar Urals.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "carpathians": [
+    {
+      "file": "photography/field/carpathians-e8b7256aa1.webp",
+      "location": "Carpathian Mountains · Central and Eastern Europe",
+      "caption": "High in the Carpathians",
+      "alt": "Jagged gray peaks rise above evergreen trees.",
+      "credit": "Jakub Krajňák",
+      "source": "https://commons.wikimedia.org/wiki/File:Morskie_Oko_in_2020.jpg",
+      "title": "Morskie Oko in 2020.jpg",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "aoraki": [
+    {
+      "file": "photography/field/aoraki-ee8d109b2f.webp",
+      "location": "Aoraki / Mount Cook · New Zealand, Oceania",
+      "caption": "Aoraki in winter",
+      "alt": "The summit towers over the ice of Hooker Glacier.",
+      "credit": "C.M. Lynch",
+      "source": "https://commons.wikimedia.org/wiki/File:Aoraki_Mount_Cook.JPG",
+      "title": "Aoraki Mount Cook.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fit": "contain"
+    }
+  ],
+  "vinson": [
+    {
+      "file": "photography/field/vinson-0b1f386190.webp",
+      "location": "Vinson Massif · Antarctica",
+      "caption": "Vinson Massif from space",
+      "alt": "Sunlit ridges cast dark shadows across Antarctic ice in this satellite view.",
+      "credit": "NASA/GSFC/MITI/ERSDAC/JAROS and the U.S./Japan ASTER Science Team",
+      "source": "https://commons.wikimedia.org/wiki/File:Vinson-Massif.jpg",
+      "title": "Vinson-Massif.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "table-mountain": [
+    {
+      "file": "photography/field/table-mountain-0bf979409c.webp",
+      "location": "Table Mountain · South Africa",
+      "caption": "Across the water from Table Mountain",
+      "alt": "A long level skyline rises behind a sandy beach.",
+      "credit": "Danie van der Merwe from Cape Town, South Africa",
+      "source": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
+      "title": "Table Mountain DanieVDM.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "zhangjiajie": [
+    {
+      "file": "photography/field/zhangjiajie-9c119a026e.webp",
+      "location": "Zhangjiajie Mountains · Hunan, China",
+      "caption": "Sandstone towers of Wulingyuan",
+      "alt": "Tree-covered stone needles disappear into mist.",
+      "credit": "chensiyuan",
+      "source": "https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+      "title": "1 tianzishan wulingyuan zhangjiajie 2012.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "colorado": [
+    {
+      "file": "photography/field/colorado-bb4fa2c133.webp",
+      "location": "Colorado River · United States and Mexico",
+      "caption": "Horseshoe Bend",
+      "alt": "A blue ribbon of water almost circles a wall of red rock.",
+      "credit": "Charles Wang",
+      "source": "https://commons.wikimedia.org/wiki/File:Horseshoe_Bend_13_February_2023.jpg",
+      "title": "Horseshoe Bend 13 February 2023.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "danube": [
+    {
+      "file": "photography/field/danube-602b5791bc.webp",
+      "location": "Danube River · Europe",
+      "caption": "The Danube at Budapest",
+      "alt": "Bridges join the two halves of a riverside city.",
+      "credit": "Visions of Domino",
+      "source": "https://commons.wikimedia.org/wiki/File:View_from_Gell%C3%A9rt_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg",
+      "title": "View from Gellért Hill to the Danube, Hungary - Budapest (28493220635).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "ganges": [
+    {
+      "file": "photography/field/ganges-0c903aac18.webp",
+      "location": "Ganges River · India and Bangladesh",
+      "caption": "The Ganges at Varanasi",
+      "alt": "Steps and buildings line a busy riverbank.",
+      "credit": "Babasteve",
+      "source": "https://commons.wikimedia.org/wiki/File:Varanasiganga.jpg",
+      "title": "Varanasiganga.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "mekong": [
+    {
+      "file": "photography/field/mekong-c35c6cc3f0.webp",
+      "location": "Mekong River · Southeast Asia",
+      "caption": "On the Mekong in Laos",
+      "alt": "A boat leaves a white trail between green hills.",
+      "credit": "Bjørn Christian Tørrissen",
+      "source": "https://commons.wikimedia.org/wiki/File:Mekong-River-Near-Luang-Prabang.jpg",
+      "title": "Mekong-River-Near-Luang-Prabang.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "congo-river": [
+    {
+      "file": "photography/field/congo-river-3dd0231476.webp",
+      "location": "Congo River · Central Africa",
+      "caption": "The Congo near Kisangani",
+      "alt": "Channels wind between long, narrow islands.",
+      "credit": "MONUSCO/Myriam Asmani",
+      "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Congo_River_near_Kisangani.jpg",
+      "title": "Aerial view of the Congo River near Kisangani.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "zambezi": [
+    {
+      "file": "photography/field/zambezi-c851d3bfb5.webp",
+      "location": "Zambezi River · Southern Africa",
+      "caption": "Zambezi delta from space",
+      "alt": "Muddy water fans out into the blue Indian Ocean.",
+      "credit": "NASA Earth Observatory",
+      "source": "https://commons.wikimedia.org/wiki/File:Zambezi_River_Delta.jpg",
+      "title": "Zambezi River Delta.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "rhine": [
+    {
+      "file": "photography/field/rhine-08f190f6df.webp",
+      "location": "Rhine River · Europe",
+      "caption": "The Rhine in Basel",
+      "alt": "A stone bridge spans green water between city streets.",
+      "credit": "Lucazzitto",
+      "source": "https://commons.wikimedia.org/wiki/File:Middle_Bridge,_Basel,_Switzerland.JPG",
+      "title": "Middle Bridge, Basel, Switzerland.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "yellow-river": [
+    {
+      "file": "photography/field/yellow-river-a96876d3ac.webp",
+      "location": "Yellow River · China",
+      "caption": "The Yellow River",
+      "alt": "Brown water curves between steep slopes.",
+      "credit": "fading",
+      "source": "https://commons.wikimedia.org/wiki/File:Yellow_River_-_panoramio.jpg",
+      "title": "Yellow River - panoramio.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "murray": [
+    {
+      "file": "photography/field/murray-eb8f609ad3.webp",
+      "location": "Murray River · Australia",
+      "caption": "At Murray Bridge",
+      "alt": "A line of trees stands beside calm blue water.",
+      "credit": "Mattinbgn",
+      "source": "https://commons.wikimedia.org/wiki/File:MurrayBridgeMurrayRiver.JPG",
+      "title": "MurrayBridgeMurrayRiver.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "yukon": [
+    {
+      "file": "photography/field/yukon-e9e23a45f2.webp",
+      "location": "Yukon River · Canada and Alaska",
+      "caption": "Canoeing the Yukon",
+      "alt": "A tiny canoe passes beneath a high bank.",
+      "credit": "U.S. Fish and Wildlife Service",
+      "source": "https://commons.wikimedia.org/wiki/File:Canoeing_the_Yukon_River.jpg",
+      "title": "Canoeing the Yukon River.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "volga": [
+    {
+      "file": "photography/field/volga-070563f0d4.webp",
+      "location": "Volga River · Russia, Europe",
+      "caption": "The Volga at Yaroslavl",
+      "alt": "Buildings and trees reflect in still water.",
+      "credit": "Alexxx1979",
+      "source": "https://commons.wikimedia.org/wiki/File:Yaroslavl._Volga_River._Cathedral_of_the_Dormition_P5212700_2200.jpg",
+      "title": "Yaroslavl. Volga River. Cathedral of the Dormition P5212700 2200.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "titicaca": [
+    {
+      "file": "photography/field/titicaca-0a66aeb544.webp",
+      "location": "Lake Titicaca · Peru and Bolivia",
+      "caption": "Lake Titicaca from Bolivia",
+      "alt": "A town hugs a curved bay below a steep hill.",
+      "credit": "EEJCC",
+      "source": "https://commons.wikimedia.org/wiki/File:Copacabana,_Bolivia_at_sunset.jpg",
+      "title": "Copacabana, Bolivia at sunset.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "dead-sea": [
+    {
+      "file": "photography/field/dead-sea-252cb9d67a.webp",
+      "location": "Dead Sea, Jordan",
+      "caption": "The shore of the Dead Sea",
+      "alt": "Sun shelters line the dry beach beside pale blue water.",
+      "credit": "لا روسا",
+      "source": "https://commons.wikimedia.org/wiki/File:Dead_Sea_beach_00.JPG",
+      "title": "Dead Sea beach 00.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "caspian": [
+    {
+      "file": "photography/field/caspian-fa8fe1c097.webp",
+      "location": "Caspian Sea · Europe and Asia",
+      "caption": "Caspian Sea from space",
+      "alt": "A long, dark body of water stands out against dry land.",
+      "credit": "Jeff Schmaltz, MODIS Rapid Response Team, NASA/GSFC",
+      "source": "https://commons.wikimedia.org/wiki/File:Caspian_Sea_from_orbit.jpg",
+      "title": "Caspian Sea from orbit.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fit": "contain"
+    }
+  ],
+  "tanganyika": [
+    {
+      "file": "photography/field/tanganyika-16449d8fca.webp",
+      "location": "Lake Tanganyika · East Africa",
+      "caption": "Lake Tanganyika in Tanzania",
+      "alt": "Clear water laps against stones below green trees.",
+      "credit": "Halidtz",
+      "source": "https://commons.wikimedia.org/wiki/File:Clear_lake_Kagongo_Ward.jpg",
+      "title": "Clear lake Kagongo Ward.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "malawi": [
+    {
+      "file": "photography/field/malawi-630698a216.webp",
+      "location": "Lake Malawi / Lake Nyasa · Southeastern Africa",
+      "caption": "Lake Malawi",
+      "alt": "A sheltered cove lies between wooded hills.",
+      "credit": "Paul venter at English Wikipedia",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Malawi00.jpg",
+      "title": "Lake Malawi00.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "crater-lake": [
+    {
+      "file": "photography/field/crater-lake-8981ecc56d.webp",
+      "location": "Crater Lake · Oregon, United States",
+      "caption": "Crater Lake from the rim",
+      "alt": "Blue water fills a bowl with steep rocky sides.",
+      "credit": "John Manard",
+      "source": "https://commons.wikimedia.org/wiki/File:Crater_Lake_National_Park_(2023).jpg",
+      "title": "Crater Lake National Park (2023).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "hillier": [
+    {
+      "file": "photography/field/hillier-893b583caf.webp",
+      "location": "Lake Hillier · Western Australia",
+      "caption": "Lake Hillier during a pink spell",
+      "alt": "A band of green separates pink water from the blue ocean.",
+      "credit": "Aussie Oc",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Hillier_2_Middle_Island_Recherche_Archipelago_NR_IV-2011.JPG",
+      "title": "Lake Hillier 2 Middle Island Recherche Archipelago NR IV-2011.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "geneva": [
+    {
+      "file": "photography/field/geneva-c2fdef3e6f.webp",
+      "location": "Lake Geneva · Switzerland and France",
+      "caption": "Lake Geneva from above",
+      "alt": "The lake curves around a built-up shore at sunset.",
+      "credit": "kallerna",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Geneva_aerial.jpg",
+      "title": "Lake Geneva aerial.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "vostok": [
+    {
+      "file": "photography/field/vostok-67941c8f37.webp",
+      "location": "Vostok Station, Antarctica",
+      "caption": "Vostok Station above the hidden lake",
+      "alt": "Research buildings stand on ice. The lake lies far below.",
+      "credit": "Todd Sowers, Lamont-Doherty Earth Observatory (LDEO), Columbia University, Palisades, New York for NOAA",
+      "source": "https://commons.wikimedia.org/wiki/File:Wostok-Station_core32.jpg",
+      "title": "Wostok-Station core32.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "toba": [
+    {
+      "file": "photography/field/toba-0c5051808c.webp",
+      "location": "Lake Toba · Sumatra, Indonesia",
+      "caption": "Looking across Lake Toba",
+      "alt": "A wide blue lake sits between green slopes.",
+      "credit": "Bisajunisa",
+      "source": "https://commons.wikimedia.org/wiki/File:Lake_Toba_and_the_surrounding_hills.jpg",
+      "title": "Lake Toba and the surrounding hills.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "eyre": [
+    {
+      "file": "photography/field/eyre-d24638c74d.webp",
+      "location": "Kati Thanda–Lake Eyre · Australia",
+      "caption": "Salt crust on Lake Eyre",
+      "alt": "A rough white plain reaches the horizon.",
+      "credit": "Phanly",
+      "source": "https://commons.wikimedia.org/wiki/File:LakeEyreSaltCrust.JPG",
+      "title": "LakeEyreSaltCrust.JPG",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  ],
+  "namib": [
+    {
+      "file": "photography/field/namib-9f9efa58f8.webp",
+      "location": "Namib Desert · Southwestern Africa",
+      "caption": "Where the Namib meets the ocean",
+      "alt": "Rows of orange dunes end at breaking waves.",
+      "credit": "Robur.q",
+      "source": "https://commons.wikimedia.org/wiki/File:Namib_desert_and_ocean.JPG",
+      "title": "Namib desert and ocean.JPG",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "kalahari": [
+    {
+      "file": "photography/field/kalahari-5468628ad3.webp",
+      "location": "Kalahari Desert · Southern Africa",
+      "caption": "The Kalahari in Namibia",
+      "alt": "Tufts of grass and scattered trees grow in red sand.",
+      "credit": "Elmar Thiel",
+      "source": "https://commons.wikimedia.org/wiki/File:Kalahari_E02_00.jpg",
+      "title": "Kalahari E02 00.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "arabian": [
+    {
+      "file": "photography/field/arabian-4717cb1242.webp",
+      "location": "Arabian Desert · Arabian Peninsula",
+      "caption": "Wind-shaped Arabian dunes",
+      "alt": "Ripples run along the face of a golden dune.",
+      "credit": "Aidas U.",
+      "source": "https://commons.wikimedia.org/wiki/File:Arabian_Desert_-_panoramio.jpg",
+      "title": "Arabian Desert - panoramio.jpg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  ],
+  "mojave": [
+    {
+      "file": "photography/field/mojave-9d33f3f747.webp",
+      "location": "Mojave Desert · Southwestern United States",
+      "caption": "A Joshua tree in the Mojave",
+      "alt": "Spiky leaves crown the branches of a desert tree.",
+      "credit": "Jarek Tuszyński / CC-BY-SA-3.0 & GDFL",
+      "source": "https://commons.wikimedia.org/wiki/File:Joshua_Tree_NP_-_Joshua_Tree_2.jpg",
+      "title": "Joshua Tree NP - Joshua Tree 2.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fit": "contain"
+    }
+  ],
+  "sonoran": [
+    {
+      "file": "photography/field/sonoran-018c1ab044.webp",
+      "location": "Sonoran Desert · United States and Mexico",
+      "caption": "Saguaros in the Sonoran Desert",
+      "alt": "Tall green cacti stand among shrubs below rocky peaks.",
+      "credit": "Joe Parks from Berkeley, CA",
+      "source": "https://commons.wikimedia.org/wiki/File:Saguaro_National_Park_-_Flickr_-_Joe_Parks.jpg",
+      "title": "Saguaro National Park - Flickr - Joe Parks.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "great-victoria": [
+    {
+      "file": "photography/field/great-victoria-73a6a4bc87.webp",
+      "location": "Great Victoria Desert · Australia",
+      "caption": "Serpentine Lakes in the Great Victoria Desert",
+      "alt": "Low scrub grows beside a bright salt basin.",
+      "credit": "Marian Deschain",
+      "source": "https://commons.wikimedia.org/wiki/File:Serpentine_Lakes.JPG",
+      "title": "Serpentine Lakes.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "antarctic-desert": [
+    {
+      "file": "photography/field/antarctic-desert-053c91f09a.webp",
+      "location": "Antarctic Desert · Antarctica",
+      "caption": "On the Antarctic Plateau",
+      "alt": "A vehicle crosses wind-sculpted snow under a clear sky.",
+      "credit": "Photo taken by Stephen Bannister",
+      "source": "https://commons.wikimedia.org/wiki/File:Plateau-surface.jpg",
+      "title": "Plateau-surface.jpg",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/"
+    }
+  ],
+  "wadi-rum": [
+    {
+      "file": "photography/field/wadi-rum-0824f3f93c.webp",
+      "location": "Wadi Rum · Jordan",
+      "caption": "Sandstone in Wadi Rum",
+      "alt": "A steep red wall rises from orange sand.",
+      "credit": "Daniel Case",
+      "source": "https://commons.wikimedia.org/wiki/File:Mountain_in_Wadi_Rum,_Jordan.jpg",
+      "title": "Mountain in Wadi Rum, Jordan.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "thar": [
+    {
+      "file": "photography/field/thar-eaac357622.webp",
+      "location": "Thar Desert · India and Pakistan",
+      "caption": "The Thar in Rajasthan",
+      "alt": "Wind has shaped soft ridges in golden sand.",
+      "credit": "sushmita balasubramani",
+      "source": "https://commons.wikimedia.org/wiki/File:Thar_desert_Rajasthan_India.jpg",
+      "title": "Thar desert Rajasthan India.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "niagara": [
+    {
+      "file": "photography/field/niagara-d30b3ba284.webp",
+      "location": "Niagara Falls · United States and Canada",
+      "caption": "Niagara Falls from above",
+      "alt": "White spray rises where water drops over a curved edge.",
+      "credit": "Saffron Blaze",
+      "source": "https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg",
+      "title": "3Falls Niagara.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "iguazu": [
+    {
+      "file": "photography/field/iguazu-480f2b23c7.webp",
+      "location": "Iguazú Falls · Argentina and Brazil",
+      "caption": "Iguazú Falls from the air",
+      "alt": "A broad brown river splits around wooded islands before dropping.",
+      "credit": "Dongmin03",
+      "source": "https://commons.wikimedia.org/wiki/File:Iguazu_Falls_aerial_view_December_25_2026.jpg",
+      "title": "Iguazu Falls aerial view December 25 2026.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "angel": [
+    {
+      "file": "photography/field/angel-240d3b25f7.webp",
+      "location": "Angel Falls · Venezuela",
+      "caption": "Angel Falls",
+      "alt": "A long white thread of water plunges down a high cliff.",
+      "credit": "Rich Childs",
+      "source": "https://commons.wikimedia.org/wiki/File:SaltoAngel1.jpg",
+      "title": "SaltoAngel1.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "fit": "contain"
+    }
+  ],
+  "yellowstone": [
+    {
+      "file": "photography/field/yellowstone-b87e9aacc9.webp",
+      "location": "Yellowstone · United States",
+      "caption": "Old Faithful in Yellowstone",
+      "alt": "A burst of steaming water rises into a blue sky.",
+      "credit": "Grahampurse",
+      "source": "https://commons.wikimedia.org/wiki/File:Old_faithful_geyser_2015.jpg",
+      "title": "Old faithful geyser 2015.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fit": "contain"
+    }
+  ],
+  "causeway": [
+    {
+      "file": "photography/field/causeway-1f578b9329.webp",
+      "location": "Giant’s Causeway · Northern Ireland",
+      "caption": "Stone columns at Giant’s Causeway",
+      "alt": "Flat rock tops fit together beside breaking waves.",
+      "credit": "Chmee2",
+      "source": "https://commons.wikimedia.org/wiki/File:Giant's_Causeway_(14).JPG",
+      "title": "Giant's Causeway (14).JPG",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  ],
+  "uyuni": [
+    {
+      "file": "photography/field/uyuni-529bc30d78.webp",
+      "location": "Salar de Uyuni · Bolivia",
+      "caption": "A shallow mirror at Uyuni",
+      "alt": "A vehicle and clouds reflect in water over the salt.",
+      "credit": "Christopher Crouzet",
+      "source": "https://commons.wikimedia.org/wiki/File:Reflection_on_the_Salar_de_Uyuni,_bolivia.jpg",
+      "title": "Reflection on the Salar de Uyuni, bolivia.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "uluru": [
+    {
+      "file": "photography/field/uluru-65b1cfb206.webp",
+      "location": "Uluru · Australia",
+      "caption": "Uluru in sunlight",
+      "alt": "Rust-red rock rises above shrubs and grasses.",
+      "credit": "Ek2030372672",
+      "source": "https://commons.wikimedia.org/wiki/File:ULURU.jpg",
+      "title": "ULURU.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "pamukkale": [
+    {
+      "file": "photography/field/pamukkale-5d7ca58ca7.webp",
+      "location": "Pamukkale · Türkiye",
+      "caption": "Mineral terraces of Pamukkale",
+      "alt": "White rims curve around shallow blue pools.",
+      "credit": "Biologg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pamukkale,_Denizli_2026_68.jpg",
+      "title": "Pamukkale, Denizli 2026 68.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "waitomo": [
+    {
+      "file": "photography/field/waitomo-c8fe2ca9c4.webp",
+      "location": "Waitomo Glowworm Caves · New Zealand",
+      "caption": "Inside the Glowworm Grotto",
+      "alt": "A guide takes a boat through the dark cave beneath tiny lights.",
+      "credit": "Michael Willison",
+      "source": "https://commons.wikimedia.org/wiki/File:Glowworm_Grotto,_Waitomo_Glowworm_Cave.jpg",
+      "title": "Glowworm Grotto, Waitomo Glowworm Cave.jpg",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+      "fit": "contain"
+    }
+  ],
+  "ha-long": [
+    {
+      "file": "photography/field/ha-long-05bb75f534.webp",
+      "location": "Ha Long Bay · Vietnam",
+      "caption": "Islands of Ha Long Bay",
+      "alt": "Steep green islands stand in turquoise water.",
+      "credit": "Taewangkorea",
+      "source": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
+      "title": "Ha Long Bay in 2019.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "etna": [
+    {
+      "file": "photography/field/etna-92f6f6ec08.webp",
+      "location": "Mount Etna · Sicily, Italy",
+      "caption": "Mount Etna above Catania",
+      "alt": "Snow streaks the dark slopes beyond the rooftops.",
+      "credit": "BenAveling",
+      "source": "https://commons.wikimedia.org/wiki/File:Mt_Etna_and_Catania1.jpg",
+      "title": "Mt Etna and Catania1.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fit": "contain"
+    }
+  ],
+  "mammoth": [
+    {
+      "file": "photography/field/mammoth-7303a33cf6.webp",
+      "location": "Mammoth Cave · Kentucky, United States",
+      "caption": "The Rotunda in Mammoth Cave",
+      "alt": "An early black-and-white photograph shows a huge underground room.",
+      "credit": "Willis Thomas Lee",
+      "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Cave_Rotunda_(USGS_Lwt02830).jpg",
+      "title": "Mammoth Cave Rotunda (USGS Lwt02830).jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  ],
+  "rapa-nui": [
+    {
+      "file": "photography/field/rapa-nui-ff6c85cf62.webp",
+      "location": "Rapa Nui / Easter Island · Southeastern Pacific Ocean",
+      "caption": "The coast of Rapa Nui",
+      "alt": "A carved stone figure stands on a grassy shore.",
+      "credit": "kallerna",
+      "source": "https://commons.wikimedia.org/wiki/File:Easter_Island_5.jpg",
+      "title": "Easter Island 5.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "socotra": [
+    {
+      "file": "photography/field/socotra-09a19af146.webp",
+      "location": "Socotra Island · Yemen, Arabian Sea",
+      "caption": "Dragon’s blood trees on Socotra",
+      "alt": "Branches spread into wide green umbrellas above thick trunks.",
+      "credit": "Rod Waddington from Kergunyah, Australia",
+      "source": "https://commons.wikimedia.org/wiki/File:Dragons_Blood_Tree,_Socotra_Island_(10941931846).jpg",
+      "title": "Dragons Blood Tree, Socotra Island (10941931846).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "svalbard": [
+    {
+      "file": "photography/field/svalbard-9cef42ffc0.webp",
+      "location": "Svalbard · Arctic Ocean",
+      "caption": "Longyearbyen on Svalbard",
+      "alt": "Colorful houses stand against the snow by the sea.",
+      "credit": "Bjørn Christian Tørrissen",
+      "source": "https://commons.wikimedia.org/wiki/File:Longyearbyen-spisshus-2022.jpg",
+      "title": "Longyearbyen-spisshus-2022.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "madagascar": [
+    {
+      "file": "photography/field/madagascar-ee19a927ad.webp",
+      "location": "Madagascar · Western Indian Ocean",
+      "caption": "Madagascar’s baobabs",
+      "alt": "Massive trunks line a dirt road.",
+      "credit": "Pat Hooper from Chicago, IL, USA",
+      "source": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",
+      "title": "Adansonia grandidieri Pat Hooper.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "tristan": [
+    {
+      "file": "photography/field/tristan-db5cf70dc8.webp",
+      "location": "Tristan da Cunha · South Atlantic Ocean",
+      "caption": "Tristan da Cunha from the sea",
+      "alt": "Steep cliffs rise behind the narrow coastal plain.",
+      "credit": "Brian Gratwicke from DC, USA",
+      "source": "https://commons.wikimedia.org/wiki/File:View_on_Tristan_da_Cunha.jpg",
+      "title": "View on Tristan da Cunha.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "fit": "contain"
+    }
+  ],
+  "kerguelen": [
+    {
+      "file": "photography/field/kerguelen-7ccf2f4be0.webp",
+      "location": "Kerguelen Islands · Southern Indian Ocean",
+      "caption": "The Kerguelen Islands",
+      "alt": "Two small figures stand below a dark mountain slope.",
+      "credit": "Dimitri Damasceno from Bruxelles, Belgium",
+      "source": "https://commons.wikimedia.org/wiki/File:Kerguelen_-_Monts_des_Deux_Fr%C3%A8res.jpg",
+      "title": "Kerguelen - Monts des Deux Frères.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "south-georgia": [
+    {
+      "file": "photography/field/south-georgia-218f69ef44.webp",
+      "location": "Fortuna Bay, South Georgia",
+      "caption": "A king penguin on South Georgia",
+      "alt": "A white-bellied penguin stands on a rocky shore at Fortuna Bay.",
+      "credit": "Godot13",
+      "source": "https://commons.wikimedia.org/wiki/File:SGI-2016-South_Georgia_(Fortuna_Bay)%E2%80%93King_penguin_(Aptenodytes_patagonicus)_04.jpg",
+      "title": "SGI-2016-South Georgia (Fortuna Bay)–King penguin (Aptenodytes patagonicus) 04.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fit": "contain"
+    }
+  ],
+  "pitcairn": [
+    {
+      "file": "photography/field/pitcairn-7cb5f7ea14.webp",
+      "location": "Pitcairn Islands · South Pacific Ocean",
+      "caption": "Pitcairn Island in the distance",
+      "alt": "A small dark island rises from open water.",
+      "credit": "wileypics",
+      "source": "https://commons.wikimedia.org/wiki/File:Pitcairn_Island_In_The_Distance.jpg",
+      "title": "Pitcairn Island In The Distance.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "nemo": [
+    {
+      "file": "nemo.svg",
+      "title": "Point Nemo and its three nearest islands",
+      "location": "South Pacific Ocean",
+      "caption": "Diagram · Equal distances to three islands",
+      "alt": "Diagram showing three equal distances across the South Pacific.",
+      "credit": "Little Atlas",
+      "source": "https://oceanservice.noaa.gov/facts/nemo.html",
+      "license": "Original illustration",
+      "licenseUrl": "",
+      "fit": "contain"
+    }
+  ],
+  "dry-valleys": [
+    {
+      "file": "photography/field/dry-valleys-64f6ecb224.webp",
+      "location": "McMurdo Dry Valleys · Antarctica",
+      "caption": "McMurdo Dry Valleys from space",
+      "alt": "Brown strips of bare ground cut between white glaciers.",
+      "credit": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team",
+      "source": "https://commons.wikimedia.org/wiki/File:Dry_Valleys,_Antarctica.jpg",
+      "title": "Dry Valleys, Antarctica.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fit": "contain"
+    }
+  ],
+  "daintree": [
+    {
+      "file": "photography/field/daintree-cac57e495d.webp",
+      "location": "Daintree Rainforest · Queensland, Australia",
+      "caption": "The Daintree canopy",
+      "alt": "Green treetops stretch toward distant hills.",
+      "credit": "Robert Linsdell from St. Andrews, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:Daintree_Rainforest,_Queensland_(483855)_(9440811465).jpg",
+      "title": "Daintree Rainforest, Queensland (483855) (9440811465).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "borneo": [
+    {
+      "file": "photography/field/borneo-3da2aee0ab.webp",
+      "location": "Borneo Rainforest · Southeast Asia",
+      "caption": "Borneo’s lowland forest",
+      "alt": "Tall trees reach above a thick leafy canopy in Danum Valley.",
+      "credit": "Mike Prince from Bangalore, India",
+      "source": "https://commons.wikimedia.org/wiki/File:Dipterocarp_Forest_at_Danum_Valley_(13997709808).jpg",
+      "title": "Dipterocarp Forest at Danum Valley (13997709808).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  ],
+  "boreal": [
+    {
+      "file": "photography/field/boreal-129965c2f4.webp",
+      "location": "Canadian Boreal Forest · Canada",
+      "caption": "Boreal forest in Quebec",
+      "alt": "A blue lake lies among dark green spruce trees.",
+      "credit": "peupleloup",
+      "source": "https://commons.wikimedia.org/wiki/File:Taiga_Landscape_in_Canada.jpg",
+      "title": "Taiga Landscape in Canada.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "taiga": [
+    {
+      "file": "photography/field/taiga-bda46d771d.webp",
+      "location": "Siberian Taiga · Russia",
+      "caption": "Autumn in the Siberian taiga",
+      "alt": "Slender trees overlook forested ridges.",
+      "credit": "Elkwiki",
+      "source": "https://commons.wikimedia.org/wiki/File:Siberian_autumn_in_taiga..JPG",
+      "title": "Siberian autumn in taiga..JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "redwoods": [
+    {
+      "file": "photography/field/redwoods-02a5f7d477.webp",
+      "location": "Redwood Forests · California, United States",
+      "caption": "Redwood National Park",
+      "alt": "Light filters between tall straight trunks onto ferns.",
+      "credit": "Michael Schweppe",
+      "source": "https://commons.wikimedia.org/wiki/File:Redwood_National_Park,_fog_in_the_forest.jpg",
+      "title": "Redwood National Park, fog in the forest.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "sequoias": [
+    {
+      "file": "photography/field/sequoias-87e1dc17d4.webp",
+      "location": "Giant Sequoia Groves · California, United States",
+      "caption": "General Sherman in Giant Forest",
+      "alt": "An enormous trunk rises above the nearby trees.",
+      "credit": "Tuxyso",
+      "source": "https://commons.wikimedia.org/wiki/File:General_Sherman_Tree_2013.jpg",
+      "title": "General Sherman Tree 2013.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fit": "contain"
+    }
+  ],
+  "black-forest": [
+    {
+      "file": "photography/field/black-forest-6160b5f439.webp",
+      "location": "Black Forest · Germany",
+      "caption": "A view over the Black Forest",
+      "alt": "Low clouds drift between wooded hills.",
+      "credit": "MWolf89",
+      "source": "https://commons.wikimedia.org/wiki/File:Blick_vom_Hohfelsen.jpg",
+      "title": "Blick vom Hohfelsen.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "bamboo": [
+    {
+      "file": "photography/field/bamboo-cc32636b52.webp",
+      "location": "Arashiyama Bamboo Grove · Kyoto, Japan",
+      "caption": "Arashiyama’s bamboo path",
+      "alt": "Tall green stems lean over a narrow walkway.",
+      "credit": "Naokijp",
+      "source": "https://commons.wikimedia.org/wiki/File:2021_Sagano_Bamboo_forest_in_Arashiyama,_Kyoto,_Japan.jpg",
+      "title": "2021 Sagano Bamboo forest in Arashiyama, Kyoto, Japan.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "sundarbans": [
+    {
+      "file": "photography/field/sundarbans-22e874d326.webp",
+      "location": "Sundarbans · India and Bangladesh",
+      "caption": "A waterway in the Sundarbans",
+      "alt": "A boat passes beneath branches arching over a channel.",
+      "credit": "Shihabur Rahman",
+      "source": "https://commons.wikimedia.org/wiki/File:Save_the_sundarbans_20.jpg",
+      "title": "Save the sundarbans 20.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "monteverde": [
+    {
+      "file": "photography/field/monteverde-0b3c47a294.webp",
+      "location": "Monteverde Cloud Forest · Costa Rica",
+      "caption": "Inside Monteverde Cloud Forest",
+      "alt": "Thick leaves surround a small opening in the canopy.",
+      "credit": "Haakon S. Krohn",
+      "source": "https://commons.wikimedia.org/wiki/File:Monteverde_bosque.jpg",
+      "title": "Monteverde bosque.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "valdivian": [
+    {
+      "file": "photography/field/valdivian-589cec43c5.webp",
+      "location": "Valdivian Rainforest · Chile and Argentina",
+      "caption": "Valdivian forest in Chile",
+      "alt": "Broad leaves crowd beneath arching branches.",
+      "credit": "Albh",
+      "source": "https://commons.wikimedia.org/wiki/File:Valdivian_temperate_rainforest.JPG",
+      "title": "Valdivian temperate rainforest.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "bialowieza": [
+    {
+      "file": "photography/field/bialowieza-0a1523b163.webp",
+      "location": "Białowieża Forest · Poland and Belarus",
+      "caption": "Białowieża woodland",
+      "alt": "Moss covers a fallen log among upright tree trunks.",
+      "credit": "Jacek Karczmarz",
+      "source": "https://commons.wikimedia.org/wiki/File:Bialowieza_National_Park_in_Poland0029.JPG",
+      "title": "Bialowieza National Park in Poland0029.JPG",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
   ]
 }

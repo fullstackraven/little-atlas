@@ -10,6 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{html,css,js,png,webp,woff2,svg,txt,bin,jpg}'],
+        // Keep the original galleries offline on install. New imagery uses
+        // content-addressed filenames and is cached only on first viewing.
+        globIgnores: ['photography/field/**'],
         cleanupOutdatedCaches: true,
         // Only the 14 standard globe names are installed with the shell.
         additionalManifestEntries: Object.entries(clips)
@@ -19,6 +22,14 @@ export default defineConfig({
             revision: null,
           })),
         runtimeCaching: [
+          {
+            urlPattern: /\/photography\/field\/[\w-]+\.webp$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'little-atlas-field-photos-v1',
+              expiration: { maxEntries: 100, purgeOnQuotaError: true },
+            },
+          },
           {
             urlPattern: /\/narration\/[0-9a-f]{20}\.mp3$/,
             handler: 'CacheFirst',

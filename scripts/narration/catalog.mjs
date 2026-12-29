@@ -73,6 +73,24 @@ export function spoken(line) {
     .replace(/([^.!?])$/, '$1.')
     .replaceAll('Washington D.C.', 'Washington, Dee See.')
 }
+const destinationNames = {
+  Kilimanjaro: 'kˌɪlɪməndʒˈɑːɹoʊ',
+  Aoraki: 'ɑːɔːɹˈɑːki',
+  Zhangjiajie: 'dʒɑːŋ dʒjɑː dʒjɛ',
+  Iguazú: 'iːɡwɑːzˈuː',
+  'Kati Thanda': 'kˈɑːti tˈɑːndə',
+  'Rapa Nui': 'ɹˈɑːpə nˈuːi',
+  Białowieża: 'bjɑːwɔːvˈjɛʒɑː',
+  Türkiye: 'tˈʊɹkiɛ',
+  Pamukkale: 'pɑːmʊkkˈɑːleɪ',
+  'Ha Long': 'hɑː lɔːŋ',
+  Socotra: 'səkˈoʊtɹə',
+  Sundarbans: 'sʌndˈɑːɹbənz',
+  Kerguelen: 'kəɹɡˈeɪlən',
+  Aṉangu: 'ˈɑːnəŋuː',
+  'Lake Eyre': 'leɪk ɛɹ',
+  Waitomo: 'wˈaɪtɔːmoʊ',
+}
 const pronunciation = {
   stratovolcano: 'stɹˌætoʊvɑːlkˈeɪnoʊ',
   conduit: 'kˈɑːnduːɪt',
@@ -97,9 +115,11 @@ function register(id, lines) {
       .filter(Boolean)
       .map((l) => spoken(formatText(l, unit)))
       .join(' ')
-    const guidance = Object.entries(pronunciation).filter(([word]) =>
-      text.includes(word),
-    )
+    const guidance = Object.entries(
+      id.startsWith('discover.')
+        ? { ...pronunciation, ...destinationNames }
+        : pronunciation,
+    ).filter(([word]) => text.includes(word))
     const key = createHash('sha256')
       .update(JSON.stringify([config, text, ...guidance]))
       .digest('hex')
@@ -141,7 +161,12 @@ for (const [mode, list] of Object.entries(readings))
   )
 for (const describe of descriptions) describe()
 for (const e of places)
-  register(destination(e.id), [e.name, e.region, e.intro, ...e.facts])
+  register(destination(e.id), [
+    e.name.replace(' / ', ', ').replace('–', ', '),
+    e.region,
+    e.intro,
+    ...e.facts,
+  ])
 for (const t of topics)
   register(lesson(t.id), [
     t.title,

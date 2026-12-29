@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { entries, clips, config } from '../scripts/narration/catalog.mjs'
 import { modelId } from '../src/narration/ids.ts'
 import {
@@ -627,6 +628,7 @@ test('replacing the sphere with the angular mesh preserves the zoomed center pic
 import { world, countries, sources, entryFor } from '../src/atlas/knowledge.ts'
 import { concepts } from '../src/atlas/concepts.ts'
 import { topics } from '../src/atlas/topics.ts'
+import { markersFor } from '../src/atlas/context.ts'
 import { places } from '../src/atlas/destinations.ts'
 import { route } from '../src/atlas/routes.ts'
 import { Flight, orientation } from '../src/globe/travel.ts'
@@ -665,7 +667,26 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
 })
 test('all topic and place routes resolve, with valid targets and sources', () => {
   assert.equal(topics.length, 15)
-  assert.equal(places.length, 24)
+  assert.equal(places.length, 100)
+  assert.equal(new Set(places.map((p) => p.name)).size, 100)
+  const counts = {
+    Mountains: 15,
+    Rivers: 15,
+    Lakes: 14,
+    Deserts: 12,
+    'Natural wonders': 16,
+    'Remote places': 14,
+    Forests: 14,
+  }
+  assert.equal(markersFor('').length, 100)
+  for (const [category, count] of Object.entries(counts)) {
+    const markers = markersFor(category)
+    assert.equal(markers.length, count)
+    for (const { place, index } of markers) {
+      assert.equal(place.category, category)
+      assert.equal(markerHits([{ index, x: 0, y: 0 }], 0, 0)[0], place)
+    }
+  }
   for (const [tab, entries] of [
     ['Learn', topics],
     ['Discover', places],
@@ -757,14 +778,22 @@ test('only a completed flight reports arrival, once even with reduced motion', (
   assert.deepEqual(arrivals, [places[1].id, places[2].id])
 })
 
-test('each destination has local WebP photographs with captions and credit records', () => {
+test('each destination has local gallery media with captions and credit records', () => {
   const sources = new Set()
+  const images = new Set()
   for (const place of places) {
-    assert.ok(place.gallery.length >= 2, place.id)
+    if (place.postcard) {
+      assert.equal(place.postcard, 'postcards/' + place.id + '.svg')
+      assert.match(readFileSync('public/' + place.postcard, 'utf8'), /^<svg /)
+      assert.ok(
+        place.sources.every((url) => new URL(url).protocol === 'https:'),
+      )
+      assert.ok(
+        place.facts.every((f) => f.trim()) && new Set(place.facts).size >= 2,
+      )
+    }
+    assert.ok(place.gallery.length >= (place.postcard ? 1 : 2), place.id)
     for (const [i, photo] of place.gallery.entries()) {
-      assert.equal(photo.file, `photography/${place.id}-${i + 1}.webp`)
-      const bytes = readFileSync('public/' + photo.file)
-      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
       for (const key of [
         'title',
         'alt',
@@ -774,6 +803,22 @@ test('each destination has local WebP photographs with captions and credit recor
         'license',
       ])
         assert.ok(photo[key].trim(), photo.file)
+      if (place.id === 'nemo') {
+        assert.match(readFileSync('public/' + photo.file, 'utf8'), /Point Nemo/)
+        assert.match(photo.caption, /Diagram/)
+        assert.equal(new URL(photo.source).hostname, 'oceanservice.noaa.gov')
+        continue
+      }
+      if (place.postcard)
+        assert.ok(photo.file.startsWith('photography/field/' + place.id + '-'))
+      else assert.equal(photo.file, `photography/${place.id}-${i + 1}.webp`)
+      const bytes = readFileSync('public/' + photo.file)
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+      const hash = createHash('sha256').update(bytes).digest('hex')
+      assert.ok(!images.has(hash), photo.file)
+      images.add(hash)
+      if (place.postcard)
+        assert.ok(photo.file.endsWith('-' + hash.slice(0, 10) + '.webp'))
       assert.equal(new URL(photo.source).hostname, 'commons.wikimedia.org')
       assert.equal(new URL(photo.licenseUrl).hostname, 'creativecommons.org')
       assert.ok(!sources.has(photo.source))
@@ -1063,6 +1108,15 @@ test('display and narration share full unit names, ranges and untouched angles',
   assert.match(
     formatText(layers[0].heat, 'metric'),
     /200 to 400 degrees Celsius/,
+  )
+  const nemo = places.find((p) => p.id === 'nemo')
+  const [imperial, metric] = entries['discover.nemo']
+  assert.match(formatText(nemo.facts[0], 'us'), /1,670 miles/)
+  assert.match(clips[imperial], /one thousand six hundred seventy miles/)
+  assert.match(formatText(nemo.facts[0], 'metric'), /2,688 kilometers/)
+  assert.match(
+    clips[metric],
+    /two thousand six hundred eighty-eight kilometers/,
   )
   assert.match(formatText(places[0].intro, 'us'), /29,032 feet/)
   assert.match(formatText(readings.solar[3].detail, 'us'), /7,918 miles/)

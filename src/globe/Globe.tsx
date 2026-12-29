@@ -14,7 +14,12 @@ import { LayerPanel } from '../atlas/LayerPanel'
 import { layers } from '../atlas/geology'
 import { Arrival } from '../atlas/Arrival'
 import { Guide } from '../atlas/Guide'
-import { hemispheres, includesEntry, markerHits } from '../atlas/context'
+import {
+  hemispheres,
+  includesEntry,
+  markerHits,
+  markersFor,
+} from '../atlas/context'
 import { places, type Destination } from '../atlas/destinations'
 import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
@@ -117,6 +122,7 @@ type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
   exhibit: Exhibit
   sample?: Sample
   pickLayer: (sample: Sample) => void
+  category: string
   discoveryCard: boolean
   arrive: (place: Destination | Entry) => void
   contextHit?: (x: number, y: number, p?: Vector3) => (() => void) | undefined
@@ -135,6 +141,7 @@ function Earth({
   sample,
   pickLayer,
   discoveryCard,
+  category,
   arrive,
   contextHit,
   failed,
@@ -296,7 +303,16 @@ function Earth({
   }, [camera, gl, host, input, invalidate, status])
   useEffect(
     () => invalidate(),
-    [prefs, active, selected, selectedPoint, revealed, invalidate, exhibit],
+    [
+      prefs,
+      active,
+      category,
+      selected,
+      selectedPoint,
+      revealed,
+      invalidate,
+      exhibit,
+    ],
   )
   useEffect(() => {
     const controls = input.current
@@ -418,8 +434,9 @@ function Earth({
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
     const pin = el.parentElement!.querySelector<HTMLElement>('.pin')
+    const projected = new Vector3()
     const project = (node: HTMLElement, point: Vector3) => {
-      const local = point.clone().applyQuaternion(mesh.quaternion)
+      const local = projected.copy(point).applyQuaternion(mesh.quaternion)
       if (local.z < 0.04) {
         node.hidden = true
         return
@@ -435,8 +452,8 @@ function Earth({
       }
     }
     if (trip?.context === 'discovery') {
-      el.querySelectorAll<HTMLElement>('.discovery-dot').forEach((node, i) =>
-        project(node, destinations[i]),
+      el.querySelectorAll<HTMLElement>('.discovery-dot').forEach((node) =>
+        project(node, destinations[Number(node.dataset.index)]),
       )
       return
     }
@@ -641,6 +658,7 @@ function View({
   const inside = !!trip?.interior
   const guided = inside || !!trip?.mode || !!trip?.compass
   const context = trip?.context
+  const [category, setCategory] = useState('')
   const [nearby, setNearby] = useState(noChoices)
   const [started, begin] = useState(false)
   function pickLayer(next: Sample) {
@@ -685,6 +703,7 @@ function View({
     open(undefined)
     setSample(undefined)
     setCollapsed(false)
+    setCategory('')
     begin(false)
     setNearby(noChoices)
     input.current?.cancelTap()
@@ -725,11 +744,15 @@ function View({
     if (context === 'discovery') {
       const points = Array.from(
         surface.querySelectorAll<HTMLElement>('.discovery-dot'),
-      ).flatMap((node, index) => {
+      ).flatMap((node) => {
         if (node.hidden) return []
         const box = node.getBoundingClientRect()
         return [
-          { index, x: box.left + box.width / 2, y: box.top + box.height / 2 },
+          {
+            index: Number(node.dataset.index),
+            x: box.left + box.width / 2,
+            y: box.top + box.height / 2,
+          },
         ]
       })
       const hits = markerHits(points, px, py)
@@ -738,6 +761,7 @@ function View({
         return () => {
           narrator.stop()
           open(undefined)
+          setCollapsed(false)
           setNearby(hits)
         }
       return
@@ -829,6 +853,7 @@ function View({
                 sample,
                 pickLayer,
                 prefs: card ? { ...prefs, auto: false } : prefs,
+                category,
                 discoveryCard: context === 'discovery' && !!card,
                 arrive,
                 host,
@@ -861,11 +886,12 @@ function View({
         )}
         {active &&
           context === 'discovery' &&
-          places.map((p) => (
+          markersFor(category).map(({ place: p, index }) => (
             <button
               key={p.id}
               type="button"
               hidden
+              data-index={index}
               className="discovery-dot"
               aria-label={p.name}
               aria-pressed={card === p}
@@ -935,6 +961,20 @@ function View({
           change={switchGuide}
           started={started}
           nearby={nearby}
+          card={modelCard}
+          category={category}
+          reading={!!card}
+          filter={(next) => {
+            input.current?.cancelTap()
+            setNearby(noChoices)
+            setCategory(next)
+            if (card && next && card.category !== next) {
+              input.current?.cancelVisit()
+              narrator.stop()
+              open(undefined)
+              setCollapsed(false)
+            }
+          }}
           choose={selectMarker}
         />
       )}

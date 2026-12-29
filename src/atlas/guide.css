@@ -28,7 +28,30 @@
 .lesson-guide .strata-head button {
   gap: 4px;
 }
-.lesson-guide select {
+.discovery-filter {
+  display: flex;
+  padding: 4px 14px 10px;
+}
+.strata:has(.discovery-filter) {
+  overflow-y: auto;
+}
+.nearby {
+  flex-shrink: 0;
+}
+.scene:has(.arrival) .lesson-guide:has(select) {
+  width: min(340px, calc(100vw - 2 * var(--side) - var(--control) - 8px));
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  .scene:has(.arrival) .lesson-guide:has(select) {
+    left: var(--side);
+    translate: 0;
+  }
+  .scene:has(.arrival) .lesson-guide button svg {
+    display: none;
+  }
+}
+.lesson-guide select,
+.discovery-filter select {
   flex: 1;
   min-width: 0;
   min-height: 44px;
@@ -110,7 +133,7 @@ button.discovery-dot[hidden] {
   box-shadow: 0 0 0 4px var(--ink);
   background: #ff932e;
 }
-[data-reduced='false'] .discovery-dot:after {
+[data-reduced='false'] .discovery-dot:not([hidden]):after {
   animation: glimmer 3s ease-out infinite;
 }
 @keyframes glimmer {
@@ -150,6 +173,9 @@ button.discovery-dot[hidden] {
   }
 }
 @media (orientation: landscape) and (max-height: 540px) {
+  .scene:has(.arrival) .lesson-guide:has(select) {
+    width: min(315px, 49vw);
+  }
   .scene:has(.arrival) .lesson-guide {
     left: auto;
     right: calc(var(--side) + 58px);

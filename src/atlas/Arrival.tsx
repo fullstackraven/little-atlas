@@ -36,7 +36,7 @@ function Gallery({ photos }: { photos: Photograph[] }) {
     })
   }
   return (
-    <figure aria-label="Destination photographs">
+    <figure aria-label="Destination gallery">
       <div
         className="slides"
         ref={strip}

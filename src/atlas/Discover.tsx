@@ -1,16 +1,25 @@
+import { useLayoutEffect, useRef } from 'react'
 import { discovery } from './context'
 import { destination } from '../narration/ids'
 import { Text } from './Measure'
 import { ChevronRight, Telescope } from 'lucide-react'
-import { places } from './destinations'
+import { categories, places, type Destination } from './destinations'
 import { Visit, Back, type BookProps } from './Book'
 import { Listen } from './Reading'
 import { Postcard } from './Postcard'
-import type { Entry } from './knowledge'
 
 export function Discover({ id, open, visit }: BookProps) {
+  const offsets = useRef(new Map<string, number>())
+  const library = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    library.current
+      ?.querySelectorAll<HTMLElement>('.gallery')
+      .forEach((row) => {
+        row.scrollLeft = offsets.current.get(row.dataset.category!) ?? 0
+      })
+  }, [id])
   const place = places.find((p) => p.id === id)
-  const tile = (p: Entry, hero = false) => (
+  const tile = (p: Destination, hero = false) => (
     <button
       key={p.id}
       className={hero ? 'tile feature' : 'tile'}
@@ -26,7 +35,7 @@ export function Discover({ id, open, visit }: BookProps) {
   )
   if (!place)
     return (
-      <section className="library destinations">
+      <section ref={library} className="library destinations">
         <h1>Discover our world.</h1>
         <p>Where will your curiosity take you today?</p>
         <button className="discover-entry" onClick={() => visit(discovery)}>
@@ -37,11 +46,17 @@ export function Discover({ id, open, visit }: BookProps) {
           </span>
           <ChevronRight />
         </button>
-        {tile(places[0], true)}
-        {[...new Set(places.map((p) => p.category))].map((cat) => (
+        {categories.map((cat) => (
           <section key={cat}>
             <h2>{cat}</h2>
-            <div className="gallery">
+            {cat === places[0].category && tile(places[0], true)}
+            <div
+              className="gallery"
+              data-category={cat}
+              onScroll={(e) =>
+                offsets.current.set(cat, e.currentTarget.scrollLeft)
+              }
+            >
               {places
                 .slice(1)
                 .filter((p) => p.category === cat)
