@@ -39,7 +39,13 @@ export function bearing(e: Sample, screenAngle: number) {
     return wrap(screenAngle - e.alpha)
 }
 type Status =
-  'live' | 'enable' | 'waiting' | 'denied' | 'unavailable' | 'unreliable'
+  | 'live'
+  | 'required'
+  | 'waiting'
+  | 'denied'
+  | 'unavailable'
+  | 'unreliable'
+  | 'unsupported'
 export type Reading = { status: Status; angle: number }
 type Listener = (value: Reading) => void
 const listeners = new Set<Listener>()
@@ -78,11 +84,24 @@ function requestAPI() {
       })
     | undefined
 }
+// A remembered choice can suppress prompts. Only the browser or a fresh
+// absolute sample establishes access for this document.
+export function restoreCompass(preference: boolean | null) {
+  if (preference === false && permission === undefined) permission = 'denied'
+}
+export function compassStatus(): Status {
+  if (!window.isSecureContext || !requestAPI()) return 'unsupported'
+  if (permission === 'denied') return 'denied'
+  if (requestAPI()?.requestPermission && !permission) return 'required'
+  return 'waiting'
+}
 function timeoutAfter(ms: number) {
   window.clearTimeout(timeout)
   timeout = window.setTimeout(() => {
     clearSample()
-    publish('unavailable')
+    // A quiet sensor does not prove the browser revoked permission.
+    // Leave listeners ready for recovery. Settings can explicitly retry.
+    publish(compassStatus() === 'required' ? 'required' : 'unavailable')
   }, ms)
 }
 function sample(event: Event) {
@@ -91,6 +110,7 @@ function sample(event: Event) {
     window.screen.orientation?.angle ?? window.orientation ?? 0,
   )
   if (h === undefined) return
+  if (permission !== 'pending') permission = 'granted'
   if (h === null) {
     clearSample()
     publish('unreliable')
@@ -112,37 +132,54 @@ function stop() {
   window.removeEventListener('deviceorientation', sample)
   window.removeEventListener('deviceorientationabsolute', sample)
 }
-function start() {
+function suspend() {
   stop()
-  if (!listeners.size || document.hidden) return
+  publish('waiting')
+}
+function start() {
+  if (!listeners.size) return
+  if (document.hidden) return suspend()
+  stop()
   if (permission === 'denied') return publish('denied')
-  if (!window.isSecureContext || !requestAPI()) return publish('unavailable')
+  if (!window.isSecureContext || !requestAPI()) return publish('unsupported')
   // Listen first in case Safari already has access. Only a button can prompt.
   window.addEventListener('deviceorientation', sample)
   window.addEventListener('deviceorientationabsolute', sample)
-  if (requestAPI()?.requestPermission && !permission) publish('enable')
-  else {
-    publish('waiting')
-    timeoutAfter(3000)
-  }
+  publish('waiting')
+  if (permission !== 'pending') timeoutAfter(3000)
 }
-export async function enableCompass() {
+
+// Call synchronously in the trusted click, before changing routes. Never
+// prompt from a lifecycle event, sensor timeout or React effect.
+export async function activateCompass(
+  retry = false,
+): Promise<boolean | undefined> {
   const api = requestAPI()
+  if (!window.isSecureContext || !api || permission === 'pending') return
+  if (!retry && permission === 'denied') return
+  if (retry && permission === 'denied') permission = undefined
   if (
-    !api?.requestPermission ||
-    permission === 'pending' ||
-    permission === 'denied'
-  )
-    return
+    !api.requestPermission ||
+    (permission === 'granted' && (!retry || reading.status === 'live'))
+  ) {
+    if (retry) start()
+    return true
+  }
   permission = 'pending'
+  clearSample()
   publish('waiting')
   try {
+    const result = await api.requestPermission(true)
+    permission = result === 'prompt' ? undefined : result
+  } catch (error) {
+    // Some browsers reject rather than resolving with 'denied'.
     permission =
-      (await api.requestPermission(true)) === 'granted' ? 'granted' : 'denied'
-  } catch {
-    permission = 'denied'
+      error instanceof DOMException && error.name === 'NotAllowedError'
+        ? 'denied'
+        : undefined
   }
   start()
+  return permission === undefined ? undefined : permission === 'granted'
 }
 let attached = false
 export function subscribeHeading(send: Listener) {
@@ -150,7 +187,7 @@ export function subscribeHeading(send: Listener) {
   if (listeners.size === 1 && !attached) {
     attached = true
     document.addEventListener('visibilitychange', start)
-    window.addEventListener('pagehide', stop)
+    window.addEventListener('pagehide', suspend)
     window.addEventListener('pageshow', start)
     start()
   }
@@ -164,7 +201,7 @@ export function subscribeHeading(send: Listener) {
         attached = false
         stop()
         document.removeEventListener('visibilitychange', start)
-        window.removeEventListener('pagehide', stop)
+        window.removeEventListener('pagehide', suspend)
         window.removeEventListener('pageshow', start)
       }
     })
