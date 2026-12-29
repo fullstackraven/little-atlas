@@ -393,7 +393,8 @@ function App() {
     else go(page, slug)
   }
   function visit(destination: Trip) {
-    const special = destination.interior || destination.mode
+    const special =
+      destination.interior || destination.mode || destination.compass
     showModel(special ? destination : undefined)
     if (!special) travel({ ...destination })
     setIntro(false)
@@ -437,11 +438,10 @@ function App() {
     outlines: !model && saved.outlines,
     overlay: effectiveOverlay(saved.overlay, trip),
     style: trip?.style ?? saved.style,
-    compass: trip?.compass ?? saved.compass,
+    compass: !trip?.compass && saved.compass,
     reduced: saved.reduced ?? system,
   }
   const toggle: Toggle = (k) => {
-    if (k === 'compass' && trip?.compass) travel(undefined)
     set({ ...saved, [k]: !saved[k] })
   }
   return (

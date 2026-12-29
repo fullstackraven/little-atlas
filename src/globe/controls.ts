@@ -142,7 +142,9 @@ export function controls(
       case 'Home':
         solar.reset()
         goal =
-          current?.interior || current?.mode ? orientation(current) : initial
+          current?.interior || current?.compass || current?.mode
+            ? orientation(current)
+            : initial
         scale(1)
         break
       case '+':
@@ -186,7 +188,10 @@ export function controls(
     (e) => {
       e.preventDefault()
       // Ignore isolated sub-pixel trackpad noise without dropping a slow scroll.
-      if ((current?.mode || current?.interior) && !e.deltaMode) {
+      if (
+        (current?.mode || current?.interior || current?.compass) &&
+        !e.deltaMode
+      ) {
         if (e.timeStamp - lastWheel > 140) wheelTravel = 0
         lastWheel = e.timeStamp
         wheelTravel += Math.hypot(e.deltaX || 0, e.deltaY)
@@ -264,7 +269,7 @@ export function controls(
       if (pinch) {
         if (pointers.size === 2) {
           if (
-            (current?.mode || current?.interior) &&
+            (current?.mode || current?.interior || current?.compass) &&
             !drag &&
             next.distanceTo(p) < 4
           )
@@ -396,7 +401,7 @@ export function controls(
     visit(destination?: Trip, arrive?: () => void) {
       cancelTap()
       solar.reset(true)
-      if (destination?.interior || destination?.mode) {
+      if (destination?.interior || destination?.mode || destination?.compass) {
         saved ??= { rotation: q.clone(), zoom, trip: current }
       } else if (saved) {
         stop()

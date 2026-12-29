@@ -187,3 +187,9 @@ The launch manifest and initial theme remain navy. React sets the document backg
 ## Measurement units
 
 Settings stores `units` in the existing Little Atlas preferences. New and unconfigured installations use US customary units. Use `measure` or `estimate` from `src/units.ts` for distances, areas, speeds, temperatures and plate rates in educational records. The source numbers stay metric. The shared text and read-aloud paths expand only these marked values, including range endpoints, using full unit names. Approximate source measurements can request coarser US rounding. Angles, percentages and periods keep their original units.
+
+### Finding Your Way
+
+The lesson and Explore overlay share one compass session. On a secure origin, hold the screen flat and point its top edge toward the direction of travel. Enable Compass requests orientation access only on a tap. The app listens for WebKit compass headings or explicitly absolute orientation samples and accounts for screen rotation. North follows the device reference. Little Atlas requests no location and applies no true-north correction.
+
+When readings are unavailable, stale or too uncertain (reported error over 35° or invalid accuracy), the marked demo lets readers try 45° turns. Denial suppresses further prompts for this page session. Browser permissions and installed app access can differ. To verify on hardware, check both landscape directions and portrait against a known compass away from metal, turn through north, then background and reopen the app. Verify the globe moves independently and exiting restores the previous view.

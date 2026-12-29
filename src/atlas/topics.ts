@@ -61,6 +61,8 @@ const feature = (entry: Entry): Section => ({
 const example = (code: string) => feature(countries.find((e) => e.id === code)!)
 const home: Trip = { lat: 12, lon: -13, zoom: 1, style: 'basic' }
 const terrain: Trip = { lat: 31, lon: 84, zoom: 3, style: 'physical' }
+export const compassOverview =
+  'Hold your device flat. The little triangle marks the way you face. Turn slowly to find north. Spinning the globe won’t turn the compass.'
 export const topics: Topic[] = [
   {
     id: 'planet',
@@ -138,16 +140,20 @@ export const topics: Topic[] = [
     title: 'Finding Your Way',
     summary: 'Follow the points of a compass.',
     intro:
-      'The four main directions help us tell someone which way to go. A compass rose shows how the directions fit together. Touch a letter to try it.',
-    trip: { ...home, compass: true },
+      'A compass helps us find our way. Hold your device flat and slowly turn around. Watch how the red point keeps pointing north. The little triangle shows which way you face.',
+    trip: { ...home, compass: true, overlay: 'none' },
     sections: [
-      idea('North'),
-      idea('South'),
-      idea('East'),
-      idea('West'),
       {
-        title: 'Try the globe',
-        text: 'Turn Earth. The red tip on the compass shows geographic north on the globe. Tap it to put north at the top again.',
+        title: 'Four main directions',
+        text: 'North, east, south and west are the cardinal directions. Face north. East is on your right, west is on your left and south is behind you.',
+      },
+      {
+        title: 'In between',
+        text: 'Halfway from north to east is northeast. Keep turning right to find southeast, southwest and northwest. These are called intercardinal directions.',
+      },
+      {
+        title: 'Two kinds of north',
+        text: 'Earth has a magnetic field. A compass needle lines up with it and points toward magnetic north. This can differ from geographic north, the direction of the North Pole on a globe. Nearby magnets and metal can change a compass reading.',
       },
     ],
   },

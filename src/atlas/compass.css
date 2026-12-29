@@ -1,0 +1,129 @@
+.bearing,
+.compass-options {
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.bearing {
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.bearing strong {
+  display: block;
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 950;
+}
+.bearing strong span {
+  font-size: 0.65em;
+}
+.compass-options {
+  margin: 10px auto;
+  color: #395569;
+  font-size: 14px;
+}
+.compass-options > div + div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.compass-options button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 24px;
+  background: #dcebdc;
+  color: var(--green);
+}
+.compass-options .enable {
+  background: var(--green);
+  color: white;
+  padding-inline: 14px;
+  font-weight: 800;
+}
+.earth-compass {
+  position: absolute;
+  left: calc(50% + var(--compass-x));
+  top: calc(50% + var(--compass-y));
+  translate: -50% -50%;
+  width: var(--compass-size);
+  pointer-events: none;
+  color: white;
+}
+.earth-compass svg {
+  width: 100%;
+  display: block;
+}
+.earth-compass .bearing {
+  position: absolute;
+  top: 100%;
+  margin: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  border-radius: 18px;
+  background: #102942ed;
+  padding: 4px 16px;
+  font-size: 13px;
+}
+.earth-compass .bearing strong {
+  font-size: 21px;
+}
+.compass-copy .reader-controls {
+  float: none;
+  display: flex;
+  margin: 0 0 6px;
+}
+@media (min-width: 380px) and (min-height: 541px) {
+  .compass-copy .reader-controls {
+    float: right;
+    margin-left: 10px;
+  }
+}
+.compass-copy {
+  font-size: 15px;
+}
+.compass-copy .compass-options {
+  margin: 0 0 10px;
+}
+[data-reduced='false'] .earth-compass {
+  animation: show-compass 0.5s ease-out 0.35s backwards;
+}
+@keyframes show-compass {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@media (max-height: 700px) {
+  .earth-compass .bearing {
+    top: 95%;
+  }
+  .earth-compass .bearing div {
+    display: none;
+  }
+}
+/* Keep a clear strip for the heading above the shared scrolling card.
+   Short landscape layouts already put the card beside the globe. */
+@media (orientation: portrait), (min-height: 541px) {
+  .earth-compass + .strata {
+    --heading-space: 64px;
+    max-height: min(
+      31dvh,
+      270px,
+      max(
+        106px,
+        calc(
+          50dvh - var(--compass-y) - var(--compass-size) / 2 -
+            var(--heading-space) - var(--dock) - 78px
+        )
+      )
+    );
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .earth-compass + .strata {
+    --heading-space: 44px;
+  }
+}

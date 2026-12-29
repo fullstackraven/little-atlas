@@ -995,6 +995,7 @@ test('nested model switches restore the original regional camera and keep its tr
     q = mesh.quaternion.clone()
   for (const trip of [
     inside,
+    topics.find((topic) => topic.id === 'directions').trip,
     models.plates,
     models.field,
     models.volcano,
@@ -1344,4 +1345,90 @@ test('all eight volcano targets are visible in the home view with continuous cru
   assert.equal(probeVolcano(group, 600, 600), undefined)
   parts.forEach((g) => g.dispose())
   mat.dispose()
+})
+
+import {
+  bearing,
+  delta,
+  sector,
+  subscribeHeading,
+  enableCompass,
+} from '../src/atlas/heading.ts'
+
+test('compass uses north-referenced samples and follows the top of the screen', () => {
+  const event = { absolute: false, alpha: 30 }
+  assert.equal(bearing(event, 0), undefined)
+  assert.equal(bearing({ ...event, absolute: true }, 0), 330)
+  assert.equal(bearing({ ...event, absolute: true }, 90), 60)
+  const apple = {
+    ...event,
+    webkitCompassHeading: 282,
+    webkitCompassAccuracy: 6,
+  }
+  assert.equal(bearing(apple, 0), 282)
+  assert.equal(bearing(apple, 90), 12)
+  assert.equal(bearing(apple, -90), 192)
+  assert.equal(bearing({ ...apple, webkitCompassAccuracy: -1 }, 0), null)
+  assert.equal(bearing({ ...apple, webkitCompassAccuracy: 75 }, 0), null)
+  assert.equal(delta(359, 1), 2)
+  assert.equal(delta(1, 359), -2)
+  for (let i = 0; i < 8; i++) assert.equal(sector(45 * i), i)
+  assert.equal(sector(23, 0), 0)
+  assert.equal(sector(26, 0), 1)
+  assert.ok(entries['compass.overview'])
+  assert.match(clips[entries['learn.directions']], /intercardinal/)
+})
+
+test('one compass subscription survives model handoff, suspends and respects denial', async (t) => {
+  const win = (globalThis.window = Object.assign(new EventTarget(), {
+    isSecureContext: true,
+    screen: { orientation: { angle: 0 } },
+    setTimeout,
+    clearTimeout,
+  }))
+  const doc = (globalThis.document = new EventTarget())
+  t.after(() => {
+    delete globalThis.window
+    delete globalThis.document
+  })
+  const results = []
+  const see = ({ status, angle }) =>
+    results.push(status === 'live' ? angle : status)
+  const unsupported = subscribeHeading(see)
+  assert.equal(results.at(-1), 'unavailable')
+  unsupported()
+  await Promise.resolve()
+  let prompts = 0
+  win.DeviceOrientationEvent = {
+    requestPermission: async () => {
+      prompts++
+      return 'denied'
+    },
+  }
+  const stop = subscribeHeading(see)
+  assert.equal(results.at(-1), 'enable')
+  const emit = (angle) =>
+    win.dispatchEvent(
+      Object.assign(new Event('deviceorientation'), {
+        webkitCompassHeading: angle,
+      }),
+    )
+  emit(282)
+  stop()
+  const exit = subscribeHeading(see)
+  await Promise.resolve()
+  assert.equal(results.at(-1), 282)
+  doc.hidden = true
+  doc.dispatchEvent(new Event('visibilitychange'))
+  emit(180)
+  assert.equal(results.at(-1), 282)
+  doc.hidden = false
+  doc.dispatchEvent(new Event('visibilitychange'))
+  await enableCompass()
+  await enableCompass()
+  emit(180)
+  assert.equal(prompts, 1)
+  assert.equal(results.at(-1), 'denied')
+  exit()
+  await Promise.resolve()
 })
