@@ -78,13 +78,18 @@ test('independent layers persist and malformed preferences recover', () => {
       setItem: (k, v) => storage.set(k, v),
     },
   })
-  for (const invalid of [undefined, 'null', '{', '{"labels":"yes","auto":1}']) {
+  for (const invalid of [
+    undefined,
+    'null',
+    '{',
+    '{"labels":"yes","auto":1,"discoverRows":3}',
+  ]) {
     storage.set(key, invalid)
     assert.deepEqual(read(), defaults)
   }
   for (const { id: style } of styles)
     for (const outlines of [true, false]) {
-      const prefs = { ...defaults, style, outlines }
+      const prefs = { ...defaults, style, outlines, discoverRows: 2 }
       save(prefs)
       assert.deepEqual(read(), prefs)
     }
@@ -629,7 +634,7 @@ import { world, countries, sources, entryFor } from '../src/atlas/knowledge.ts'
 import { concepts } from '../src/atlas/concepts.ts'
 import { topics } from '../src/atlas/topics.ts'
 import { markersFor } from '../src/atlas/context.ts'
-import { places } from '../src/atlas/destinations.ts'
+import { categories, places } from '../src/atlas/destinations.ts'
 import { route } from '../src/atlas/routes.ts'
 import { Flight, orientation } from '../src/globe/travel.ts'
 import { overlayIds, effectiveOverlay } from '../src/globe/overlays.ts'
@@ -1692,4 +1697,67 @@ test('Discovery marker flights can be superseded, stopped, reset and exited', (t
   control.visit()
   assert.equal(step(), 1)
   assert.ok(mesh.quaternion.equals(previous))
+})
+
+import { localDay, rotation } from '../src/atlas/daily.ts'
+
+test('each category has a full daily cycle independent of registry order', () => {
+  for (const category of categories) {
+    const members = places.filter((p) => p.category === category)
+    const pick = rotation(category, places)
+    const reversed = rotation(category, [...places].reverse())
+    const seen = new Set()
+    for (let day = 0; day < members.length; day++) {
+      const { featured, remaining } = pick(day)
+      assert.equal(featured, reversed(day).featured)
+      assert.equal(featured, pick(day + members.length).featured)
+      assert.deepEqual(
+        remaining,
+        members.filter((p) => p.id !== featured.id),
+      )
+      seen.add(featured)
+    }
+    assert.deepEqual(seen, new Set(members))
+  }
+})
+
+test('daily features adapt to small and changing inventories', () => {
+  const a = places[0],
+    b = places.find((p) => p !== a && p.category === a.category)
+  assert.equal(rotation(a.category, [])(0), undefined)
+  const pair = rotation(a.category, [a, b])
+  assert.deepEqual(
+    new Set([pair(0).featured, pair(1).featured]),
+    new Set([a, b]),
+  )
+  assert.deepEqual(rotation(a.category, [b])(5), {
+    category: a.category,
+    featured: b,
+    remaining: [],
+  })
+})
+
+test('local dates advance once across leap day, midnight, year and clock changes', () => {
+  const before = process.env.TZ
+  try {
+    for (const zone of ['America/New_York', 'Pacific/Auckland']) {
+      process.env.TZ = zone
+      for (const [m, d] of [
+        [1, 28],
+        [1, 29],
+        [2, 10],
+        [3, 7],
+        [8, 29],
+        [10, 3],
+        [11, 31],
+      ]) {
+        const day = localDay(new Date(2024, m, d))
+        assert.equal(localDay(new Date(2024, m, d, 23, 59)), day)
+        assert.equal(localDay(new Date(2024, m, d + 1)), day + 1)
+      }
+    }
+  } finally {
+    if (before === undefined) delete process.env.TZ
+    else process.env.TZ = before
+  }
 })

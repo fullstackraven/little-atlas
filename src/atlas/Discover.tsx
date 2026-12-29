@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { localDay, rotation } from './daily'
 import { discovery } from './context'
 import { destination } from '../narration/ids'
 import { Text } from './Measure'
@@ -8,64 +9,175 @@ import { Visit, Back, type BookProps } from './Book'
 import { Listen } from './Reading'
 import { Postcard } from './Postcard'
 
-export function Discover({ id, open, visit }: BookProps) {
-  const offsets = useRef(new Map<string, number>())
-  const library = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    library.current
-      ?.querySelectorAll<HTMLElement>('.gallery')
-      .forEach((row) => {
-        row.scrollLeft = offsets.current.get(row.dataset.category!) ?? 0
-      })
-  }, [id])
-  const place = places.find((p) => p.id === id)
-  const tile = (p: Destination, hero = false) => (
+type Rows = 1 | 2
+type Props = BookProps & { rows: Rows; setRows: (rows: Rows) => void }
+const rotations = categories.map((category) => rotation(category, places))
+
+function LayoutSelector({ rows, setRows }: Pick<Props, 'rows' | 'setRows'>) {
+  return (
+    <div className="discover-layout" role="group" aria-label="Carousel layout">
+      {([1, 2] as const).map((count) => (
+        <button
+          key={count}
+          aria-label={
+            count === 1 ? 'Single-row carousel' : 'Double-row carousel'
+          }
+          aria-pressed={rows === count}
+          onClick={() => setRows(count)}
+        >
+          <svg
+            width="24"
+            height="20"
+            viewBox="0 0 24 20"
+            aria-hidden="true"
+            fill="currentColor"
+          >
+            {Array.from({ length: count * 3 }, (_, i) => (
+              <rect
+                key={i}
+                x={(i % 3) * 8 + 1}
+                y={count === 1 ? 6 : i < 3 ? 1 : 11}
+                width="6"
+                height="8"
+                rx="1.5"
+              />
+            ))}
+          </svg>
+          {count === 1 ? '1 row' : '2 rows'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function DestinationCard({
+  place,
+  featured = false,
+  open,
+}: {
+  place: Destination
+  featured?: boolean
+  open: BookProps['open']
+}) {
+  return (
     <button
-      key={p.id}
-      className={hero ? 'tile feature' : 'tile'}
-      onClick={() => open(p.id)}
+      className={featured ? 'tile feature' : 'tile'}
+      onClick={() => open(place.id)}
     >
-      <Postcard place={p} />
+      <Postcard place={place} />
       <span>
-        <b>{p.name}</b>
-        <small>{p.region}</small>
+        {featured && <span className="today">Today’s Feature</span>}
+        <b>{place.name}</b>
+        <small>{place.region}</small>
       </span>
       <ChevronRight size={20} />
     </button>
   )
-  if (!place)
-    return (
-      <section ref={library} className="library destinations">
-        <h1>Discover our world.</h1>
-        <p>Where will your curiosity take you today?</p>
-        <button className="discover-entry" onClick={() => visit(discovery)}>
-          <Telescope size={29} />
-          <span>
-            <b>Discovery Mode</b>Spin Earth and discover amazing places around
-            the world.
-          </span>
-          <ChevronRight />
-        </button>
-        {categories.map((cat) => (
-          <section key={cat}>
-            <h2>{cat}</h2>
-            {cat === places[0].category && tile(places[0], true)}
-            <div
-              className="gallery"
-              data-category={cat}
-              onScroll={(e) =>
-                offsets.current.set(cat, e.currentTarget.scrollLeft)
-              }
-            >
-              {places
-                .slice(1)
-                .filter((p) => p.category === cat)
-                .map((p) => tile(p))}
-            </div>
+}
+
+function Library({
+  open,
+  visit,
+  rows,
+  setRows,
+  offsets,
+}: Props & { offsets: Map<string, number> }) {
+  const [day, setDay] = useState(localDay)
+  const sections = useMemo(() => rotations.map((select) => select(day)), [day])
+  const library = useRef<HTMLElement>(null)
+  const scrolling = useRef(-Infinity)
+  useEffect(() => {
+    let timer: number
+    function refresh() {
+      window.clearTimeout(timer)
+      if (document.hidden) return
+      const now = new Date()
+      if (
+        performance.now() - scrolling.current < 300 ||
+        library.current?.querySelector('.gallery:active')
+      ) {
+        timer = window.setTimeout(refresh, 400)
+        return
+      }
+      setDay(localDay(now))
+      const next = new Date(now)
+      next.setHours(24, 0, 0, 0)
+      timer = window.setTimeout(refresh, next.getTime() - now.getTime())
+    }
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+  useLayoutEffect(() => {
+    library.current
+      ?.querySelectorAll<HTMLElement>('.gallery')
+      .forEach((row) => {
+        row.scrollLeft = offsets.get(rows + row.dataset.category!) ?? 0
+      })
+  }, [rows, offsets])
+
+  return (
+    <section ref={library} className="library destinations">
+      <h1>Discover our world.</h1>
+      <p>Where will your curiosity take you today?</p>
+      <button className="discover-entry" onClick={() => visit(discovery)}>
+        <Telescope size={29} />
+        <span>
+          <b>Discovery Mode</b>Spin Earth and discover amazing places around the
+          world.
+        </span>
+        <ChevronRight />
+      </button>
+      <LayoutSelector rows={rows} setRows={setRows} />
+      {sections.map((section) => {
+        if (!section) return null
+        const { category, featured, remaining } = section
+        const feature = (
+          <DestinationCard
+            key={featured.id}
+            place={featured}
+            featured
+            open={open}
+          />
+        )
+        return (
+          <section key={category}>
+            <h2>{category}</h2>
+            {rows === 1 && feature}
+            {(rows === 2 || remaining.length > 0) && (
+              <div
+                className="gallery"
+                key={rows}
+                data-rows={rows}
+                data-category={category}
+                onScroll={(e) => {
+                  scrolling.current = performance.now()
+                  offsets.set(rows + category, e.currentTarget.scrollLeft)
+                }}
+              >
+                {rows === 2 && feature}
+                {remaining.map((place) => (
+                  <DestinationCard key={place.id} place={place} open={open} />
+                ))}
+              </div>
+            )}
           </section>
-        ))}
-      </section>
-    )
+        )
+      })}
+    </section>
+  )
+}
+
+export function Discover(props: Props) {
+  const { id, open, visit } = props
+  const [offsets] = useState(() => new Map<string, number>())
+  const place = places.find((p) => p.id === id)
+  if (!place) return <Library {...props} offsets={offsets} />
   return (
     <section className="reader">
       <Back name="Discover" open={open} />

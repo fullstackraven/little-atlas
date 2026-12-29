@@ -3,6 +3,7 @@ import { styleFor, type StyleId } from './globe/styles.ts'
 import type { Units } from './units'
 export type Mode = 'always' | 'tap' | 'off'
 export const defaults = {
+  discoverRows: 1 as 1 | 2,
   units: 'us' as Units,
   overlay: 'none' as Overlay,
   mode: 'tap' as Mode,
@@ -29,6 +30,7 @@ export function read(): Preferences {
     )
     if (['slow', 'normal', 'fast'].includes(data?.speed))
       prefs.speed = data.speed
+    if (data?.discoverRows === 2) prefs.discoverRows = 2
     if (data?.units === 'metric') prefs.units = 'metric'
     if (overlayIds.includes(data?.overlay)) prefs.overlay = data.overlay
     prefs.style =

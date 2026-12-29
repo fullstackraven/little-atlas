@@ -351,6 +351,29 @@ main.book {
   border: 1px solid white;
   border-radius: 50%;
 }
+.discover-layout {
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  background: #dfe9dc;
+  color: var(--green);
+  padding: 3px;
+  border-radius: 18px;
+}
+.discover-layout button {
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 850;
+}
+.discover-layout [aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.discover-layout + section h2 {
+  margin-top: 16px;
+}
 .destinations h2 {
   margin: 34px 0 14px;
   font-weight: 950;
@@ -366,19 +389,58 @@ main.book {
   padding-block: 4px 14px;
 }
 .gallery .tile {
+  min-width: 0;
   scroll-snap-align: start;
+}
+.gallery .tile:not(.feature) {
   grid-template-columns: minmax(0, 1fr) auto;
   overflow-wrap: anywhere;
 }
 .destinations .feature {
   height: auto;
   margin-bottom: 12px;
+  background: #193e53;
+  overflow-wrap: anywhere;
 }
-.feature {
-  background: #1b514c;
+.today {
+  color: #ffdc96;
+  font-size: 13px;
+  font-weight: 900;
 }
-.feature .art {
-  border-radius: 0;
+.gallery[data-rows='2'] {
+  grid-template-rows: repeat(2, 1fr);
+}
+.gallery .feature {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  margin: 0;
+  height: 100%;
+  align-content: center;
+  grid-template-columns: 44% minmax(0, 1fr);
+}
+.gallery[data-rows='2'] > :nth-child(2) {
+  grid-area: 2 / 1;
+}
+.gallery[data-rows='2'] > :nth-child(3) {
+  grid-area: 2 / 2;
+}
+.gallery .feature b {
+  font-size: clamp(17px, 2.3vw, 22px);
+}
+.gallery .feature small {
+  font-size: 14px;
+}
+.gallery .feature > svg:last-child {
+  display: none;
+}
+.gallery .feature > span {
+  padding: 12px;
+}
+.destinations .feature > .art {
+  height: auto;
+  width: calc(100% - 10px);
+  margin-left: 12px;
+  border-radius: 12px;
 }
 @media (max-width: 580px) {
   .gallery {
@@ -386,18 +448,12 @@ main.book {
     gap: 12px;
   }
   .feature > .art {
-    border-radius: 0;
-    height: 100%;
-    width: 100%;
-    margin: 0;
     clip-path: none;
   }
   .feature > span {
     padding-left: 10px;
   }
-  .feature {
-    background: #193e53;
-  }
+
   .gallery .tile b {
     overflow-wrap: anywhere;
   }
