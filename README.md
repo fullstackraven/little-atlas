@@ -95,7 +95,7 @@ After styles.py run `python scripts/models.py` and `python scripts/countries.py`
 Learn and Discover use hash routes such as `#Learn/halves` and `#Discover/everest`. The same R3F scene stays mounted when readers change pages. The reading pages do not request a second animation loop. History entries hold their own scroll positions. The floating dock always takes readers to a section root.
 
 - **Explore** uses the existing tap timing and polygon lookup. Tap the small information button next to the latest selection to read its entry. Another tap on the feature still removes a revealed name. The card uses a native modal dialog and closes explicitly or on backdrop tap or Escape.
-- **Learn** has ten topics built from 30 concept definitions, the seven continents, five oceans, both poles and selected countries. **Discover** uses 100 regional viewpoints across seven categories. An extensive feature's coordinates identify a representative point. The Antarctic destination reuses its continent entry. Pins mark locations at atlas scale. A small island, gorge or undersea feature may have no individually visible relief.
+- **Learn** has ten topics built from 30 concept definitions, the seven continents, five oceans, both poles and selected countries. **Discover** uses 113 regional viewpoints across eight categories. An extensive feature's coordinates identify a representative point. The Antarctic destination reuses its continent entry. Pins mark locations at atlas scale. A small island, gorge or undersea feature may have no individually visible relief.
 - Both use `src/globe/travel.ts` and the existing controls. A roughly one-second quaternion flight uses a smooth start and finish and a temporary pullback at high zoom. Manual input cancels travel. Reduced motion jumps straight to the target. End visit removes the pin and restores the preferred style while leaving the camera in place. Reset returns to the original view. Choosing another style ends guidance.
 - **Settings → Educational overlays** saves one choice. A temporary guide in Learn takes priority until dismissed. Equator and hemisphere lines use normalized mesh positions. The grid uses 30° intervals, adding 15° lines during zoom. The 180° divider differs from the International Date Line. A depth-tested cylinder follows the planet's local polar axis. The Motion diagram explains tilt relative to the orbital plane's normal. The on-screen angle varies as the user turns Earth.
 - Read aloud is an explicit action independent of the automatic name preference. The same narrator interrupts old speech and cancels when leaving a page. The master Narration switch also mutes explicit playback.
@@ -119,7 +119,7 @@ The production Workbox estimate grew from 10,424.53 KiB to 10,892.69 KiB (about 
 
 ## Stage 2C-R · Destination photography
 
-Discover visits and Discovery Mode marker selections use the same destination gallery. The existing flight completes once, including with reduced motion. Manual interruption and leaving Explore cancel pending arrivals. A visit keeps the same framing when the sheet closes. Tap the visible marker to reopen it. Labels Off hides that marker while allowing the initial card. Arrival and destination pages share one audio identifier.
+Discover visits and Discovery Mode marker selections use the same destination gallery. The existing flight completes once, including with reduced motion. Manual interruption and leaving Explore cancel pending arrivals. A visit keeps the same framing when the sheet closes. Tap the visible marker to reopen it. Labels Off hides that marker while allowing the initial card. Natural destinations share one reading between arrival and detail. Human geography has a shorter arrival reading.
 
 [Photography registry](src/atlas/photos.json) and About → Educational sources → Photography credits list each source file, location, title, author and applicable license. The original 50 photographs come from individual Wikimedia Commons file pages. The registry chooses one offered license for multi-licensed works. Keep these notices and links with redistributions. Each resized WebP and its display crop retain the indicated license, including ShareAlike where applicable. CC0 and public-domain images remain available on those terms. The public-domain files include Gorgo’s released Moraine Lake photograph and US government imagery from NASA, NPS, EPA and NOAA. No endorsement is implied.
 
@@ -129,13 +129,36 @@ The original 50 files in public/photography total 7,333,980 bytes. Workbox preca
 
 ## Discover 2.0
 
-The seven rows use the same ordered [destination registry](src/atlas/destinations.ts) as the globe. Each category cycles through a stable shuffle of its IDs at local midnight. The saved row count determines whether today’s feature sits above the carousel or spans its first two columns. Cards remember row offsets when returning from details. Filtering removes unrelated markers from rendering and picking. A marker keeps its original registry index, including in the nearby-place chooser. Choosing a place uses the existing direct marker flight and destination reading.
+The eight rows use the same ordered [destination registry](src/atlas/destinations.ts) as the globe. Each category cycles through a stable shuffle of its IDs at local midnight. The saved row count determines whether today’s feature sits above the carousel or spans its first two columns. Cards remember row offsets when returning from details. Filtering removes unrelated markers from rendering and picking. A marker keeps its original registry index, including in the nearby-place chooser. Choosing a place uses the existing direct marker flight and destination reading.
 
 Each addition links its reading material and geographic reference in Settings. The final reference is generally the geographic article used for the marker, including the landmark used for extended features. The Colorado uses Horseshoe Bend, for example, and the Danube uses the Chain Bridge. Rivers are represented by points along their courses. The pin is independent of the photographer’s viewpoint. Point Nemo uses [NOAA’s coordinates and distance](https://oceanservice.noaa.gov/facts/nemo.html), converted from degrees and decimal minutes. Its original diagram shows equal distances schematically. The Lake Vostok photo shows the research station on the ice. The Vinson Massif, Zambezi delta, Caspian Sea and McMurdo Dry Valleys use views from space.
 
 Run `node scripts/postcards.mjs` to regenerate the 76 original SVGs and `python scripts/locators.py` to project the locator globes. These small assets and the Point Nemo diagram install with the shell. The gallery opens on arrival. The 75 new Commons images have individual licenses in the photography registry. They were auto-oriented, stripped of embedded metadata, resized within 1100 × 1550 pixels without enlargement, and encoded as WebP at quality 82. Keep credits, original file links and license notices with each adaptation. The first ten hexadecimal digits of each WebP’s SHA-256 identify its version.
 
 Workbox caches these additional images in `little-atlas-field-photos-v1` on first view, up to 100 entries including older versions. Narration uses the existing on-demand [Heart workflow](scripts/narration/README.md). Open the gallery and play the desired reading online before relying on them offline. A different unit setting can require another recording. Browser storage limits or eviction can affect offline availability.
+
+## Cities of the World
+
+[Human geography profiles](src/atlas/human.ts) extend the [destination registry](src/atlas/destinations.ts). Source records carry an edition or consultation year and a description of the evidence. City-specific references and individual photo licenses are on each page. Artwork is original SVG. All 39 photos use the same Commons credit, resizing and on-demand cache policy as the other field photos. With 114 field photographs, the 100-entry cache can evict older views.
+
+### Reproducing the ranking
+
+Use the [UN DESA Population Division WUP 2025 F21 workbook](https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx) (SHA-256 `3a96030d87aec6c1c50f658d5321067d6345e1ab936c5d2854524f972caa75c0`). The Data sheet uses the Degree of Urbanisation definition. Read the **2025** midyear column in thousands. Multiply by 1,000 and retain the estimate in people. Use the Capital flag for this edition and PWCent_Latitude and PWCent_Longitude for the population-weighted marker positions. These can differ from the historic center. Display rounded millions only after ranking.
+
+Group the 12,138 populated records by ISO3_Code using [UN M49](https://unstats.un.org/unsd/methodology/m49/overview/). Assign each urban area once using its reporting country. This puts Istanbul and all of Türkiye in Western Asia, Russia in Europe and Egypt in Africa. Treat TWN as Eastern Asia and XKX as Southern Europe for the F21 codes without separate rows in the M49 table. Within the Americas, use South America as one group and combine Northern America, Central America and the Caribbean as North America. The Oceania comparison includes Australia, New Zealand and the Pacific islands. Sort each group by unrounded population, descending. These are atlas group ranks computed from the UN estimates.
+
+| Group (records) | First city · F21 code · estimate | Second city · F21 code · estimate |
+| --- | --- | --- |
+| North America (756) | Mexico City · 5439 · 17,734,212 | New York City · 8354 · 13,920,148 |
+| South America (726) | São Paulo · 7303 · 18,949,790 | Buenos Aires · 4459 · 14,017,736 |
+| Europe (1,185) | Moscow · 2485 · 14,524,753 | London · 5938 · 10,416,420 |
+| Africa (2,435) | Cairo · 4435 · 25,566,102 | Lagos · 1265 · 12,791,699 |
+| Asia (6,980) | Jakarta · 5590 · 41,913,860 | Dhaka · 6249 · 36,585,479 |
+| Oceania (56) | Sydney · 2139 · 4,150,917 | Melbourne · 1634 · 3,639,893 |
+
+[NSF McMurdo Station](https://www.nsf.gov/od/opp/ail/mcmurdo-station) on Ross Island is the Antarctic exception. Its US Antarctic Program occupancy limits are seasonal and it has no population rank. NSF gives 77° 50.89′ S and 166° 40.11′ E. These convert to approximately −77.8482°, 166.6685°.
+
+Discovery Mode starts each visit with all categories. The picker offers quick single-category filtering and the checkboxes allow combinations. Cyan dots mark human geography, gold dots natural geography. The Learn world row independently fills each column from top to bottom in the original lesson order.
 
 ## Stage 2E · Inside Our Earth
 

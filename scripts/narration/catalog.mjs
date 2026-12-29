@@ -1,8 +1,10 @@
+import { definition, sizeText } from '../../src/atlas/human.ts'
 import { hemispheres } from '../../src/atlas/context.ts'
 import {
   geography,
   lesson,
   destination,
+  arrivalReading,
   passage,
   modelId,
 } from '../../src/narration/ids.ts'
@@ -51,6 +53,7 @@ function words(n) {
 }
 export function spoken(line) {
   return line
+    .replace(/-(?=\d+ degrees (Celsius|Fahrenheit))/, 'minus ')
     .replaceAll('%', ' percent')
     .replaceAll('·', ',')
     .replaceAll(' ,', ',')
@@ -74,6 +77,15 @@ export function spoken(line) {
     .replaceAll('Washington D.C.', 'Washington, Dee See.')
 }
 const destinationNames = {
+  'São Paulo': 'sˌaʊ pˈaʊloʊ',
+  'Buenos Aires': 'bwˌeɪnoʊs ˈaɪɹiːz',
+  'McMurdo Station': 'məkˈmɜːɹdoʊ stˈeɪʃən',
+  Dhaka: 'dˈɑːkə',
+  Jakarta: 'dʒəkˈɑːɹtə',
+  Lagos: 'lˈeɪɡɔːs',
+  Xochimilco: 'sˌoʊtʃimˈilkoʊ',
+  Tenochtitlan: 'tɛnˌoʊtʃtitlˈɑːn',
+  Thames: 'tˈɛmz',
   Kilimanjaro: 'kˌɪlɪməndʒˈɑːɹoʊ',
   Aoraki: 'ɑːɔːɹˈɑːki',
   Zhangjiajie: 'dʒɑːŋ dʒjɑː dʒjɛ',
@@ -115,6 +127,7 @@ function register(id, lines) {
       .filter(Boolean)
       .map((l) => spoken(formatText(l, unit)))
       .join(' ')
+
     const guidance = Object.entries(
       id.startsWith('discover.')
         ? { ...pronunciation, ...destinationNames }
@@ -160,13 +173,21 @@ for (const [mode, list] of Object.entries(readings))
     pair(modelId(mode, i, plates[i]?.code), e, [e.intro, e.detail, ...e.facts]),
   )
 for (const describe of descriptions) describe()
-for (const e of places)
+for (const e of places) {
+  const prefix = [e.name.replace(' / ', ', ').replace('–', ', '), e.region]
+  const p = e.profile
+  if (p) {
+    prefix.push(sizeText(p))
+    register(arrivalReading(e.id), [...prefix, e.intro, ...e.facts.slice(0, 2)])
+    prefix.push(definition(p))
+  }
   register(destination(e.id), [
-    e.name.replace(' / ', ', ').replace('–', ', '),
-    e.region,
+    ...prefix,
     e.intro,
+    ...(p ? [p.history, p.life] : []),
     ...e.facts,
   ])
+}
 for (const t of topics)
   register(lesson(t.id), [
     t.title,

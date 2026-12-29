@@ -1,3 +1,4 @@
+import { humanCategory } from '../atlas/human'
 import { LiveCompass } from '../atlas/LiveCompass'
 import { geography, modelId } from '../narration/ids'
 import { Cutaway, unfold } from './Cutaway'
@@ -20,7 +21,7 @@ import {
   markerHits,
   markersFor,
 } from '../atlas/context'
-import { places, type Destination } from '../atlas/destinations'
+import { categories, places, type Destination } from '../atlas/destinations'
 import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
@@ -122,7 +123,7 @@ type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
   exhibit: Exhibit
   sample?: Sample
   pickLayer: (sample: Sample) => void
-  category: string
+  selectedCategories: readonly string[]
   discoveryCard: boolean
   arrive: (place: Destination | Entry) => void
   contextHit?: (x: number, y: number, p?: Vector3) => (() => void) | undefined
@@ -141,7 +142,7 @@ function Earth({
   sample,
   pickLayer,
   discoveryCard,
-  category,
+  selectedCategories,
   arrive,
   contextHit,
   failed,
@@ -306,7 +307,7 @@ function Earth({
     [
       prefs,
       active,
-      category,
+      selectedCategories,
       selected,
       selectedPoint,
       revealed,
@@ -658,7 +659,12 @@ function View({
   const inside = !!trip?.interior
   const guided = inside || !!trip?.mode || !!trip?.compass
   const context = trip?.context
-  const [category, setCategory] = useState('')
+  const [selectedCategories, setSelectedCategories] =
+    useState<readonly string[]>(categories)
+  const filteredMarkers = useMemo(
+    () => markersFor(selectedCategories),
+    [selectedCategories],
+  )
   const [nearby, setNearby] = useState(noChoices)
   const [started, begin] = useState(false)
   function pickLayer(next: Sample) {
@@ -703,7 +709,7 @@ function View({
     open(undefined)
     setSample(undefined)
     setCollapsed(false)
-    setCategory('')
+    setSelectedCategories(categories)
     begin(false)
     setNearby(noChoices)
     input.current?.cancelTap()
@@ -853,7 +859,7 @@ function View({
                 sample,
                 pickLayer,
                 prefs: card ? { ...prefs, auto: false } : prefs,
-                category,
+                selectedCategories,
                 discoveryCard: context === 'discovery' && !!card,
                 arrive,
                 host,
@@ -886,14 +892,15 @@ function View({
         )}
         {active &&
           context === 'discovery' &&
-          markersFor(category).map(({ place: p, index }) => (
+          filteredMarkers.map(({ place: p, index }) => (
             <button
               key={p.id}
               type="button"
               hidden
               data-index={index}
               className="discovery-dot"
-              aria-label={p.name}
+              data-human={p.category === humanCategory}
+              aria-label={p.name + ', ' + p.category}
               aria-pressed={card === p}
               onClick={(e) => {
                 if (e.detail === 0) selectMarker(p)
@@ -962,13 +969,13 @@ function View({
           started={started}
           nearby={nearby}
           card={modelCard}
-          category={category}
+          selectedCategories={selectedCategories}
           reading={!!card}
           filter={(next) => {
             input.current?.cancelTap()
             setNearby(noChoices)
-            setCategory(next)
-            if (card && next && card.category !== next) {
+            setSelectedCategories(next)
+            if (card && !next.includes(card.category)) {
               input.current?.cancelVisit()
               narrator.stop()
               open(undefined)

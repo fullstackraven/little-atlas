@@ -74,10 +74,8 @@ export const hemispheres = (
 
 // Projection and tap resolution use the same registry index even after filtering.
 const markers = places.map((place, index) => ({ place, index }))
-export function markersFor(category: string) {
-  return category
-    ? markers.filter(({ place }) => place.category === category)
-    : markers
+export function markersFor(selected: readonly string[]) {
+  return markers.filter(({ place }) => selected.includes(place.category))
 }
 
 // Resolve overlap in CSS pixels, independent of device density and zoom.

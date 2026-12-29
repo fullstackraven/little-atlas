@@ -21,7 +21,7 @@ export function Guide({
   started,
   nearby,
   card,
-  category,
+  selectedCategories,
   filter,
   reading,
   choose,
@@ -32,8 +32,8 @@ export function Guide({
   started: boolean
   nearby: Destination[]
   card: CardState
-  category: string
-  filter: (category: string) => void
+  selectedCategories: readonly string[]
+  filter: (selectedCategories: readonly string[]) => void
   reading: boolean
   choose: (p: Destination) => void
 }) {
@@ -42,10 +42,22 @@ export function Guide({
   const selector = discovery && (
     <select
       aria-label="Filter destinations"
-      value={category}
-      onChange={(e) => filter(e.target.value)}
+      value={
+        selectedCategories.length === categories.length
+          ? ''
+          : selectedCategories.length === 1
+            ? selectedCategories[0]
+            : 'mixed'
+      }
+      onChange={(e) => filter(e.target.value ? [e.target.value] : categories)}
     >
       <option value="">All places</option>
+      {selectedCategories.length !== 1 &&
+        selectedCategories.length !== categories.length && (
+          <option disabled value="mixed">
+            {selectedCategories.length} categories
+          </option>
+        )}
       {categories.map((c) => (
         <option key={c}>{c}</option>
       ))}
@@ -60,6 +72,31 @@ export function Guide({
         exitLabel="Exit Discovery"
       >
         <div className="discovery-filter">{selector}</div>
+        <details className="combine">
+          <summary>Combine categories</summary>
+          <div>
+            {categories.map((c) => (
+              <label key={c}>
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.includes(c)}
+                  onChange={(e) =>
+                    filter(
+                      e.target.checked
+                        ? [...selectedCategories, c]
+                        : selectedCategories.filter((x) => x !== c),
+                    )
+                  }
+                />
+                {c}
+              </label>
+            ))}
+          </div>
+        </details>
+        <div className="marker-key">
+          <span>Natural geography</span>
+          <span>Cities and research stations</span>
+        </div>
         {nearby.length ? (
           <div className="nearby">
             {nearby.map((p) => (
@@ -68,6 +105,8 @@ export function Guide({
               </button>
             ))}
           </div>
+        ) : !selectedCategories.length ? (
+          <small>Choose a category or select All places.</small>
         ) : (
           !started && (
             <small>Spin Earth and tap a glowing dot to discover a place.</small>

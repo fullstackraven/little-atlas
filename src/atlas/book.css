@@ -428,10 +428,10 @@ main.book {
   height: 100%;
   grid-template-columns: 44% minmax(0, 1fr);
 }
-.gallery[data-rows='2'] > :nth-child(2) {
+.destinations .gallery[data-rows='2'] > :nth-child(2) {
   grid-area: 2 / 1;
 }
-.gallery[data-rows='2'] > :nth-child(3) {
+.destinations .gallery[data-rows='2'] > :nth-child(3) {
   grid-area: 2 / 2;
 }
 .gallery .feature b {
@@ -601,4 +601,44 @@ main.book {
   .shelf :is(.field, .volcano) > svg:last-child {
     display: none;
   }
+}
+
+/* Native column flow fills the top and bottom in lesson order. */
+.world-lessons {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.profile {
+  background: #e4efdf;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.profile b,
+.profile small,
+.references a {
+  display: block;
+}
+.profile small {
+  margin-top: 6px;
+}
+.references {
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.references summary {
+  cursor: pointer;
+  font-weight: 850;
+  color: var(--green);
+  padding-block: 16px;
+}
+.references a {
+  margin-top: 12px;
+  color: var(--green);
+}
+.reader .destination-gallery {
+  margin: 0 auto;
+  width: min(100%, 740px);
 }

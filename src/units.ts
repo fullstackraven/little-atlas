@@ -34,7 +34,7 @@ export function formatText(text: string, units: Units) {
           },
         )
       }
-      const value = number(a)
+      const value = number(a).replace(/^-0$/, '0')
       const label = units === 'us' ? us : metric
       if (!b && value === '1')
         return (

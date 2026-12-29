@@ -617,7 +617,7 @@ function App() {
             <Welcome />
           </div>
         ) : page === 'Learn' ? (
-          <Learn key={id} {...{ id, open, visit }} />
+          <Learn {...{ id, open, visit }} />
         ) : page === 'Discover' ? (
           <Discover
             {...{ id, open, visit }}

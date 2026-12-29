@@ -1,4 +1,5 @@
-import { destination } from '../narration/ids'
+import { sizeText } from './human'
+import { destination, arrivalReading } from '../narration/ids'
 import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -25,7 +26,7 @@ function Slide({ photo, first }: { photo: Photograph; first: boolean }) {
   )
 }
 
-function Gallery({ photos }: { photos: Photograph[] }) {
+export function Gallery({ photos }: { photos: Photograph[] }) {
   const strip = useRef<HTMLDivElement>(null)
   const [index, set] = useState(0)
   const photo = photos[index]
@@ -36,7 +37,7 @@ function Gallery({ photos }: { photos: Photograph[] }) {
     })
   }
   return (
-    <figure aria-label="Destination gallery">
+    <figure className="destination-gallery" aria-label="Destination gallery">
       <div
         className="slides"
         ref={strip}
@@ -115,12 +116,19 @@ export function Arrival({
         <Gallery photos={place.gallery} />
         <h2 id="arrival-title">{place.name}</h2>
         <div className="location">{place.region}</div>
-        <Listen id={destination(place.id)} />
+        {place.profile && (
+          <p>
+            <b>{sizeText(place.profile)}</b>
+          </p>
+        )}
+        <Listen
+          id={place.profile ? arrivalReading(place.id) : destination(place.id)}
+        />
         <p>
           <Text>{place.intro}</Text>
         </p>
         <ul>
-          {place.facts.map((f) => (
+          {place.facts.slice(0, place.profile ? 2 : undefined).map((f) => (
             <li key={f}>
               <Text>{f}</Text>
             </li>
