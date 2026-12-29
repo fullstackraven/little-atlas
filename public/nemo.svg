@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" font-family="sans-serif" text-anchor="middle">
+  <rect width="680" height="390" fill="#1c5975"/>
+  <path d="M0 123Q110 79 250 129T680 94V390H0" fill="#226785"/>
+  <path d="M0 253Q96 201 283 270T680 223V390H0" fill="#266f89"/>
+  <g fill="none" stroke="#d4ede2" stroke-width="3" stroke-dasharray="8 7">
+    <circle cx="320" cy="190" r="132" opacity=".45"/>
+    <path d="M320 58V190L388 77M320 190L314 322"/>
+  </g>
+  <g fill="#bcd387" stroke="#f8edc6" stroke-width="4">
+    <ellipse cx="320" cy="58" rx="11" ry="7"/>
+    <ellipse cx="388" cy="77" rx="10" ry="8"/>
+    <ellipse cx="314" cy="322" rx="12" ry="7"/>
+  </g>
+  <circle cx="320" cy="190" r="12" fill="#ffbb43" stroke="#fff5d4" stroke-width="4"/>
+  <g fill="#fff9ea" font-size="27" font-weight="bold">
+    <text x="254" y="42">Ducie</text>
+    <text x="474" y="75">Motu Nui</text>
+    <text x="314" y="361">Maher</text>
+    <text x="214" y="201" font-size="30">Point Nemo</text>
+  </g>
+  <text x="569" y="362" font-size="21" fill="#def1ef">Not to scale</text>
+</svg>

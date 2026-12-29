@@ -18,10 +18,10 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Hemisphere explanations | context.ts | — | 4 |
 | Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
-| Discover detail and Arrival | destinations.ts | — | 24 |
+| Discover detail and Arrival | destinations.ts | — | 100 |
 | Settings preview | catalog.mjs | — | 1 |
 
-These 729 identifiers resolve to 800 MP3s. There are 72 additional unit variants. The continent and country named Australia share their identification file. Each Discover detail and its arrival panel use the same reading. A reading includes the title, introduction and all previously narrated sections or facts.
+These 805 identifiers resolve to 877 MP3s. There are 73 additional unit variants. The continent and country named Australia share their identification file. Each Discover detail and its arrival panel use the same reading. A reading includes the title, introduction and all previously narrated sections or facts.
 
 ## Building and updating
 
@@ -42,7 +42,7 @@ npm run narration:generate -- "$HOME/little-atlas-voice"
 ```
 
 4. The generator trims, peak-normalizes, adds edge padding and encodes mono 24 kHz MP3s at 56 kbps. It atomically replaces each new clip, updates the manifest and runs the checker. Interrupted runs can resume. Review obsolete paths reported by the checker and remove only superseded recordings. The generator also replaces clips with missing or truncated MP3 headers. Run the check again and commit the manifest and audio with the content changes.
-5. Listen to the new files, especially short names, local names and numbers, in both unit settings. Add pronunciation exceptions to `pronunciation` in the catalog when needed. A change only invalidates matching texts. Increment `config.revision` for an intentional global audio-processing change. No paid account, API key or network access is needed after tool and weight installation.
+5. Listen to the new files, especially short names, local names and numbers, in both unit settings. Add destination-only exceptions to `destinationNames` and shared exceptions to `pronunciation` in the catalog when needed. A change only invalidates matching texts. Increment `config.revision` for an intentional global audio-processing change. No paid account, API key or network access is needed after tool and weight installation.
 
 ## Voice, usage and provenance
 

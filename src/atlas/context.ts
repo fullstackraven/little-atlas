@@ -72,6 +72,14 @@ export const hemispheres = (
   } satisfies Trip,
 }))
 
+// Projection and tap resolution use the same registry index even after filtering.
+const markers = places.map((place, index) => ({ place, index }))
+export function markersFor(category: string) {
+  return category
+    ? markers.filter(({ place }) => place.category === category)
+    : markers
+}
+
 // Resolve overlap in CSS pixels, independent of device density and zoom.
 // A precise hit wins unless the visible centers genuinely overlap.
 export function markerHits(

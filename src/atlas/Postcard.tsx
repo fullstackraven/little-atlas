@@ -1,4 +1,4 @@
-import type { Entry } from './knowledge'
+import type { Destination } from './destinations'
 import { Landscape } from './Art'
 
 function Trees({ jungle }: { jungle: boolean }) {
@@ -58,8 +58,19 @@ function Trees({ jungle }: { jungle: boolean }) {
     </>
   )
 }
-export function Postcard({ place }: { place: Entry }) {
+export function Postcard({ place }: { place: Destination }) {
   const { id, category } = place
+  if (place.postcard)
+    return (
+      <div className="art postcard">
+        <img
+          loading="lazy"
+          src={'./' + place.postcard}
+          alt={'Illustration of ' + place.name}
+        />
+        <img loading="lazy" src={'./locators/' + id + '.webp'} alt="" />
+      </div>
+    )
   const seed = [...id].reduce((n, c) => n + c.charCodeAt(0), 0)
   const dry = category === 'Deserts' || id === 'nile' || id === 'canyon'
   const cold = ['antarctica', 'greenland', 'baikal', 'iceland'].includes(id)

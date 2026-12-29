@@ -15,6 +15,7 @@ export function ModelCard({
   exit,
   close,
   solar,
+  exitLabel,
   children,
   exhibit,
 }: {
@@ -24,6 +25,7 @@ export function ModelCard({
   exit: () => void
   close?: () => void
   solar?: boolean
+  exitLabel?: string
   exhibit?: boolean
   children: ReactNode
 }) {
@@ -48,7 +50,7 @@ export function ModelCard({
         <div className="strata-head">
           <strong>{name ?? title}</strong>
           <button onClick={exit}>
-            {solar ? 'Return to Earth' : 'Exit model'}
+            {exitLabel ?? (solar ? 'Return to Earth' : 'Exit model')}
           </button>
           <button
             ref={minimize}
