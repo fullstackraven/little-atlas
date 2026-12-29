@@ -619,7 +619,11 @@ function App() {
         ) : page === 'Learn' ? (
           <Learn key={id} {...{ id, open, visit }} />
         ) : page === 'Discover' ? (
-          <Discover {...{ id, open, visit }} />
+          <Discover
+            {...{ id, open, visit }}
+            rows={saved.discoverRows}
+            setRows={(discoverRows) => set({ ...saved, discoverRows })}
+          />
         ) : (
           <Secondary
             {...{ page, go, toggle }}
