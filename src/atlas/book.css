@@ -228,8 +228,7 @@ main.book {
 .copy p {
   margin: 11px 0;
 }
-.actions,
-.rose {
+.actions {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -261,15 +260,6 @@ main.book {
   padding-left: 16px;
   border-left: 4px solid #e5b460;
   color: #344f59;
-}
-.rose button {
-  background: #fff;
-  border-radius: 50%;
-}
-.rose [aria-pressed='true'] {
-  background: var(--green);
-  color: white;
-  box-shadow: 0 0 0 3px #eac57b;
 }
 @media (max-width: 880px) {
   .shelf {

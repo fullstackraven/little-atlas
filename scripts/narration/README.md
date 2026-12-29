@@ -15,11 +15,12 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Magnetic features and ExhibitPanel | science.ts | 6 | 6 |
 | Solar system and ExhibitPanel | science.ts | 11 | 11 |
 | Volcano anatomy, overview and eruption | science.ts | 8 | 10 |
+| Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
 | Discover detail and Arrival | destinations.ts | — | 24 |
 | Settings preview | catalog.mjs | — | 1 |
 
-These 724 identifiers resolve to 795 MP3s. There are 72 additional unit variants. The continent and country named Australia share their identification file. Each Discover detail and its arrival panel use the same reading. A reading includes the title, introduction and all previously narrated sections or facts.
+These 725 identifiers resolve to 796 MP3s. There are 72 additional unit variants. The continent and country named Australia share their identification file. Each Discover detail and its arrival panel use the same reading. A reading includes the title, introduction and all previously narrated sections or facts.
 
 ## Building and updating
 

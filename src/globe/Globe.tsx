@@ -1,3 +1,4 @@
+import { LiveCompass } from '../atlas/LiveCompass'
 import { geography, modelId } from '../narration/ids'
 import { Cutaway, unfold } from './Cutaway'
 import {
@@ -139,6 +140,13 @@ function Earth({
       parseFloat(style.getPropertyValue('--safe')) || 0,
     )
   }, [size])
+  useLayoutEffect(() => {
+    const scene = host.current?.parentElement
+    if (!scene || !trip?.compass) return
+    scene.style.setProperty('--compass-x', framing.x + 'px')
+    scene.style.setProperty('--compass-y', -framing.y + 'px')
+    scene.style.setProperty('--compass-size', framing.r * 1.56 + 'px')
+  }, [host, framing, trip])
   const lift = useRef(0)
   const cutaway = useRef<Group>(null)
   const progress = useRef(0)
@@ -150,6 +158,7 @@ function Earth({
     session.current = exhibit
     navigateRef.current = navigate
     tapRef.current = (point) => {
+      if (trip?.compass) return
       if (!trip?.interior) return tap(point)
       const mesh = earth.current!
       const eye = new Vector3(0, 0, 1).applyQuaternion(
@@ -339,7 +348,7 @@ function Earth({
     mesh.material.uniforms.boundaries.value = 0
     if (trip?.mode !== 'plates') mesh.material.uniforms.plateMap.value = base
     mesh.material.uniforms.plateFocus.value = 0
-    if (trip?.mode) {
+    if (trip?.mode || trip?.compass) {
       mesh.material.uniforms.cut.value = 0
       progress.current = 0
       return
@@ -577,7 +586,7 @@ function View({
   const modelCard = { collapsed, setCollapsed }
   const exhibit = useExhibit(trip?.mode, active, prefs, exit, modelCard)
   const inside = !!trip?.interior
-  const guided = inside || !!trip?.mode
+  const guided = inside || !!trip?.mode || !!trip?.compass
   function pickLayer(next: Sample) {
     setCollapsed(false)
     if (collapsed && sample?.index === next.index) return
@@ -667,15 +676,17 @@ function View({
         tabIndex={0}
         role="application"
         aria-label={
-          trip?.mode === 'solar'
-            ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
-            : trip?.mode === 'volcano'
-              ? 'Volcano cutaway. Drag to rotate, pinch or scroll to zoom, drag with two fingers or Shift to pan. Tap a part or use Find a feature. Home resets the view.'
-              : trip?.mode
-                ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
-                : inside
-                  ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
-                  : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
+          trip?.compass
+            ? 'Compass over Earth. Drag or use arrows to turn Earth independently. Pinch or use plus and minus to zoom.'
+            : trip?.mode === 'solar'
+              ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
+              : trip?.mode === 'volcano'
+                ? 'Volcano cutaway. Drag to rotate, pinch or scroll to zoom, drag with two fingers or Shift to pan. Tap a part or use Find a feature. Home resets the view.'
+                : trip?.mode
+                  ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
+                  : inside
+                    ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
+                    : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
         }
       >
         <Canvas
@@ -760,6 +771,9 @@ function View({
         ))}
       {active && exhibit.mode && (
         <ExhibitPanel state={exhibit} discover={discover} />
+      )}
+      {active && !message && trip?.compass && (
+        <LiveCompass model={{ card: modelCard, exit }} />
       )}
       {active && inside && (
         <LayerPanel

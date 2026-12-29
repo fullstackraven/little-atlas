@@ -4,7 +4,8 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
 import { Fragment } from 'react'
 import { actions } from './science'
 import { topics, type Trip } from './topics'
-import { Art, CompassRose, Sunlight } from './Art'
+import { Art, Sunlight } from './Art'
+import { LiveCompass } from './LiveCompass'
 import { Flag, Listen } from './Reading'
 
 export type BookProps = {
@@ -83,7 +84,7 @@ export function Learn({ id, open, visit }: BookProps) {
   return (
     <section className="reader">
       <Back name="Learn" open={open} />
-      <Art id={topic.id} />
+      {topic.trip.compass ? <LiveCompass /> : <Art id={topic.id} />}
       <div className="copy">
         <h1 tabIndex={-1}>{topic.title}</h1>
         <p>
@@ -99,7 +100,6 @@ export function Learn({ id, open, visit }: BookProps) {
                 : undefined}
           </Visit>
         </div>
-        {topic.id === 'directions' && <CompassRose />}
         {topic.sections.map((s) => (
           <div className="chapter" key={s.title}>
             {s.entry && <Flag entry={s.entry} />}

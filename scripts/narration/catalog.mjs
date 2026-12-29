@@ -14,7 +14,7 @@ import {
   volcanoOverview,
   eruptionText,
 } from '../../src/atlas/science.ts'
-import { topics } from '../../src/atlas/topics.ts'
+import { topics, compassOverview } from '../../src/atlas/topics.ts'
 import { places } from '../../src/atlas/destinations.ts'
 import { formatText } from '../../src/units.ts'
 
@@ -115,6 +115,7 @@ function register(id, lines) {
 register('preview', [
   'Hello, little explorer! There’s a whole world waiting for us to discover. Where shall we go today?',
 ])
+register('compass.overview', [compassOverview])
 register('volcano.overview', [volcanoOverview])
 register('volcano.eruption', [eruptionText])
 const descriptions = []

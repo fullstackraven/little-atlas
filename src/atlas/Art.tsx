@@ -1,9 +1,9 @@
 import { ScienceArt } from './ScienceArt'
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 
 const directions = ['N', 'E', 'S', 'W']
 
-export function Art({ id }: { id: string }) {
+export function Art({ id, rose }: { id: string; rose?: Ref<SVGGElement> }) {
   const globe = (style = 'basic', x = 225, y = 110, r = 86) => (
     <image
       href={'./styles/' + style + '-preview.webp'}
@@ -161,34 +161,7 @@ export function Art({ id }: { id: string }) {
       )}
       {id === 'directions' && (
         <g transform="translate(225 110)">
-          <circle r="100" fill="#fff8df" stroke="#c48b4e" strokeWidth="5" />
-          <circle
-            r="70"
-            fill="none"
-            stroke="#97bab0"
-            strokeWidth="2"
-            strokeDasharray="2 5"
-          />
-          {directions.map((d, i) => (
-            <g key={d} transform={'rotate(' + i * 90 + ')'}>
-              <path
-                d="M-15 -15L0 -67L15 -15L0 0Z"
-                fill={i ? '#326067' : '#cf5d43'}
-              />
-              <path d="M0 -65L14 -15L0 0" fill={i ? '#81aca4' : '#ffa881'} />
-              <text
-                y="-76"
-                transform={'rotate(' + -i * 90 + ' 0 -83)'}
-                fontSize="20"
-                fontWeight="950"
-                textAnchor="middle"
-                fill="#183654"
-              >
-                {d}
-              </text>
-            </g>
-          ))}
-          <circle r="8" fill="#edb450" />
+          <CompassRose rose={rose} />
         </g>
       )}
       {id === 'halves' && (
@@ -285,19 +258,61 @@ export function Art({ id }: { id: string }) {
   )
 }
 
-export function CompassRose() {
-  const [i, set] = useState(0)
+export function CompassRose({
+  rose,
+  overlay = false,
+}: {
+  rose?: Ref<SVGGElement>
+  overlay?: boolean
+}) {
   return (
-    <div className="rose">
-      {directions.map((d, k) => (
-        <button key={d} aria-pressed={i === k} onClick={() => set(k)}>
-          {d}
-        </button>
-      ))}
-      <span>
-        {['North', 'East', 'South', 'West'][i]}　{['↑', '→', '↓', '←'][i]}
-      </span>
-    </div>
+    <>
+      <circle
+        fillOpacity={overlay ? 0.84 : 1}
+        r="100"
+        fill="#fff8df"
+        stroke="#c48b4e"
+        strokeWidth="5"
+      />
+      <circle
+        r="70"
+        fill="none"
+        stroke="#97bab0"
+        strokeWidth="2"
+        strokeDasharray="2 5"
+      />
+      <g ref={rose}>
+        {directions.map((d, i) => (
+          <g key={d} transform={'rotate(' + i * 90 + ')'}>
+            <path
+              d="M-15 -15L0 -67L15 -15L0 0Z"
+              fill={i ? '#326067' : '#cf5d43'}
+            />
+            <path d="M0 -65L14 -15L0 0" fill={i ? '#81aca4' : '#ffa881'} />
+            <text
+              y="-76"
+              transform={'rotate(' + -i * 90 + ' 0 -83)'}
+              fontSize="20"
+              fontWeight="950"
+              textAnchor="middle"
+              fill="#183654"
+            >
+              {d}
+            </text>
+          </g>
+        ))}
+      </g>
+      <circle r="8" fill="#edb450" />
+
+      {rose && (
+        <path
+          d="M-7 -109H7L0 -98Z"
+          fill={overlay ? 'white' : '#183654'}
+          stroke="#183654"
+          strokeWidth={overlay ? 1 : 0}
+        />
+      )}
+    </>
   )
 }
 export function Landscape({ type, seed }: { type: string; seed: number }) {
