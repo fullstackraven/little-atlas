@@ -459,12 +459,20 @@ nav [aria-current] {
 .summary {
   row-gap: 3px;
 }
+.invitation .summary {
+  padding-block: 10px;
+  row-gap: 2px;
+}
 .summary p {
   font-size: 15px;
 }
 .badge {
   width: 60px;
   height: 60px;
+}
+.invitation .badge {
+  width: 54px;
+  height: 54px;
 }
 .badge svg {
   width: 34px;
@@ -518,6 +526,10 @@ nav [aria-current] {
   }
   .panel h1 {
     font-size: 23px;
+  }
+  .invitation .badge {
+    width: 44px;
+    height: 44px;
   }
   .badge {
     width: 48px;

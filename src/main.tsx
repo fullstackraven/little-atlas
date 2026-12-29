@@ -108,7 +108,7 @@ function Welcome() {
           <strong>YOU’RE EXPLORING</strong>
           <h1>Planet Earth</h1>
         </div>
-        <p>Seven continents. Five oceans. One incredible planet.</p>
+        <p>7 continents. 5 oceans. 1 amazing planet.</p>
       </section>
     </>
   )

@@ -1571,3 +1571,71 @@ test('interrupted or replaced learning flights cannot reopen cards after exit', 
   assert.ok(mesh.quaternion.equals(previous))
   control.dispose()
 })
+
+test('Discovery flights bring visible markers closer without pullback or extra roll', () => {
+  for (const place of places) {
+    const q = orientation(place)
+    q.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 1))
+    const centered = q.clone()
+    q.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 1.2))
+    const flight = Flight.toMarker(q, 1, place)
+    let zoom = 1
+    let distance = Math.sin(1.2)
+    while (!flight.done) {
+      const next = flight.step(q, 0.04, false)
+      const point = position(place.lat, place.lon).applyQuaternion(q)
+      const offset = next * Math.hypot(point.x, point.y)
+      assert.ok(next >= zoom && next <= maxZoom)
+      assert.ok(offset <= distance + 1e-8)
+      distance = offset
+      zoom = next
+    }
+    assert.equal(zoom, place.zoom)
+    assert.ok(q.angleTo(centered) < 1e-6)
+    const close = Flight.toMarker(q, maxZoom, place)
+    assert.equal(close.step(q, 0, true), maxZoom)
+    assert.ok(q.angleTo(centered) < 1e-6)
+  }
+})
+
+test('Discovery marker flights can be superseded, stopped, reset and exited', (t) => {
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const mesh = new Mesh()
+  const noop = () => {}
+  const control = controls(
+    new EventTarget(),
+    mesh,
+    new OrthographicCamera(),
+    noop,
+    noop,
+    noop,
+  )
+  t.after(() => control.dispose())
+  const step = (reduced = true) => control.step(0.04, reduced, false)
+  const previous = mesh.quaternion.clone()
+  control.visit(discovery)
+  step()
+  control.focusMarker(places[0])
+  step(false)
+  const other = places[1]
+  control.focusMarker(other)
+  step()
+  assert.ok(
+    position(other.lat, other.lon).applyQuaternion(mesh.quaternion).z > 0.99999,
+  )
+  control.focusMarker(places[2])
+  const zoom = step(false)
+  const stopped = mesh.quaternion.clone()
+  control.cancelVisit()
+  assert.equal(step(), zoom)
+  assert.ok(mesh.quaternion.equals(stopped))
+  control.command('Home')
+  assert.equal(step(), 1)
+  assert.ok(mesh.quaternion.angleTo(orientation(discovery)) < 1e-6)
+  control.focusMarker(other)
+  step(false)
+  control.visit()
+  assert.equal(step(), 1)
+  assert.ok(mesh.quaternion.equals(previous))
+})
