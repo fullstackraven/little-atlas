@@ -1,6 +1,7 @@
+import { discovery } from './context'
 import { destination } from '../narration/ids'
 import { Text } from './Measure'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Telescope } from 'lucide-react'
 import { places } from './destinations'
 import { Visit, Back, type BookProps } from './Book'
 import { Listen } from './Reading'
@@ -28,6 +29,14 @@ export function Discover({ id, open, visit }: BookProps) {
       <section className="library destinations">
         <h1>Discover our world.</h1>
         <p>Where will your curiosity take you today?</p>
+        <button className="discover-entry" onClick={() => visit(discovery)}>
+          <Telescope size={29} />
+          <span>
+            <b>Discovery Mode</b>Spin Earth and discover amazing places around
+            the world.
+          </span>
+          <ChevronRight />
+        </button>
         {tile(places[0], true)}
         {[...new Set(places.map((p) => p.category))].map((cat) => (
           <section key={cat}>

@@ -1465,3 +1465,109 @@ test('one compass subscription survives model handoff, suspends and respects den
   done()
   await Promise.resolve()
 })
+
+import {
+  discovery,
+  hemispheres,
+  includesEntry,
+  markerHits,
+} from '../src/atlas/context.ts'
+
+test('focused lessons filter the shared world and fly to the matching card', () => {
+  for (const [id, count] of [
+    ['continents', 7],
+    ['oceans', 5],
+    ['poles', 2],
+  ]) {
+    const lesson = topics.find((t) => t.id === id)
+    const eligible = world.filter((e) => includesEntry(lesson.trip.context, e))
+    assert.equal(eligible.length, count)
+    assert.deepEqual(
+      lesson.sections.filter((s) => s.trip).map((s) => s.trip.focus),
+      eligible,
+    )
+    for (const { entry, trip } of lesson.sections.filter((s) => s.trip)) {
+      assert.equal(trip.context, lesson.trip.context)
+      assert.equal(trip.lat, entry.lat)
+      assert.equal(trip.lon, entry.lon)
+      assert.ok(entries['geo.' + entry.id + '.read'])
+    }
+  }
+  const land = topics.find((t) => t.id === 'land')
+  assert.equal(
+    world.filter((e) => includesEntry(land.trip.context, e)).length,
+    12,
+  )
+  for (const { title, trip } of land.sections.filter((s) => s.trip)) {
+    assert.equal(trip.destination.category, title)
+    assert.ok(places.includes(trip.destination))
+  }
+})
+
+test('each hemisphere selects its geographic side and matching recording', () => {
+  const halves = topics.find((t) => t.id === 'halves')
+  assert.equal(halves.trip, hemispheres[0].trip)
+  for (const [i, h] of hemispheres.entries()) {
+    const section = halves.sections.find((s) => s.title === h.title)
+    assert.equal(section.trip.hemisphere, i)
+    const axis = i < 2 ? 'y' : 'x'
+    assert.equal(h.trip.overlay, i < 2 ? 'northSouth' : 'eastWest')
+    const center = position(h.trip.lat, h.trip.lon)
+    assert.ok(center[axis] * h.sign > 0)
+    assert.equal(h.sign, i % 2 ? -1 : 1)
+    assert.ok(clips[entries[h.id]].includes(h.title))
+  }
+})
+
+test('discovery resolves every catalog point and offers nearby alternatives', () => {
+  const points = places.map(({ lat, lon }, index) => ({
+    index,
+    x: lon * 10,
+    y: lat * 10,
+  }))
+  for (const p of points)
+    assert.equal(markerHits(points, p.x, p.y)[0], places[p.index])
+  assert.deepEqual(
+    markerHits(
+      [
+        { index: 3, x: 4, y: 3 },
+        { index: 1, x: 0, y: 0 },
+      ],
+      0,
+      0,
+    ),
+    [places[1], places[3]],
+  )
+  assert.deepEqual(markerHits(points, 9000, 0), [])
+})
+
+test('interrupted or replaced learning flights cannot reopen cards after exit', (t) => {
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const mesh = new Mesh()
+  const noop = () => {}
+  const control = controls(
+    new EventTarget(),
+    mesh,
+    new OrthographicCamera(),
+    noop,
+    noop,
+    noop,
+  )
+  const step = () => control.step(0.04, true, false)
+  const target = topics.find((t) => t.id === 'land').sections[0].trip
+  const previous = mesh.quaternion.clone()
+  const stale = () => assert.fail('stale arrival')
+  control.visit(target, stale)
+  control.step(0.04, false, false)
+  control.cancelVisit()
+  step()
+  control.visit(target, stale)
+  control.visit(discovery)
+  step()
+  control.visit(target, stale)
+  control.visit()
+  assert.equal(step(), 1)
+  assert.ok(mesh.quaternion.equals(previous))
+  control.dispose()
+})
