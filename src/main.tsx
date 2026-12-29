@@ -1,3 +1,10 @@
+import { CompassSettings } from './atlas/LiveCompass'
+import {
+  activateCompass,
+  compassStatus,
+  restoreCompass,
+  subscribeHeading,
+} from './atlas/heading'
 import { UnitContext } from './atlas/Measure'
 import { useViewport } from './viewport'
 import { lessons } from './atlas/science'
@@ -43,7 +50,7 @@ const tabs = [
 type Toggle = (
   key: Exclude<
     keyof Preferences,
-    'speed' | 'units' | 'mode' | 'style' | 'overlay'
+    'liveCompass' | 'speed' | 'units' | 'mode' | 'style' | 'overlay'
   >,
 ) => void
 type Options = { prefs: Preferences; toggle: Toggle }
@@ -105,9 +112,64 @@ function Welcome() {
     </>
   )
 }
+function CompassAccess({
+  retry,
+  preferred,
+}: {
+  retry: () => void
+  preferred: boolean | null
+}) {
+  const [status, show] = useState(compassStatus)
+  const [checking, check] = useState(
+    preferred === true || location.hash === '#Settings/compass',
+  )
+  useEffect(() => {
+    if (!checking) return
+    // A single sample checks availability without tracking turns in Settings.
+    return subscribeHeading(({ status }) => {
+      show(status)
+      if (status !== 'waiting') check(false)
+    })
+  }, [checking])
+  const detail = {
+    waiting: checking ? 'Finding north…' : 'Check for a live compass signal.',
+    required: 'Orientation permission required.',
+    denied:
+      'Access denied. Your browser may require a change in device settings.',
+    unsupported: 'Live compass is not supported here.',
+    unavailable:
+      'No compass signal. Check device support and browser permissions.',
+    unreliable: 'Weak signal. Hold your device flat, away from metal.',
+    live: 'Live signal detected.',
+  }[status]
+  return (
+    <div className="row" id="compass-access">
+      <span>
+        Compass Access<small role="status">{detail}</small>
+      </span>
+      {status !== 'unsupported' && status !== 'live' && !checking && (
+        <button
+          className="listen"
+          onClick={() => {
+            retry()
+            check(true)
+          }}
+        >
+          {status === 'required'
+            ? 'Allow'
+            : status === 'waiting'
+              ? 'Check'
+              : 'Retry'}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Secondary({
   page,
   enter,
+  retry,
   go,
   prefs,
   toggle,
@@ -116,6 +178,7 @@ function Secondary({
   speed,
   overlay,
 }: Options & {
+  retry: () => void
   enter: (trip: Trip) => void
   overlay: (key: Overlay) => void
   speed: (value: Preferences['speed']) => void
@@ -220,6 +283,9 @@ function Secondary({
                   press={() => toggle(key)}
                 />
               ))}
+              {i === 0 && (
+                <CompassAccess preferred={prefs.liveCompass} retry={retry} />
+              )}
             </section>
           ))}
           <fieldset>
@@ -361,6 +427,23 @@ function Secondary({
     </article>
   )
 }
+function AppProviders({
+  units,
+  settings,
+  children,
+}: {
+  units: Preferences['units']
+  settings: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <UnitContext.Provider value={units}>
+      <CompassSettings.Provider value={settings}>
+        {children}
+      </CompassSettings.Provider>
+    </UnitContext.Provider>
+  )
+}
 function App() {
   const [{ page, id }, show] = useState(() => route(location.hash))
   const [previous, travel] = useState<Trip>()
@@ -387,12 +470,28 @@ function App() {
         .querySelector<HTMLElement>('.reader h1')
         ?.focus({ preventScroll: true })
     window.scrollTo(0, history.state?.y ?? 0)
+    if (page === 'Settings' && id === 'compass')
+      document
+        .getElementById('compass-access')
+        ?.scrollIntoView({ block: 'center' })
   }, [page, id])
+  const [saved, set] = useState(read)
+  useLayoutEffect(() => restoreCompass(saved.liveCompass), [saved.liveCompass])
+  function access(retry = false) {
+    void activateCompass(retry).then((value) => {
+      if (value !== undefined)
+        set((old) =>
+          old.liveCompass === value ? old : { ...old, liveCompass: value },
+        )
+    })
+  }
   function open(slug?: string) {
+    if (page === 'Learn' && slug === 'directions') access()
     if (!slug && history.state?.parent === '#' + page) history.back()
     else go(page, slug)
   }
   function visit(destination: Trip) {
+    if (destination.compass) access()
     const special =
       destination.interior || destination.mode || destination.compass
     showModel(special ? destination : undefined)
@@ -400,7 +499,6 @@ function App() {
     setIntro(false)
     go('Explore')
   }
-  const [saved, set] = useState(read)
   const [intro, setIntro] = useState(true)
   const navigate = useCallback((reset: boolean) => {
     setIntro(reset)
@@ -445,7 +543,10 @@ function App() {
     set({ ...saved, [k]: !saved[k] })
   }
   return (
-    <UnitContext.Provider value={saved.units}>
+    <AppProviders
+      units={saved.units}
+      settings={() => go('Settings', 'compass')}
+    >
       <main
         className={
           explore
@@ -501,6 +602,7 @@ function App() {
           <Secondary
             {...{ page, go, toggle }}
             enter={visit}
+            retry={() => access(true)}
             prefs={{ ...saved, reduced: prefs.reduced }}
             overlay={(key) => {
               showModel(undefined)
@@ -525,7 +627,7 @@ function App() {
           </button>
         ))}
       </nav>
-    </UnitContext.Provider>
+    </AppProviders>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

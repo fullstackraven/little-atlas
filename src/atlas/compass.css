@@ -1,11 +1,8 @@
-.bearing,
-.compass-options {
+.bearing {
   text-align: center;
   font-weight: 700;
   font-size: 15px;
   line-height: 1.4;
-}
-.bearing {
   margin-top: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -14,33 +11,17 @@
   font-size: clamp(30px, 5vw, 40px);
   font-weight: 950;
 }
-.bearing strong span {
-  font-size: 0.65em;
-}
-.compass-options {
-  margin: 10px auto;
-  color: #395569;
-  font-size: 14px;
-}
-.compass-options > div + div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 6px;
-}
-.compass-options button {
-  min-width: 44px;
+.bearing button {
+  pointer-events: auto;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0 4px;
   min-height: 44px;
-  border-radius: 24px;
-  background: #dcebdc;
-  color: var(--green);
+  gap: 4px;
 }
-.compass-options .enable {
-  background: var(--green);
-  color: white;
-  padding-inline: 14px;
-  font-weight: 800;
+.earth-compass .bearing:has(button) {
+  padding: 0 6px;
 }
 .earth-compass {
   position: absolute;
@@ -83,9 +64,6 @@
 }
 .compass-copy {
   font-size: 15px;
-}
-.compass-copy .compass-options {
-  margin: 0 0 10px;
 }
 [data-reduced='false'] .earth-compass {
   animation: show-compass 0.5s ease-out 0.35s backwards;

@@ -468,7 +468,9 @@ test('v2 upgrade removes the terrain flag and preserves overlays', () => {
       'auto',
     ])
       assert.equal(next[key], old[key])
-    save({ ...next, style: 'removed' })
+    assert.equal(next.liveCompass, null)
+    save({ ...next, liveCompass: terrain, style: 'removed' })
+    assert.equal(read().liveCompass, terrain)
     assert.equal(read().style, 'basic')
   }
 })
@@ -1352,7 +1354,8 @@ import {
   delta,
   sector,
   subscribeHeading,
-  enableCompass,
+  activateCompass,
+  restoreCompass,
 } from '../src/atlas/heading.ts'
 
 test('compass uses north-referenced samples and follows the top of the screen', () => {
@@ -1395,18 +1398,23 @@ test('one compass subscription survives model handoff, suspends and respects den
   const see = ({ status, angle }) =>
     results.push(status === 'live' ? angle : status)
   const unsupported = subscribeHeading(see)
-  assert.equal(results.at(-1), 'unavailable')
+  assert.equal(results.at(-1), 'unsupported')
   unsupported()
   await Promise.resolve()
   let prompts = 0
   win.DeviceOrientationEvent = {
     requestPermission: async () => {
       prompts++
-      return 'denied'
+      return 'granted'
     },
   }
+  restoreCompass(true)
+  const first = activateCompass()
+  assert.equal(prompts, 1)
   const stop = subscribeHeading(see)
-  assert.equal(results.at(-1), 'enable')
+  await activateCompass()
+  assert.equal(await first, true)
+  assert.equal(results.at(-1), 'waiting')
   const emit = (angle) =>
     win.dispatchEvent(
       Object.assign(new Event('deviceorientation'), {
@@ -1415,20 +1423,45 @@ test('one compass subscription survives model handoff, suspends and respects den
     )
   emit(282)
   stop()
+  await activateCompass()
   const exit = subscribeHeading(see)
+  assert.equal(results.at(-1), 'waiting')
+  emit(282)
+  exit()
+  const again = subscribeHeading(see)
   await Promise.resolve()
   assert.equal(results.at(-1), 282)
   doc.hidden = true
   doc.dispatchEvent(new Event('visibilitychange'))
   emit(180)
-  assert.equal(results.at(-1), 282)
+  assert.equal(results.at(-1), 'waiting')
   doc.hidden = false
   doc.dispatchEvent(new Event('visibilitychange'))
-  await enableCompass()
-  await enableCompass()
-  emit(180)
+  emit(90)
+  assert.equal(results.at(-1), 90)
   assert.equal(prompts, 1)
+  win.dispatchEvent(new Event('pagehide'))
+  win.dispatchEvent(new Event('pageshow'))
+  assert.equal(results.at(-1), 'waiting')
+  again()
+  await Promise.resolve()
+
+  // Fresh document with persisted refusal: only Settings can retry.
+  const fresh = await import('../src/atlas/heading.ts?restart')
+  fresh.restoreCompass(false)
+  const done = fresh.subscribeHeading(see)
+  await fresh.activateCompass()
   assert.equal(results.at(-1), 'denied')
-  exit()
+  assert.equal(prompts, 1)
+  win.DeviceOrientationEvent.requestPermission = async () => {
+    prompts++
+    return 'denied'
+  }
+  assert.equal(await fresh.activateCompass(true), false)
+  await fresh.activateCompass()
+  emit(180)
+  assert.equal(prompts, 2)
+  assert.equal(results.at(-1), 'denied')
+  done()
   await Promise.resolve()
 })
