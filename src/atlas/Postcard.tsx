@@ -58,19 +58,39 @@ function Trees({ jungle }: { jungle: boolean }) {
     </>
   )
 }
-export function Postcard({ place }: { place: Destination }) {
-  const { id, category } = place
-  if (place.postcard)
+export function Postcard({
+  place,
+  featured = false,
+}: {
+  place: Destination
+  featured?: boolean
+}) {
+  if (place.postcard || featured)
     return (
       <div className="art postcard">
-        <img
-          loading="lazy"
-          src={'./' + place.postcard}
-          alt={'Illustration of ' + place.name}
-        />
-        <img loading="lazy" src={'./locators/' + id + '.webp'} alt="" />
+        {place.postcard ? (
+          <img
+            loading="lazy"
+            src={'./' + place.postcard}
+            alt={'Illustration of ' + place.name}
+          />
+        ) : (
+          <Scene place={place} featured />
+        )}
+        <img loading="lazy" src={'./locators/' + place.id + '.webp'} alt="" />
       </div>
     )
+  return <Scene place={place} />
+}
+
+function Scene({
+  place,
+  featured = false,
+}: {
+  place: Destination
+  featured?: boolean
+}) {
+  const { id, category } = place
   const seed = [...id].reduce((n, c) => n + c.charCodeAt(0), 0)
   const dry = category === 'Deserts' || id === 'nile' || id === 'canyon'
   const cold = ['antarctica', 'greenland', 'baikal', 'iceland'].includes(id)
@@ -100,6 +120,7 @@ export function Postcard({ place }: { place: Destination }) {
     <svg
       className="art"
       viewBox="0 0 450 220"
+      preserveAspectRatio={featured ? 'xMidYMid slice' : undefined}
       role="img"
       aria-label={'Illustration of ' + place.name}
     >
@@ -390,22 +411,26 @@ export function Postcard({ place }: { place: Destination }) {
       {id === 'congo' && (
         <path fill="#5d9160" d="M0 154C129 140 253 217 450 136V220H0Z" />
       )}
-      <circle cx="398" cy="52" r="41" fill="#fff9ed" />
-      <image
-        href={'./locators/' + id + '.webp'}
-        x="360"
-        y="14"
-        width="76"
-        height="76"
-      />
-      <circle
-        cx="398"
-        cy="52"
-        r="5.8"
-        fill="#c84032"
-        stroke="white"
-        strokeWidth="2.4"
-      />
+      {!featured && (
+        <g>
+          <circle cx="398" cy="52" r="41" fill="#fff9ed" />
+          <image
+            href={'./locators/' + id + '.webp'}
+            x="360"
+            y="14"
+            width="76"
+            height="76"
+          />
+          <circle
+            cx="398"
+            cy="52"
+            r="5.8"
+            fill="#c84032"
+            stroke="white"
+            strokeWidth="2.4"
+          />
+        </g>
+      )}
     </svg>
   )
 }

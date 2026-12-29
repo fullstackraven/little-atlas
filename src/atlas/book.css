@@ -330,7 +330,7 @@ main.book {
   display: block;
   pointer-events: none;
 }
-.postcard img + img {
+.postcard > img:last-child {
   position: absolute;
   width: 17%;
   top: 6.36%;
@@ -351,6 +351,13 @@ main.book {
   border: 1px solid white;
   border-radius: 50%;
 }
+.browse-places {
+  display: flex;
+  align-items: center;
+  color: #486362;
+  font-weight: 850;
+  font-size: 15px;
+}
 .discover-layout {
   display: flex;
   width: fit-content;
@@ -361,17 +368,17 @@ main.book {
   border-radius: 18px;
 }
 .discover-layout button {
-  gap: 7px;
-  padding: 0 14px;
-  border-radius: 15px;
-  font-size: 15px;
-  font-weight: 850;
+  width: 46px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  color: #486362;
 }
 .discover-layout [aria-pressed='true'] {
   background: var(--green);
   color: white;
 }
-.discover-layout + section h2 {
+.browse-places + section h2 {
   margin-top: 16px;
 }
 .destinations h2 {
@@ -400,9 +407,13 @@ main.book {
   height: auto;
   margin-bottom: 12px;
   background: #193e53;
+  align-content: stretch;
+  min-height: clamp(132px, 25vw, 215px);
   overflow-wrap: anywhere;
 }
 .today {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: #ffdc96;
   font-size: 13px;
   font-weight: 900;
@@ -415,7 +426,6 @@ main.book {
   grid-row: 1;
   margin: 0;
   height: 100%;
-  align-content: center;
   grid-template-columns: 44% minmax(0, 1fr);
 }
 .gallery[data-rows='2'] > :nth-child(2) {
@@ -436,22 +446,37 @@ main.book {
 .gallery .feature > span {
   padding: 12px;
 }
-.destinations .feature > .art {
-  height: auto;
-  width: calc(100% - 10px);
-  margin-left: 12px;
-  border-radius: 12px;
+.destinations .feature > .postcard {
+  align-self: stretch;
+  aspect-ratio: auto;
+  margin: 0;
+  width: 100%;
+  clip-path: none;
+}
+.feature .postcard > :first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feature .postcard > img:last-child {
+  top: 9px;
+  right: 9px;
+  width: 30px;
+}
+.feature .postcard::after {
+  top: 24px;
+  left: calc(100% - 24px);
+  width: 5px;
 }
 @media (max-width: 580px) {
   .gallery {
     grid-auto-columns: max(148px, 45%);
     gap: 12px;
   }
-  .feature > .art {
-    clip-path: none;
-  }
   .feature > span {
-    padding-left: 10px;
+    padding-left: 14px;
   }
 
   .gallery .tile b {
