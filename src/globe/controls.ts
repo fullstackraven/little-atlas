@@ -1,3 +1,4 @@
+import { isTemporary } from '../atlas/context.ts'
 import { turnVolcano } from './volcanoFlight.ts'
 import { SolarView, overviewLimit, focusLimit } from './solarView.ts'
 import { Flight, orientation } from './travel.ts'
@@ -78,7 +79,8 @@ export function controls(
       if (volcano() && current) {
         q.copy(orientation(current))
         zoom = target = 1
-      } else target = saved ? Math.min(modelZoom, zoom) : zoom
+      } else
+        target = saved && !current?.context ? Math.min(modelZoom, zoom) : zoom
     }
     pivot = undefined
     goal = null
@@ -94,7 +96,7 @@ export function controls(
           : focused()
             ? focusLimit
             : overviewLimit
-        : saved && current?.mode !== 'plates'
+        : saved && !current?.context && current?.mode !== 'plates'
           ? modelZoom
           : maxZoom,
       Math.max(1, value),
@@ -141,10 +143,7 @@ export function controls(
         break
       case 'Home':
         solar.reset()
-        goal =
-          current?.interior || current?.compass || current?.mode
-            ? orientation(current)
-            : initial
+        goal = current && isTemporary(current) ? orientation(current) : initial
         scale(1)
         break
       case '+':
@@ -188,10 +187,7 @@ export function controls(
     (e) => {
       e.preventDefault()
       // Ignore isolated sub-pixel trackpad noise without dropping a slow scroll.
-      if (
-        (current?.mode || current?.interior || current?.compass) &&
-        !e.deltaMode
-      ) {
+      if (isTemporary(current) && !e.deltaMode) {
         if (e.timeStamp - lastWheel > 140) wheelTravel = 0
         lastWheel = e.timeStamp
         wheelTravel += Math.hypot(e.deltaX || 0, e.deltaY)
@@ -268,12 +264,7 @@ export function controls(
       const next = new Vector2(e.clientX, e.clientY)
       if (pinch) {
         if (pointers.size === 2) {
-          if (
-            (current?.mode || current?.interior || current?.compass) &&
-            !drag &&
-            next.distanceTo(p) < 4
-          )
-            return
+          if (isTemporary(current) && !drag && next.distanceTo(p) < 4) return
           const old = distance()
           const [a, b] = pointers.values()
           const mid = a.clone().lerp(b, 0.5)
@@ -356,16 +347,18 @@ export function controls(
       } else {
         if (pending) commitTap()
         const rect = el.getBoundingClientRect()
-        lastHit = current?.mode
-          ? special?.(
-              end.x - rect.left - rect.width / 2,
-              rect.top + rect.height / 2 - end.y,
-              p?.normalize(),
-            )
-          : p
-            ? () => tap(p.normalize())
-            : undefined
-        if (!lastHit) return
+        lastHit =
+          current?.mode || current?.context
+            ? special?.(
+                end.x - rect.left - rect.width / 2,
+                rect.top + rect.height / 2 - end.y,
+                p?.normalize(),
+              )
+            : p
+              ? () => tap(p.normalize())
+              : undefined
+        // An empty part of a guide can still be double-tapped to zoom.
+        if (!lastHit && !(current?.context && p)) return
         lastPoint = end
         pending = setTimeout(commitTap, 350)
       }
@@ -401,7 +394,7 @@ export function controls(
     visit(destination?: Trip, arrive?: () => void) {
       cancelTap()
       solar.reset(true)
-      if (destination?.interior || destination?.mode || destination?.compass) {
+      if (isTemporary(destination)) {
         saved ??= { rotation: q.clone(), zoom, trip: current }
       } else if (saved) {
         stop()

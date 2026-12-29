@@ -1,3 +1,4 @@
+import { isTemporary } from './atlas/context'
 import { CompassSettings } from './atlas/LiveCompass'
 import {
   activateCompass,
@@ -492,8 +493,7 @@ function App() {
   }
   function visit(destination: Trip) {
     if (destination.compass) access()
-    const special =
-      destination.interior || destination.mode || destination.compass
+    const special = isTemporary(destination)
     showModel(special ? destination : undefined)
     if (!special) travel({ ...destination })
     setIntro(false)
@@ -505,6 +505,9 @@ function App() {
     if (reset) travel(undefined)
   }, [])
   const explore = page === 'Explore'
+  useLayoutEffect(() => {
+    if (!explore && model?.context) showModel(undefined)
+  }, [explore, model])
   useViewport(explore, page + id)
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -532,6 +535,7 @@ function App() {
   useEffect(() => save(saved), [saved])
   const prefs = {
     ...saved,
+    mode: trip?.context ? ('always' as const) : saved.mode,
     auto: !model && saved.auto,
     outlines: !model && saved.outlines,
     overlay: effectiveOverlay(saved.overlay, trip),
@@ -560,6 +564,7 @@ function App() {
         <Globe
           discover={(slug) => go('Discover', slug)}
           exit={() => showModel(undefined)}
+          switchGuide={showModel}
           trip={trip}
           prefs={prefs}
           active={explore}

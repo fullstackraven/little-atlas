@@ -1,0 +1,172 @@
+.discover-entry {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  align-items: center;
+  background: var(--green);
+  color: white;
+  border-radius: 24px;
+  text-align: left;
+  padding: 16px 20px;
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+.discover-entry span {
+  flex: 1;
+  line-height: 1.35;
+}
+.discover-entry b {
+  display: block;
+  font-size: 21px;
+  font-weight: 950;
+  margin-bottom: 2px;
+}
+.lesson-guide .strata-head {
+  padding-block: 5px;
+  gap: 6px;
+}
+.lesson-guide .strata-head button {
+  gap: 4px;
+}
+.lesson-guide select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+  background: #dcebdd;
+  border: 0;
+  border-radius: 14px;
+  padding-inline: 6px;
+}
+.lesson-guide small {
+  padding-top: 0;
+}
+.lesson-guide .layer-copy {
+  font-size: 15px;
+}
+.nearby {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 4px 14px 14px;
+  flex-wrap: wrap;
+}
+.nearby button {
+  background: #dcebdd;
+  color: var(--green);
+  font-weight: 850;
+  border-radius: 18px;
+  padding-inline: 12px;
+}
+.scene:has(.arrival) .lesson-guide {
+  top: calc(var(--head) + 56px);
+  bottom: auto;
+  width: auto;
+  white-space: nowrap;
+}
+.scene:has(.arrival) .lesson-guide strong {
+  display: none;
+}
+button.discovery-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+}
+button.discovery-dot[hidden] {
+  display: none;
+}
+.discovery-dot:before,
+.discovery-dot:after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.discovery-dot:before {
+  width: 12px;
+  height: 12px;
+  background: #ffbf42;
+  border: 2px solid #fff4cb;
+  box-shadow:
+    0 0 0 2px #59381299,
+    0 2px 7px #102439a6;
+}
+.discovery-dot:after {
+  width: 23px;
+  height: 23px;
+  border: 2px solid #ffe79799;
+}
+.discovery-dot[aria-pressed='true']:before {
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 0 0 4px var(--ink);
+  background: #ff932e;
+}
+[data-reduced='false'] .discovery-dot:after {
+  animation: glimmer 3s ease-out infinite;
+}
+@keyframes glimmer {
+  from {
+    transform: scale(0.68);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.place[data-surface]::before {
+  content: attr(data-surface);
+  display: block;
+  letter-spacing: 1px;
+  font-size: 0.82em;
+  color: #ffe4ac;
+}
+.place.ocean[data-surface]::before {
+  color: #cefaff;
+}
+@media (max-width: 380px), (orientation: landscape) and (max-height: 540px) {
+  .lesson-guide .strata-head {
+    padding-inline: 7px;
+    flex-wrap: nowrap;
+  }
+  .lesson-guide .strata-head strong {
+    font-size: 16px;
+  }
+  .lesson-guide .strata-head button {
+    font-size: 13px;
+  }
+  .lesson-guide select {
+    flex-basis: 0;
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .scene:has(.arrival) .lesson-guide {
+    left: auto;
+    right: calc(var(--side) + 58px);
+    top: var(--head);
+  }
+  .scene:not(:has(.arrival)) .strata.lesson-guide {
+    width: min(42vw, 340px);
+  }
+  .strata.lesson-guide .strata-head button:first-of-type {
+    margin-left: auto;
+    max-width: none;
+  }
+}
+button.place {
+  pointer-events: auto;
+  display: block;
+}
+button.place[hidden] {
+  display: none;
+}

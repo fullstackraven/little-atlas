@@ -13,7 +13,9 @@ import { opening, probe, exposed, toggleLayer, type Sample } from './section'
 import { LayerPanel } from '../atlas/LayerPanel'
 import { layers } from '../atlas/geology'
 import { Arrival } from '../atlas/Arrival'
-import type { Destination } from '../atlas/destinations'
+import { Guide } from '../atlas/Guide'
+import { hemispheres, includesEntry, markerHits } from '../atlas/context'
+import { places, type Destination } from '../atlas/destinations'
 import { overlayIds } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
@@ -57,7 +59,7 @@ import { featureAt, groupFor, selections } from './countries'
 import { select, type Revealed } from './regions'
 import { Info } from 'lucide-react'
 import { InfoCard, voice as narrator } from '../atlas/Reading'
-import { entryFor, type Entry } from '../atlas/knowledge'
+import { entryFor, world, type Entry } from '../atlas/knowledge'
 import { Vector3, type Group } from 'three'
 
 let regions: DataView | undefined
@@ -88,7 +90,21 @@ const guideLabels = {
   grid: [belt, tag('Prime Meridian', 35, 0)],
   axis: [tag('North Pole', 90, 0), tag('South Pole', -90, 0)],
 }
+const destinations = places.map((p) => position(p.lat, p.lon))
+const noChoices: Destination[] = []
+const emptySelection: Revealed = new Map()
+function guidesFor(prefs: Preferences, trip?: Trip) {
+  const guides = guideLabels[prefs.overlay]
+  if (trip?.hemisphere === undefined) return guides
+  const h = hemispheres[trip.hemisphere]
+  return guides.filter(
+    (g) =>
+      !['North', 'South', 'East', 'West'].includes(g.name) ||
+      h.title.startsWith(g.name),
+  )
+}
 type Props = {
+  switchGuide: (trip: Trip) => void
   discover: (slug: string) => void
   exit: () => void
   trip?: Trip
@@ -97,11 +113,12 @@ type Props = {
   navigate: (reset: boolean) => void
   choose: (id: StyleId) => void
 }
-type Engine = Omit<Props, 'choose' | 'exit' | 'discover'> & {
+type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
   exhibit: Exhibit
   sample?: Sample
   pickLayer: (sample: Sample) => void
-  arrive: (place: Destination) => void
+  arrive: (place: Destination | Entry) => void
+  contextHit?: (x: number, y: number, p?: Vector3) => (() => void) | undefined
   failed: (previous: StyleId) => void
   selectedPoint?: Vector3
   selected?: number
@@ -117,6 +134,7 @@ function Earth({
   sample,
   pickLayer,
   arrive,
+  contextHit,
   failed,
   prefs,
   host,
@@ -153,9 +171,11 @@ function Earth({
   // Changing the guide must not recreate controls or lose the saved camera.
   const navigateRef = useRef(navigate)
   const session = useRef(exhibit)
+  const guideHit = useRef(contextHit)
   const tapRef = useRef(tap)
   useLayoutEffect(() => {
     session.current = exhibit
+    guideHit.current = contextHit
     navigateRef.current = navigate
     tapRef.current = (point) => {
       if (trip?.compass) return
@@ -167,7 +187,7 @@ function Earth({
       const hit = probe(point, eye, opening * progress.current)
       if (hit) pickLayer(hit)
     }
-  }, [tap, trip, pickLayer, navigate, exhibit])
+  }, [tap, trip, pickLayer, navigate, exhibit, contextHit])
   const earth = useRef<Mesh<BufferGeometry, ShaderMaterial>>(null)
   const [base, relief, edges, water, detail] = useLoader(
     AtlasLoader,
@@ -231,6 +251,7 @@ function Earth({
       cut: { value: 0 },
       sectionFrame: { value: new Matrix3() },
       diagram: { value: 0 },
+      hemisphereSign: { value: 0 },
       outlines: { value: 0 },
     }),
     [base, relief, edges, water, detail],
@@ -246,6 +267,7 @@ function Earth({
       (reset) => navigateRef.current(reset),
       (p) => tapRef.current(p),
       (x, y, p) => {
+        if (guideHit.current) return guideHit.current(x, y, p)
         const s = session.current
         const i = s.hit.current?.(x, y, p)
         if (i !== undefined) return () => session.current.choose(i)
@@ -277,16 +299,23 @@ function Earth({
   useEffect(() => {
     const controls = input.current
     if (!controls) return
-    const place = trip?.destination
+    const place = trip?.destination ?? trip?.focus
     controls.visit(trip, place ? () => arrive(place) : undefined)
     return () => controls.cancelVisit()
   }, [trip, input, arrive])
-  const guides = guideLabels[prefs.overlay]
+  const guides = guidesFor(prefs, trip)
   const destination = useMemo(
     () => (trip?.name ? position(trip.lat, trip.lon) : null),
     [trip],
   )
   const order = useMemo(() => {
+    if (trip?.context) {
+      const context = trip.context
+      const ids = world.flatMap((e, i) =>
+        includesEntry(context, e) ? [i] : [],
+      )
+      return ids.sort((a, b) => Number(b === selected) - Number(a === selected))
+    }
     const priority = [...revealed.keys()].reverse()
     if (selected !== undefined && !revealed.has(selected))
       priority.unshift(selected)
@@ -297,7 +326,7 @@ function Earth({
           ...[...entries.keys()].filter((i) => !priority.includes(i)),
         ]
       : priority
-  }, [revealed, prefs.style, prefs.mode, selected])
+  }, [revealed, prefs.style, prefs.mode, selected, trip])
   useFrame(({ size }, delta) => {
     const mesh = earth.current,
       el = host.current
@@ -334,6 +363,8 @@ function Earth({
     mesh.scale.setScalar(radius)
     mesh.updateMatrixWorld()
     if (appearance.update(mesh, dt, reduced)) invalidate()
+    mesh.material.uniforms.hemisphereSign.value =
+      trip?.hemisphere === undefined ? 0 : hemispheres[trip.hemisphere].sign
     mesh.material.uniforms.diagram.value = overlayIds.indexOf(prefs.overlay)
     mesh.material.uniforms.magnification.value = zoom
     mesh.material.uniforms.outlines.value = +prefs.outlines
@@ -385,19 +416,31 @@ function Earth({
     if (prefs.mode === 'off') return
     const occupied: number[][] = []
     const pin = el.parentElement!.querySelector<HTMLElement>('.pin')
-    if (pin && destination) {
-      const local = destination.clone().applyQuaternion(mesh.quaternion)
-      const r = radius * appearance.distance(destination, mesh)
+    const project = (node: HTMLElement, point: Vector3) => {
+      const local = point.clone().applyQuaternion(mesh.quaternion)
+      if (local.z < 0.04) {
+        node.hidden = true
+        return
+      }
+      const r = radius * appearance.distance(point, mesh)
       const x = layout.x + local.x * r,
         y = -layout.y - local.y * r
-      pin.hidden =
-        local.z < 0.04 ||
-        Math.abs(x) > size.width / 2 ||
-        Math.abs(y) > size.height / 2
-      if (!pin.hidden) {
-        pin.style.transform = 'translate(' + x + 'px,' + y + 'px)'
-        occupied.push([x, y - 21, 94])
+      node.hidden =
+        Math.abs(x) > size.width / 2 || Math.abs(y) > size.height / 2
+      if (!node.hidden) {
+        node.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+        return { x, y }
       }
+    }
+    if (trip?.context === 'discovery') {
+      el.querySelectorAll<HTMLElement>('.discovery-dot').forEach((node, i) =>
+        project(node, destinations[i]),
+      )
+      return
+    }
+    if (pin && destination) {
+      const center = project(pin, destination)
+      if (center) occupied.push([center.x, center.y - 21, 94])
     }
     const guideNodes = el.querySelectorAll<HTMLElement>('.guide-label')
     guideNodes.forEach((node, i) => {
@@ -499,6 +542,13 @@ function Earth({
         used++
         node.hidden = false
         if (node.textContent !== text) node.textContent = text
+        if (trip?.context) {
+          node.dataset.index = String(i)
+          if (trip.context === 'land')
+            node.dataset.surface =
+              world[i].category === 'Ocean' ? 'Water' : 'Land'
+          else delete node.dataset.surface
+        }
         node.classList.toggle('ocean', !political && name.includes('Ocean'))
         occupied.push([x, y, halfWidth])
         node.style.fontSize = labelFont + 'px'
@@ -553,6 +603,7 @@ class Boundary extends Component<{ children: ReactNode }> {
 }
 function View({
   discover,
+  switchGuide,
   exit,
   trip,
   prefs,
@@ -587,6 +638,9 @@ function View({
   const exhibit = useExhibit(trip?.mode, active, prefs, exit, modelCard)
   const inside = !!trip?.interior
   const guided = inside || !!trip?.mode || !!trip?.compass
+  const context = trip?.context
+  const [nearby, setNearby] = useState(noChoices)
+  const [started, begin] = useState(false)
   function pickLayer(next: Sample) {
     setCollapsed(false)
     if (collapsed && sample?.index === next.index) return
@@ -602,6 +656,11 @@ function View({
     (reset: boolean) => {
       if (reset) narrator.stop()
       open(undefined)
+      if (context) {
+        begin(true)
+        setNearby(noChoices)
+        return
+      }
       if (guided) {
         if (exhibit.mode === 'volcano') exhibit.setArrived(true)
         setCollapsed(!reset)
@@ -611,9 +670,11 @@ function View({
       }
       navigate(reset)
     },
-    [navigate, guided, exhibit],
+    [navigate, guided, exhibit, context],
   )
-  const arrive = useCallback((place: Destination) => {
+  const arrive = useCallback((place: Destination | Entry) => {
+    begin(true)
+    setNearby(noChoices)
     narrator.stop()
     open(place)
   }, [])
@@ -622,7 +683,10 @@ function View({
     open(undefined)
     setSample(undefined)
     setCollapsed(false)
-    if (!active) input.current?.cancelVisit()
+    begin(false)
+    setNearby(noChoices)
+    input.current?.cancelTap()
+    input.current?.cancelVisit()
   }, [active, trip])
   const [focus, mark] = useState<{
     group: string
@@ -635,12 +699,63 @@ function View({
       ? focus.id
       : undefined
   useEffect(() => {
-    if (!active) input.current?.cancelTap()
     if (prefs.mode === 'off') {
       update(selections())
       mark(undefined)
     }
   }, [active, prefs.mode])
+  function chooseFeature(entry: Entry) {
+    arrive(entry)
+    if (prefs.speak) void narrator.identify(geography(entry.id))
+  }
+  function contextHit(x: number, y: number, point?: Vector3) {
+    const surface = host.current
+    if (!surface || !context || context === 'halves') return
+    const rect = surface.getBoundingClientRect()
+    const px = rect.left + rect.width / 2 + x,
+      py = rect.top + rect.height / 2 - y
+    // Read projected bounds only on a classified tap. Gestures stay on
+    // the shared surface, including when they start directly on a dot.
+    if (context === 'discovery') {
+      const points = Array.from(
+        surface.querySelectorAll<HTMLElement>('.discovery-dot'),
+      ).flatMap((node, index) => {
+        if (node.hidden) return []
+        const box = node.getBoundingClientRect()
+        return [
+          { index, x: box.left + box.width / 2, y: box.top + box.height / 2 },
+        ]
+      })
+      const hits = markerHits(points, px, py)
+      if (hits.length === 1) return () => arrive(hits[0])
+      if (hits.length)
+        return () => {
+          narrator.stop()
+          open(undefined)
+          setNearby(hits)
+        }
+      return
+    }
+    for (const node of surface.querySelectorAll<HTMLElement>(
+      '.place:not([hidden])',
+    )) {
+      const box = node.getBoundingClientRect()
+      if (
+        px >= box.left &&
+        px <= box.right &&
+        py >= box.top &&
+        py <= box.bottom
+      ) {
+        const entry = world[Number(node.dataset.index)]
+        return () => chooseFeature(entry)
+      }
+    }
+    if (!point) return
+    const { lat, lon } = coordinates(point)
+    const i = featureAt(prefs.style, regions, polygons, lat, lon)
+    if (i !== undefined && includesEntry(context, world[i]))
+      return () => chooseFeature(world[i])
+  }
   function tap(point: Vector3) {
     open(undefined)
     if (!active || prefs.mode === 'off') return
@@ -715,12 +830,17 @@ function View({
                 active,
                 navigate: onNavigate,
                 tap,
-                selected,
+                contextHit: context ? contextHit : undefined,
+                selected: context
+                  ? trip.focus
+                    ? world.indexOf(trip.focus)
+                    : undefined
+                  : selected,
                 selectedPoint:
-                  prefs.mode === 'always' && selected !== undefined
+                  !context && prefs.mode === 'always' && selected !== undefined
                     ? focus?.point
                     : undefined,
-                revealed,
+                revealed: context ? emptySelection : revealed,
                 failed,
               }}
             />
@@ -732,14 +852,46 @@ function View({
             {layers[sample.index].name}
           </span>
         )}
+        {active &&
+          context === 'discovery' &&
+          places.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              hidden
+              className="discovery-dot"
+              aria-label={p.name}
+              aria-pressed={card === p}
+              onClick={(e) => {
+                if (e.detail === 0) arrive(p)
+              }}
+            />
+          ))}
         {!guided &&
+          context !== 'discovery' &&
+          context !== 'halves' &&
           prefs.mode !== 'off' &&
           Array.from(
             { length: prefs.style === 'countries' ? 42 : labels.length },
-            (_, i) => <span hidden key={i} className="place" />,
+            (_, i) =>
+              context ? (
+                <button
+                  hidden
+                  key={i}
+                  className="place"
+                  onClick={(e) => {
+                    if (e.detail === 0)
+                      chooseFeature(
+                        world[Number(e.currentTarget.dataset.index)],
+                      )
+                  }}
+                />
+              ) : (
+                <span hidden key={i} className="place" />
+              ),
           )}
         {prefs.mode !== 'off' &&
-          guideLabels[prefs.overlay].map(({ name }) => (
+          guidesFor(prefs, trip).map(({ name }) => (
             <span className="guide-label" key={name} hidden>
               {name}
             </span>
@@ -769,6 +921,16 @@ function View({
             {trip.name}
           </span>
         ))}
+      {active && trip?.context && (
+        <Guide
+          trip={trip}
+          exit={exit}
+          change={switchGuide}
+          started={started}
+          nearby={nearby}
+          choose={arrive}
+        />
+      )}
       {active && exhibit.mode && (
         <ExhibitPanel state={exhibit} discover={discover} />
       )}
@@ -786,6 +948,7 @@ function View({
       )}
       {active &&
         !guided &&
+        !context &&
         !card &&
         selected !== undefined &&
         prefs.mode !== 'off' && (
@@ -811,7 +974,9 @@ function View({
           <InfoCard entry={card} close={() => open(undefined)} />
         ))}
       <div className="rail">
-        {!guided && <StylePicker value={prefs.style} choose={choose} />}
+        {!guided && !context && (
+          <StylePicker value={prefs.style} choose={choose} />
+        )}
         {problem && (
           <p role="status" className="style-error">
             Couldn't load that style. Please try again.

@@ -1,3 +1,4 @@
+import { hemispheres } from '../../src/atlas/context.ts'
 import {
   geography,
   lesson,
@@ -115,6 +116,7 @@ function register(id, lines) {
 register('preview', [
   'Hello, little explorer! There’s a whole world waiting for us to discover. Where shall we go today?',
 ])
+for (const h of hemispheres) register(h.id, [h.title, h.text])
 register('compass.overview', [compassOverview])
 register('volcano.overview', [volcanoOverview])
 register('volcano.eruption', [eruptionText])

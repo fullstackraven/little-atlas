@@ -14,6 +14,7 @@ export function effectiveOverlay(saved: Overlay, trip?: { overlay?: Overlay }) {
 
 export const diagramShader = `
  uniform int diagram;
+ uniform float hemisphereSign;
  float band(float value,float width){
    float delta=max(fwidth(value),.00001);
    return 1.-smoothstep(width,width+1.,abs(value)/delta);
@@ -23,7 +24,10 @@ export const diagramShader = `
    float meridian=dir.x;
    if(diagram==2||diagram==3){
      float halfSide=diagram==2?dir.y:dir.x;
-     color=mix(color,halfSide>0.?vec3(.98,.65,.16):vec3(.17,.38,.94),.30);
+     if(hemisphereSign!=0.){
+       if(halfSide*hemisphereSign>=0.) color=mix(color,vec3(1.,.75,.21),.34);
+       else color=mix(color,vec3(.09,.19,.32),.48);
+     }else color=mix(color,halfSide>0.?vec3(.98,.65,.16):vec3(.17,.38,.94),.30);
    }
    if(diagram==4){
      float lat=asin(clamp(dir.y,-1.,1.));

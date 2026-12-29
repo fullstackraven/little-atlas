@@ -1,3 +1,10 @@
+import {
+  guideHome,
+  featureTrip,
+  hemispheres,
+  terrainExample,
+  type Context,
+} from './context.ts'
 import { estimate } from '../units.ts'
 import { lessons, type Mode } from './science.ts'
 import { inside, layers, modelNote } from './geology.ts'
@@ -6,6 +13,9 @@ import type { Overlay } from '../globe/overlays.ts'
 import { concepts, type Concept } from './concepts.ts'
 import { world, countries, type Entry, type Target } from './knowledge.ts'
 export type Trip = Target & {
+  context?: Context
+  focus?: Entry
+  hemisphere?: number
   mode?: Mode
   interior?: boolean
   destination?: Destination
@@ -30,10 +40,6 @@ export type Topic = {
 }
 const guides: Partial<Record<Concept, Overlay>> = {
   Equator: 'equator',
-  'Northern Hemisphere': 'northSouth',
-  'Southern Hemisphere': 'northSouth',
-  'Eastern Hemisphere': 'eastWest',
-  'Western Hemisphere': 'eastWest',
   'Prime Meridian': 'grid',
   Latitude: 'grid',
   Longitude: 'grid',
@@ -56,11 +62,11 @@ const feature = (entry: Entry): Section => ({
   entry,
   title: entry.name,
   text: entry.intro,
-  trip: entry,
+  trip: world.includes(entry) ? featureTrip(entry) : entry,
 })
 const example = (code: string) => feature(countries.find((e) => e.id === code)!)
 const home: Trip = { lat: 12, lon: -13, zoom: 1, style: 'basic' }
-const terrain: Trip = { lat: 31, lon: 84, zoom: 3, style: 'physical' }
+const terrain: Trip = { ...guideHome, context: 'land', style: 'physical' }
 export const compassOverview =
   'Hold your device flat. The little triangle marks the way you face. Turn slowly to find north. Spinning the globe won’t turn the compass.'
 export const topics: Topic[] = [
@@ -122,7 +128,7 @@ export const topics: Topic[] = [
     summary: 'Visit seven great lands.',
     intro:
       'A continent is one of Earth’s great areas of land. A single continent can hold many countries, languages and landscapes. This atlas groups the land into seven continents.',
-    trip: home,
+    trip: { ...guideHome, context: 'Continent' },
     sections: world.slice(0, 7).map(feature),
   },
   {
@@ -132,7 +138,7 @@ export const topics: Topic[] = [
     intro:
       concepts.Oceans +
       ' A whale can swim from one ocean to another without crossing land.',
-    trip: { ...home, lon: -155 },
+    trip: { ...guideHome, context: 'Ocean', lon: -155 },
     sections: world.slice(7, 12).map(feature),
   },
   {
@@ -163,7 +169,7 @@ export const topics: Topic[] = [
     summary: 'Find land and sea beneath the ice.',
     intro:
       'The ends of Earth’s spin axis are called poles. Stand at the North Pole and every step away takes you south. At the South Pole every step takes you north.',
-    trip: world[12],
+    trip: { ...guideHome, context: 'Geographic pole', lat: 62, lon: 0 },
     sections: [
       ...world.slice(12).map(feature),
       {
@@ -178,13 +184,10 @@ export const topics: Topic[] = [
     summary: 'Divide the globe with invisible lines.',
     intro:
       'A hemisphere is half a ball. We can divide Earth into halves in different ways. The lines are guides we imagine, so you would never trip over one.',
-    trip: guide('northSouth'),
+    trip: hemispheres[0].trip,
     sections: [
       idea('Equator'),
-      idea('Northern Hemisphere'),
-      idea('Southern Hemisphere'),
-      idea('Eastern Hemisphere'),
-      idea('Western Hemisphere'),
+      ...hemispheres,
       idea('Prime Meridian'),
       idea('International Date Line'),
     ],
@@ -220,10 +223,10 @@ export const topics: Topic[] = [
       'Elevation tells how high a place is compared with sea level. Water flows from higher places toward lower ones. Follow the slopes on Physical Earth.',
     trip: terrain,
     sections: [
-      idea('Mountains', terrain),
+      idea('Mountains', terrainExample('everest')),
       idea('Valleys'),
-      idea('Rivers', { ...terrain, lat: 26, lon: 31, zoom: 8 }),
-      idea('Lakes', { ...home, lat: 45, lon: -84, zoom: 8 }),
+      idea('Rivers', terrainExample('nile')),
+      idea('Lakes', terrainExample('great-lakes')),
       idea('Islands'),
       idea('Peninsulas'),
       idea('Deserts'),
