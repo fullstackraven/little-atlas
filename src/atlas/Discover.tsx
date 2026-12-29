@@ -26,7 +26,7 @@ function LayoutSelector({ rows, setRows }: Pick<Props, 'rows' | 'setRows'>) {
           onClick={() => setRows(count)}
         >
           <svg
-            width="24"
+            width="29"
             height="20"
             viewBox="0 0 24 20"
             aria-hidden="true"
@@ -36,14 +36,13 @@ function LayoutSelector({ rows, setRows }: Pick<Props, 'rows' | 'setRows'>) {
               <rect
                 key={i}
                 x={(i % 3) * 8 + 1}
-                y={count === 1 ? 6 : i < 3 ? 1 : 11}
+                y={count === 1 ? 4 : i < 3 ? 1 : 11}
                 width="6"
-                height="8"
+                height={count === 1 ? 12 : 8}
                 rx="1.5"
               />
             ))}
           </svg>
-          {count === 1 ? '1 row' : '2 rows'}
         </button>
       ))}
     </div>
@@ -64,7 +63,7 @@ function DestinationCard({
       className={featured ? 'tile feature' : 'tile'}
       onClick={() => open(place.id)}
     >
-      <Postcard place={place} />
+      <Postcard place={place} featured={featured} />
       <span>
         {featured && <span className="today">Today’s Feature</span>}
         <b>{place.name}</b>
@@ -133,7 +132,10 @@ function Library({
         </span>
         <ChevronRight />
       </button>
-      <LayoutSelector rows={rows} setRows={setRows} />
+      <div className="browse-places">
+        Browse places
+        <LayoutSelector rows={rows} setRows={setRows} />
+      </div>
       {sections.map((section) => {
         if (!section) return null
         const { category, featured, remaining } = section
