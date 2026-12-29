@@ -118,7 +118,7 @@ export function controls(
     if (before) solar.rotate(before, q, target)
     draw()
   }
-  function command(key: string) {
+  function command(key: string, fromButton = false) {
     if (
       ![
         'Home',
@@ -135,7 +135,8 @@ export function controls(
       return false
     cancelTap()
     stop()
-    navigate(key === 'Home')
+    if (!fromButton || current?.context !== 'discovery' || key === 'Home')
+      navigate(key === 'Home')
     switch (key) {
       case 'north':
         goal = q

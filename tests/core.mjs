@@ -1663,12 +1663,16 @@ test('Discovery marker flights can be superseded, stopped, reset and exited', (t
   t.after(() => delete globalThis.document)
   const mesh = new Mesh()
   const noop = () => {}
+  const actions = []
+  const el = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }),
+  })
   const control = controls(
-    new EventTarget(),
+    el,
     mesh,
     new OrthographicCamera(),
     noop,
-    noop,
+    (reset) => actions.push(reset),
     noop,
   )
   t.after(() => control.dispose())
@@ -1698,6 +1702,20 @@ test('Discovery marker flights can be superseded, stopped, reset and exited', (t
   control.visit()
   assert.equal(step(), 1)
   assert.ok(mesh.quaternion.equals(previous))
+
+  // Flights and button taps leave the card open. A wheel gesture minimizes it.
+  control.visit(discovery)
+  step()
+  control.command('north', true)
+  assert.deepEqual(actions, [true])
+  el.dispatchEvent(
+    Object.assign(new Event('wheel'), {
+      deltaY: 32,
+      clientX: 200,
+      clientY: 330,
+    }),
+  )
+  assert.deepEqual(actions, [true, false])
 })
 
 import { localDay, rotation } from '../src/atlas/daily.ts'

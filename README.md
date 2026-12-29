@@ -158,7 +158,7 @@ Group the 12,138 populated records by ISO3_Code using [UN M49](https://unstats.u
 
 [NSF McMurdo Station](https://www.nsf.gov/od/opp/ail/mcmurdo-station) on Ross Island is the Antarctic exception. Its US Antarctic Program occupancy limits are seasonal and it has no population rank. NSF gives 77° 50.89′ S and 166° 40.11′ E. These convert to approximately −77.8482°, 166.6685°.
 
-Discovery Mode starts each visit with all categories. The picker offers quick single-category filtering and the checkboxes allow combinations. Cyan dots mark human geography, gold dots natural geography. The Learn world row independently fills each column from top to bottom in the original lesson order.
+Discovery Mode starts each visit with all categories. The checkboxes filter categories independently and retain their selections while the card is collapsed. Cyan dots mark human geography, gold dots natural geography. The Learn world row independently fills each column from top to bottom in the original lesson order.
 
 ## Stage 2E · Inside Our Earth
 
