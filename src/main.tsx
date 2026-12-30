@@ -543,7 +543,7 @@ function App() {
   useLayoutEffect(() => {
     if (!explore && model?.context) showModel(undefined)
   }, [explore, model])
-  useViewport(explore, page + id)
+  useViewport(explore || craft, page + id)
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
