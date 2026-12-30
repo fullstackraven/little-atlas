@@ -5,7 +5,13 @@ import { Volume2, Pause, Play, RotateCcw, Square, X } from 'lucide-react'
 import { Narrator } from '../globe/speech'
 import type { Entry } from './knowledge'
 export const voice = new Narrator(import.meta.env.BASE_URL)
-export function Listen({ id }: { id: string }) {
+export function Listen({
+  id,
+  label: idleLabel,
+}: {
+  id: string
+  label?: string
+}) {
   const snapshot = useSyncExternalStore(voice.subscribe, voice.snapshot)
   const state = snapshot.id === id ? snapshot.status : 'idle'
   useEffect(() => () => voice.stop(id), [id])
@@ -14,7 +20,10 @@ export function Listen({ id }: { id: string }) {
     paused: [Play, 'Continue'],
     done: [RotateCcw, 'Read again'],
     loading: [Volume2, 'Loading…'],
-    idle: [Volume2, id === 'preview' ? 'Preview narrator' : 'Read aloud'],
+    idle: [
+      Volume2,
+      id === 'preview' ? 'Preview narrator' : (idleLabel ?? 'Read aloud'),
+    ],
     unavailable: [RotateCcw, 'Try again'],
   } as const
   const [Icon, label] = action[state]

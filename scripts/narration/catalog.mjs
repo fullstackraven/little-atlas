@@ -146,6 +146,13 @@ function register(id, lines) {
       ? variants.us
       : [variants.us, variants.metric]
 }
+register('planetcraft.welcome', [
+  'Welcome to Planetcraft! Every great world begins with a little imagination.',
+  'First, you’ll build your planet, layer by layer, from its tiny inner core all the way to its surface.',
+  'Then, use your fingers to raise mountains, carve valleys and create beautiful oceans.',
+  'When your world is ready, give it a special name and make it yours.',
+  'What kind of planet will you create? Let’s find out!',
+])
 register('preview', [
   'Hello, little explorer! There’s a whole world waiting for us to discover. Where shall we go today?',
 ])

@@ -91,25 +91,28 @@ let settled = Promise.resolve()
 export async function load() {
   await settled
   const tx = await transaction('readonly')
-  return new Promise<{ world: World; saved?: World; damaged: boolean }>(
-    (resolve, reject) => {
-      const store = tx.objectStore('worlds')
-      const a = store.get('draft'),
-        b = store.get('saved')
-      tx.onabort = () => reject()
-      tx.oncomplete = () => {
-        const draft =
-          valid(a.result) && a.result.stage < 6 ? a.result : undefined
-        const saved: World | undefined =
-          valid(b.result) && b.result.stage === 6 ? b.result : undefined
-        resolve({
-          world: draft ?? (saved ? structuredClone(saved) : fresh()),
-          saved,
-          damaged: !!((a.result && !draft) || (b.result && !saved)),
-        })
-      }
-    },
-  )
+  return new Promise<{
+    world: World
+    saved?: World
+    damaged: boolean
+    empty: boolean
+  }>((resolve, reject) => {
+    const store = tx.objectStore('worlds')
+    const a = store.get('draft'),
+      b = store.get('saved')
+    tx.onabort = () => reject()
+    tx.oncomplete = () => {
+      const draft = valid(a.result) && a.result.stage < 6 ? a.result : undefined
+      const saved: World | undefined =
+        valid(b.result) && b.result.stage === 6 ? b.result : undefined
+      resolve({
+        empty: !draft && !saved,
+        world: draft ?? (saved ? structuredClone(saved) : fresh()),
+        saved,
+        damaged: !!((a.result && !draft) || (b.result && !saved)),
+      })
+    }
+  })
 }
 // A completed save exchanges both keys in a single transaction.
 export async function write(world?: World) {

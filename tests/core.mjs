@@ -82,14 +82,20 @@ test('independent layers persist and malformed preferences recover', () => {
     undefined,
     'null',
     '{',
-    '{"labels":"yes","auto":1,"discoverRows":3}',
+    '{"labels":"yes","auto":1,"discoverRows":3,"hideCraftWelcome":"true"}',
   ]) {
     storage.set(key, invalid)
     assert.deepEqual(read(), defaults)
   }
   for (const { id: style } of styles)
     for (const outlines of [true, false]) {
-      const prefs = { ...defaults, style, outlines, discoverRows: 2 }
+      const prefs = {
+        ...defaults,
+        style,
+        outlines,
+        discoverRows: 2,
+        hideCraftWelcome: true,
+      }
       save(prefs)
       assert.deepEqual(read(), prefs)
     }
@@ -1997,4 +2003,35 @@ test('Planetcraft retries a failed open even after a rejected draft checkpoint',
   t.after(() => delete globalThis.indexedDB)
   await assert.rejects(write(fresh()), /open attempt 1/)
   await assert.rejects(load(), /open attempt 2/)
+})
+
+import { rotation as idleRotation } from '../src/craft/rotation.ts'
+test('completed planet turns by elapsed time, sleeps through input and cancels delayed resumes', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let wakes = 0
+  const spin = idleRotation(() => wakes++)
+  assert.equal(spin.step(0), undefined)
+  spin.enable(true)
+  assert.equal(spin.step(10), 0)
+  assert.ok(Math.abs(spin.step(1010) - (2 * Math.PI) / 90) < 1e-10)
+  spin.interact(true)
+  t.mock.timers.tick(4000)
+  assert.equal(spin.step(5010), undefined)
+  spin.interact(false)
+  t.mock.timers.tick(2900)
+  spin.interact(false)
+  t.mock.timers.tick(2999)
+  assert.equal(wakes, 0)
+  assert.equal(spin.step(10909), undefined)
+  t.mock.timers.tick(1)
+  assert.equal(wakes, 1)
+  assert.equal(spin.step(10910), 0)
+  assert.ok(spin.step(10926) > 0)
+  spin.interact(false)
+  spin.enable(false)
+  t.mock.timers.tick(5000)
+  assert.equal(wakes, 1)
+  assert.equal(spin.step(16000), undefined)
+  spin.enable(true)
+  assert.equal(spin.step(60000), 0)
 })

@@ -239,3 +239,142 @@ body:has(.craft) {
     flex: 1;
   }
 }
+
+.craft-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: calc(var(--top) + 8px) var(--side) var(--dock);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+.craft-welcome > * {
+  flex: none;
+}
+.craft-welcome .craft-top {
+  position: relative;
+  width: min(100%, 560px);
+  color: #f4d17a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+}
+.craft-welcome .craft-top button:first-child {
+  left: 0;
+  color: white;
+}
+.welcome-book {
+  width: min(100%, 478px);
+  margin-block: auto;
+}
+.little-world {
+  background: radial-gradient(ellipse 50% 50%, #25516a, transparent);
+  width: 100%;
+  height: clamp(148px, 25dvh, 250px);
+  display: block;
+}
+.welcome-page {
+  position: relative;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 0 0 28px 28px;
+  padding: clamp(12px, 2dvh, 24px) 5% 6px;
+  font-weight: 700;
+}
+.page-edge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  bottom: calc(100% - 1px);
+}
+.welcome-page small {
+  font-size: 12px;
+  letter-spacing: 0.065em;
+  color: var(--green);
+  text-transform: uppercase;
+  font-weight: 950;
+}
+.welcome-page h1 {
+  max-width: 12em;
+  text-wrap: balance;
+  font-size: clamp(27px, 7.8vw, 36px);
+  margin: 10px auto;
+}
+.welcome-page p {
+  max-width: 22em;
+  margin: auto;
+  color: #40596a;
+  font-size: clamp(16px, 4vw, 18px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: clamp(14px, 2.5dvh, 24px) -2%;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #4a5c63;
+  text-wrap: balance;
+}
+.welcome-steps svg {
+  display: block;
+  width: min(100%, 74px);
+  margin: 0 auto 8px;
+}
+.welcome-steps b {
+  display: block;
+  color: var(--ink);
+  font-weight: 950;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.welcome-page .reader-controls {
+  width: 100%;
+}
+.welcome-page .listen {
+  background: transparent;
+  border: 1px solid #b4ccbe;
+}
+.welcome-page .listen:first-child {
+  flex: 1;
+}
+.build-world {
+  width: 100%;
+  border-radius: 28px;
+  min-height: 50px;
+  background: var(--green);
+  color: white;
+  font-size: 18px;
+  gap: 8px;
+  font-weight: 950;
+  margin-top: 10px;
+}
+.build-world svg {
+  color: #f4d17a;
+}
+.welcome-page label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  font-size: 14px;
+  color: #485f64;
+  cursor: pointer;
+}
+.welcome-page input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  color-scheme: light;
+  accent-color: var(--green);
+}
+.craft-welcome > p {
+  font-size: 14px;
+  color: #c5d8e7;
+  margin-top: 16px;
+}

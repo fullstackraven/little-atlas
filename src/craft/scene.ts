@@ -1,3 +1,4 @@
+import { rotation } from './rotation'
 import { gestures } from './gestures'
 import { Terrain, sea, section } from './terrain'
 import {
@@ -103,6 +104,7 @@ export function studio(
   function reveal(open: boolean) {
     if (inside === open) return
     inside = open
+    syncRotation()
     for (const mesh of [land, water])
       mesh.geometry.setDrawRange(
         0,
@@ -146,8 +148,29 @@ export function studio(
     stage = -1,
     growth = 0,
     previous = 0
+  const spin = rotation(draw)
+  let lost = false
+  function syncRotation() {
+    spin.enable(stage === 6 && !inside && !reduced && !document.hidden && !lost)
+  }
+  function visibility() {
+    syncRotation()
+    if (lost || document.hidden) {
+      cancelAnimationFrame(frame)
+      frame = 0
+    } else draw()
+  }
+  function pause() {
+    lost = true
+    visibility()
+  }
+  function restore() {
+    lost = false
+    visibility()
+  }
   function draw() {
-    if (!frame) frame = requestAnimationFrame(render)
+    if (!frame && !document.hidden && !lost)
+      frame = requestAnimationFrame(render)
   }
   const ray = new Raycaster()
   const ocean = new Sphere(new Vector3(), 1 + sea)
@@ -185,6 +208,7 @@ export function studio(
     },
     draw,
     changed,
+    spin.interact,
   )
   const viewport = canvas.parentElement!
   let width = 0,
@@ -211,6 +235,8 @@ export function studio(
   }
   function render(now: number) {
     frame = 0
+    const angle = spin.step(now)
+    if (angle !== undefined) planet.rotateY(angle)
     input.tick()
     terrain.flush()
     const dt = Math.min(0.06, (now - previous) / 1000)
@@ -230,13 +256,14 @@ export function studio(
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-    if (growth < 1) draw()
+    if (growth < 1 || angle !== undefined) draw()
   }
   function update(next: number, colors: string[], motionReduced: boolean) {
     reduced = motionReduced
     if (next !== stage)
       growth = next > stage && next <= 3 && (stage >= 0 || next === 0) ? 0 : 1
     stage = next
+    syncRotation()
     core.material.color.set(colors[0])
     layers.forEach((l, i) => l.material.color.set(colors[i + 1]))
     crust.set(colors[3])
@@ -249,12 +276,17 @@ export function studio(
   observer.observe(viewport)
   resize()
   window.addEventListener('resize', resize)
-  canvas.addEventListener('webglcontextrestored', draw)
+  document.addEventListener('visibilitychange', visibility)
+  canvas.addEventListener('webglcontextlost', pause)
+  canvas.addEventListener('webglcontextrestored', restore)
   function dispose() {
     input.dispose()
     window.removeEventListener('resize', resize)
     observer.disconnect()
-    canvas.removeEventListener('webglcontextrestored', draw)
+    spin.enable(false)
+    document.removeEventListener('visibilitychange', visibility)
+    canvas.removeEventListener('webglcontextlost', pause)
+    canvas.removeEventListener('webglcontextrestored', restore)
     cancelAnimationFrame(frame)
     scene.traverse((o) => {
       if (o instanceof Mesh) {

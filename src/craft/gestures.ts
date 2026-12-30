@@ -9,6 +9,7 @@ export function gestures(
   scale: (ratio: number) => void,
   draw: () => void,
   changed: (undo: boolean) => void,
+  interact?: (held: boolean) => void,
 ) {
   const pointers = new Map<number, Vector2>(),
     history: Float32Array[] = []
@@ -80,6 +81,7 @@ export function gestures(
       if (e.button !== 0) return
       canvas.setPointerCapture(e.pointerId)
       pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
+      interact?.(true)
       if (pointers.size > 1) {
         finish(true)
         navigation = true
@@ -118,6 +120,7 @@ export function gestures(
     }
     finish(e.type !== 'pointerup')
     pointers.delete(e.pointerId)
+    if (!pointers.size) interact?.(false)
   }
   for (const type of [
     'pointerup',
@@ -130,6 +133,7 @@ export function gestures(
     finish(true)
     for (const id of pointers.keys())
       if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id)
+    if (pointers.size) interact?.(false)
     pointers.clear()
   }
   window.addEventListener('blur', stop, opts)
@@ -139,6 +143,7 @@ export function gestures(
     'wheel',
     (e) => {
       e.preventDefault()
+      interact?.(pointers.size > 0)
       scale(Math.exp(-Math.sign(e.deltaY) * 0.1))
     },
     { ...opts, passive: false },
@@ -182,6 +187,7 @@ export function gestures(
       ].indexOf(e.key)
       if (i < 0) return
       e.preventDefault()
+      interact?.(pointers.size > 0)
       if (i >= 4) scale(i === 5 ? 0.9 : 1.1)
       else rotate([-20, 20, 0, 0][i], [0, 0, -20, 20][i])
     },
