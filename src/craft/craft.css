@@ -1,0 +1,229 @@
+body:has(.craft) {
+  overflow: hidden;
+}
+.craft {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  background:
+    url('/stars.svg') center top,
+    radial-gradient(ellipse at 50% 44%, #204969, #102843 52%, #0c1e35);
+  padding: calc(var(--top) + 10px) 0 var(--dock);
+  color: white;
+  font-weight: 800;
+  user-select: none;
+}
+.craft-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 21px;
+  min-height: 48px;
+}
+.craft-top > svg {
+  color: #f4d17a;
+}
+.craft-top button:first-child {
+  position: absolute;
+  left: var(--side);
+  background: #ffffff18;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+}
+.craft canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  min-height: 0;
+}
+.craft-panel {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 28px;
+  padding: 16px;
+  width: min(424px, 96vw);
+  text-align: center;
+  display: grid;
+  gap: 9px;
+  box-shadow: 0 5px 24px #06132440;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.craft-panel h2 {
+  font-weight: 950;
+  line-height: 1.1;
+}
+.craft-panel p {
+  font-weight: 700;
+  color: #47616a;
+}
+.craft-row,
+.swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.craft-row button {
+  gap: 5px;
+  color: var(--green);
+  font-size: 15px;
+  border-radius: 24px;
+  padding: 0 9px;
+}
+.craft-row button[aria-pressed='true'] {
+  background: #d4ebdc;
+}
+.craft-row .primary {
+  background: var(--green);
+  color: white;
+  flex: 1;
+  font-size: 17px;
+}
+.craft-panel i {
+  width: 16px;
+  height: 16px;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px #10284322;
+}
+.swatches {
+  gap: 0;
+}
+.swatches button {
+  flex: 1;
+  min-width: 0;
+}
+.swatches i {
+  width: min(9vw, 37px);
+  height: min(9vw, 37px);
+}
+.swatches [aria-pressed='true'] i {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+@media (max-width: 365px) {
+  .craft-panel {
+    padding: 10px;
+  }
+  .craft-row button {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .craft {
+    grid-template-columns: 1fr min(46vw, 395px);
+    grid-template-rows: auto 1fr;
+    padding: 5px var(--side) var(--safe);
+  }
+  .craft-panel {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+    width: 100%;
+    max-height: 90dvh;
+    padding: 10px;
+  }
+  .craft canvas {
+    grid-column: 1;
+  }
+  .swatches i {
+    width: min(4vw, 35px);
+    height: min(4vw, 35px);
+  }
+}
+.craft-row input {
+  accent-color: var(--green);
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+.craft-row button:disabled {
+  opacity: 0.36;
+}
+@media (max-width: 400px), (max-height: 560px) {
+  .craft-row button {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+.craft-top input,
+.craft-top strong {
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 9px 15px;
+  border-radius: 24px;
+  max-width: 55vw;
+  font: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.craft-top input {
+  width: min(50vw, 320px);
+  font-size: 16px;
+}
+.craft-top .discard {
+  position: absolute;
+  right: 12px;
+  font-size: 14px;
+}
+.craft-panel [role='alert'] {
+  color: #963d2a;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .craft-top {
+    width: 100%;
+    position: relative;
+  }
+  .craft-top button:first-child {
+    left: 0;
+  }
+  .craft-top .discard {
+    right: 0;
+  }
+  .craft-top input,
+  .craft-top strong {
+    max-width: 52%;
+  }
+}
+.craft canvas:focus-visible {
+  outline-offset: -4px;
+}
+.craft-top input::placeholder {
+  color: #47616a;
+  opacity: 1;
+}
+@media (max-width: 350px), (orientation: landscape) and (max-width: 700px) {
+  .craft-row button {
+    padding: 0 4px;
+    gap: 3px;
+  }
+  .craft-top {
+    font-size: 17px;
+  }
+  .craft-top .discard {
+    font-size: 12px;
+    right: 5px;
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .craft-panel {
+    padding: 7px;
+  }
+  .craft-row button {
+    font-size: 13px;
+  }
+  .craft-row button[aria-pressed] {
+    flex-direction: column;
+    flex: 1;
+  }
+}

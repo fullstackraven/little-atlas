@@ -22,13 +22,21 @@ import { Learn } from './atlas/Book'
 import { voice, Listen } from './atlas/Reading'
 import type { Trip } from './atlas/topics'
 import { route, type Page } from './atlas/routes'
-import { useLayoutEffect, useState, useEffect, useCallback } from 'react'
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   X,
   Earth,
   BookOpen,
   Telescope,
+  Sparkles,
   Settings,
   ChevronLeft,
   ChevronRight,
@@ -42,6 +50,7 @@ import './style.css'
 import './atlas/book.css'
 import { sources } from './atlas/knowledge'
 
+const Planetcraft = lazy(() => import('./craft/Planetcraft'))
 const tabs = [
   ['Explore', Earth],
   ['Learn', BookOpen],
@@ -464,6 +473,12 @@ function AppProviders({
 }
 function App() {
   const [{ page, id }, show] = useState(() => route(location.hash))
+  const [craft, setCraft] = useState(!!history.state?.craft)
+  function createPlanet() {
+    voice.stop()
+    history.pushState({ ...history.state, craft: true, y: scrollY }, '')
+    setCraft(true)
+  }
   const [previous, travel] = useState<Trip>()
   const [model, showModel] = useState<Trip>()
   const trip = model ?? previous
@@ -476,7 +491,10 @@ function App() {
   }
   useLayoutEffect(() => {
     history.scrollRestoration = 'manual'
-    const change = () => show(route(location.hash))
+    const change = () => {
+      setCraft(!!history.state?.craft)
+      show(route(location.hash))
+    }
     window.addEventListener('popstate', change)
     return () => window.removeEventListener('popstate', change)
   }, [])
@@ -569,6 +587,7 @@ function App() {
       settings={() => go('Settings', 'compass')}
     >
       <main
+        inert={craft}
         className={
           explore
             ? 'explore'
@@ -585,6 +604,7 @@ function App() {
           trip={trip}
           prefs={prefs}
           active={explore}
+          paused={craft}
           navigate={navigate}
           choose={(style) => {
             travel(undefined)
@@ -617,7 +637,7 @@ function App() {
             <Welcome />
           </div>
         ) : page === 'Learn' ? (
-          <Learn {...{ id, open, visit }} />
+          <Learn craft={createPlanet} {...{ id, open, visit }} />
         ) : page === 'Discover' ? (
           <Discover
             {...{ id, open, visit }}
@@ -641,18 +661,41 @@ function App() {
           />
         )}
       </main>
-      <nav aria-label="Main">
-        {tabs.map(([label, Icon]) => (
+      {!craft && (
+        <div className="dock">
+          <nav aria-label="Main">
+            {tabs.map(([label, Icon]) => (
+              <button
+                key={label}
+                aria-current={page === label ? 'page' : undefined}
+                onClick={() => go(label)}
+              >
+                <Icon />
+                {label}
+              </button>
+            ))}
+          </nav>
           <button
-            key={label}
-            aria-current={page === label ? 'page' : undefined}
-            onClick={() => go(label)}
+            className="craft-launch"
+            title="Planetcraft"
+            aria-label="Planetcraft"
+            onClick={createPlanet}
           >
-            <Icon />
-            {label}
+            <Sparkles size={31} />
           </button>
-        ))}
-      </nav>
+        </div>
+      )}
+      {craft && (
+        <Suspense
+          fallback={
+            <button className="round" onClick={() => history.back()}>
+              <X />
+            </button>
+          }
+        >
+          <Planetcraft reduced={prefs.reduced} />
+        </Suspense>
+      )}
     </AppProviders>
   )
 }
