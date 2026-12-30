@@ -1,228 +1,78 @@
-# little-atlas
-A beautifully crafted, interactive 3D educational globe for children. Explore Earth, discover continents and oceans, and develop geographic understanding through hands-on learning.
+<p align="center"><img src="public/mark.svg" width="80" alt=""></p>
+<h1 align="center">Little Atlas</h1>
+<p align="center"><em>A whole world to discover.</em></p>
+<p align="center"><a href="https://fullstackraven.github.io/little-atlas/">Open Little Atlas</a></p>
 
-## Setup and deployment
+Little Atlas is an interactive educational atlas designed to nurture curiosity about Earth, geography and the wonders of our universe.
 
-Use Node 24 and npm. Run `npm ci` then `npm run dev`. Run `npm test`, `npm run lint` and `npm run build` before submitting changes. The build includes strict TypeScript checking. Test the production service worker with `npx vite preview` on localhost.
+Built for young explorers, it brings together immersive three-dimensional models, thoughtfully illustrated lessons, real-world photography, gentle narration and hands-on creativity in a beautifully simple experience.
 
-Publish **dist/** as a static site over HTTPS. In Cloudflare Pages use the command `npm run build` with output directory `dist`. GitHub Pages uses the [deployment workflow](.github/workflows/pages.yml) on every push to main. Keep Settings → Pages → Source set to GitHub Actions. To redeploy, select Actions → Deploy Little Atlas to GitHub Pages → Run workflow and choose main. The Vite base, service worker scope and manifest start URL are relative, so a repository subdirectory works. No keys or runtime services are needed. Allow the first online visit to finish caching before going offline. Workbox precaches the shell, local font, icons and maps, activates updates automatically and removes outdated caches. Reload to use the latest shell.
+Learning begins with curiosity. Little Atlas gives children a world to explore at their own pace.
 
-### Design
+## Explore Little Atlas
 
-- A single full-viewport scene stays mounted behind the floating interface. Its demand loop stops when Explore is inactive. Drag, zoom or use navigation keys to fade the welcome card. Reset restores it. Only viewport dimensions and safe areas affect the initial sphere framing. The map tile opens Earth Styles. Settings also controls the independent outlines.
-- Preferences use little-atlas.v3 in localStorage. Both v1 and v2 migrate terrain on to Physical Earth and off to Basic Earth. Unknown styles fall back to Basic Earth. On the first read, v1 labels true becomes Always visible and false becomes Off. Valid compass, layer, motion and rotation choices carry over. New sessions without saved preferences start with Tap to reveal, speech and compass enabled. Reduced motion follows the OS until explicitly set. A single saved educational overlay defaults to None. Temporary lessons do not write to preferences.
-- React Three Fiber uses one orthographic camera, a shared mesh (default 256 × 160 sphere) and a shader sampling aligned textures. Demand rendering, a capped pixel ratio and direct DOM label updates keep animation outside React state. WebGL 2 is required.
-- Drag or swipe to rotate, pinch or scroll to zoom, and double-tap or double-click to center and zoom. With the globe focused use arrow keys, +, - and Home. Tap the compass for north up. Quaternion rotation avoids pole singularities. At a pole the projected north arrow disappears. Magnification runs from 1× to 12× (previously 3.6×). The orthographic camera stays fixed at Z = 100,000 with near/far planes at 1 and 200,000. Only sphere scale changes for magnification. The initial pinch midpoint or wheel cursor on Earth determines an anchor. A quaternion correction holds it steady until it reaches the limb on zoom-out. Drag sensitivity follows projected radius and keyboard increments decrease with zoom.
-- Geographic coordinates are degrees north and east. Local +Y is north, +Z is (0°, 0°), and +X is (0°, 90° E). The sphere UV seam is at the antimeridian. The ray intersection is transformed back to sphere-local space before geographic conversion. Style-specific meshes use the same local coordinates. Front-facing label anchors are projected with an edge margin and collision check. Always visible uses a reference anchor per feature or the most recent tap and hides anchors beyond the limb, outside the viewport or behind higher-priority labels. Tap to reveal anchors the name at the local point touched (at the axis for poles). The latest selection wins a collision. Tapping another part of the same feature hides its name. Selections exist only in memory and clear on Off or reload.
-- A single pointer event path delays selection 350 ms to distinguish a double-tap. Only a tap with a sphere intersection can trigger identification. See narration below.
+*Explore. Learn. Discover. Create.*
 
-### Maps and licenses
+### Explore
 
-[Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) data is public domain. The original three sources are 1:50 million. Download and extract the following files to /tmp to regenerate the committed textures with `python scripts/maps.py` using Pillow and NumPy. No Python dependencies are required to build or run the app.
+Spin, zoom and interact with a beautifully rendered Earth. Discover continents, oceans, countries and landscapes through six distinctive globe styles and interactive educational overlays. Follow a coastline in Physical Earth, then switch to Earth After Dark to see where cities light up the shore.
 
-- [Land polygons](https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip) — ne_50m_land.shp.
-- [Natural Earth II with shaded relief and water](https://naturalearth.s3.amazonaws.com/50m_raster/NE2_50M_SR_W.zip) — NE2_50M_SR_W.tif.
-- [Cross-blended hypsometric tints with shaded relief and water](https://naturalearth.s3.amazonaws.com/50m_raster/HYP_50M_SR_W.zip) — HYP_50M_SR_W.tif.
+### Learn
 
-Both 10800 × 5400 rasters are resampled to 4096 × 2048 equirectangular maps. A land mask, water-color test and blurred coastal bands separate land and shallows. Land cover is recolored into greens, sand and ice. The relief map blends in elevation tints and boosts local contrast in the published hillshade. Stage 1R raises fine interior hillshade contrast from 430 to 640 (1.49×) and adds a broader 5–16 pixel contrast band to emphasize plateaus. The extra contrast fades at the coastline. The basic map, water treatment and outlines remain unchanged. This is an illustrated representation of relief with **no geometric vertical exaggeration**. A uniform interpolates the two WebP maps in place.
+Journey beneath Earth’s surface, explore tectonic plates, volcanoes and magnetic fields, learn to find your way, and travel beyond Earth into our solar system. Open a cutaway of Earth to see how its thin crust compares with the mantle below.
 
-A grayscale PNG provides independent cream outlines over either map. It rasterizes the land polygon rings, omits tiny rings and suppresses map frame edges. Simplified shared divides are drawn in longitude and latitude in scripts/maps.py using the seven-continent convention. Europe and Asia meet along the Urals, Ural River, Caspian Sea, Greater Caucasus, Black Sea and Turkish Straits. Africa and Asia meet at Suez, and the Americas at Panama. Open water separates other land masses. No political borders or nation-based grouping are used. Divides are educational approximations. Small islands may be simplified and the outlines widen at maximum zoom.
+### Discover
 
-### Geographic picking
+Visit extraordinary places across the planet, from towering mountains and ancient forests to remote islands, remarkable cities and an Antarctic research station. Explore through curated facts, photography and read-aloud narration. Choose a daily featured destination or spin Earth and tap a glowing dot.
 
-The same build script calls `scripts/regions.py` to rasterize the Natural Earth land polygons and shared divides above at 4096 × 2048. The precached `regions.bin` contains a row index and run-length encoded feature IDs. A binary search within one row handles a tap. No runtime polygon processing or external map service is needed.
+### Planetcraft
 
-- The seven-continent convention assigns Greenland, the Caribbean and Hawaii to North America, Iceland to Europe, Madagascar to Africa and Japan and the Malay Archipelago west of New Guinea to Asia. Australia includes New Guinea, New Zealand and the wider Oceania grouping for this simplified model.
-- Ocean partitions are educational approximations defined by the vertices in `scripts/regions.py`. The Southern Ocean begins at 60° S. The Arctic follows roughly 66° N with adjustments through Davis Strait and the Greenland and Norwegian seas. Atlantic and Pacific waters meet at Panama and near 67° W south of Cape Horn. The Atlantic and Indian meet at 20° E south of Africa. Indian and Pacific waters divide through Southeast Asia, Torres Strait and near 147° E south of Tasmania. The Pacific wraps across ±180°. Marginal seas are grouped with the adjacent basin. Inland waters use the surrounding land region where the land mask includes them.
-- The last four degrees of latitude around each pole take precedence. Narrow straits, small islands and taps very near a coastline or divide can resolve to a neighboring region at this resolution. This is a teaching aid for 14 names, without country boundaries.
+Imagine a world of your own. Build a planet from its inner core outward, choose its colors, sculpt mountains and oceans, and give your creation a name. Return to your world to shape a new island or look inside at the layers you built.
 
-### Regional water and relief
+## Thoughtfully designed
 
-Natural Earth public-domain data requires no attribution. Download these additional 1:10 million archives and extract their contents into /tmp/hydro. The versions below refer to the VERSION files in the archives.
+Little Atlas is built around the belief that educational software can be beautiful, intuitive and scientifically grounded without becoming complicated.
 
-- [Lakes and reservoirs 5.0.0](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip) supplies polygons and island holes. The Aral Sea shows the split North and South remnants from the November 2021 dataset, not a current water-level estimate. Natural Earth does not specify an observation year for those records. Kati Thanda–Lake Eyre has a paler, translucent fill indicating intermittent water.
-- [Rivers and lake centerlines 5.0.0](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip) supplies river paths. Lake centerlines and canals are excluded. River widths are exaggerated for readability and opacity varies by rank and intermittency. Rivers fade in from 1× to 4×. Small tributaries and seasonal variations are generalized.
-- [Ocean 5.1.1](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_ocean.zip) provides the Caspian Sea and Lake Maracaibo shorelines, which the lake file omits. The processing windows select portions of this water mask, without drawing new shores.
+Its illustrated aesthetic, gentle narration and tactile interactions encourage independent exploration. Scientific concepts are presented through approachable language and interactive models, with careful attention to accuracy and age-appropriate simplification.
 
-Run `python scripts/water.py` after extracting these files and the original HYP raster. It requires Pillow, NumPy and pyshp (tested with 3.2.0). Run `python tests/water.py` to check water coverage. The shader composites the water channels after terrain blending at the same geographic coordinates, with no displacement or extra meshes. These features are visual only. At 3–10× an extra grayscale band gradually restores fine hillshade from the 10800 × 5400 source, excluding water. The terrain generator now softens extreme light and dark values before encoding. There is no change in vertical scale. At maximum zoom the source resolution still limits shoreline and mountain detail.
+- Designed for children and families.
+- Touch-first, responsive and installable.
+- Prerecorded read-aloud narration.
+- No accounts or backend services required.
+- Local preferences and one editable saved planet.
+- Offline access to the installed app and cached content. Some photographs and recordings need an initial online visit or playback.
 
-### Narration and asset budget
+## Built with care
 
-One locally generated US English female narrator, Kokoro Heart, reads all feature names and educational passages. See the [narration inventory, licensing and build instructions](scripts/narration/README.md). Run `npm run narration:check` to validate the complete catalog. Settings controls narration, automatic naming and speed, and includes a narrator preview.
+Little Atlas is a Progressive Web App built with React, TypeScript, Vite, Three.js and React Three Fiber.
 
-The 14 world names install with the app. Other recordings are cached on first playback under service worker control. Missing audio never triggers a substitute voice. The written content stays available.
+Geographic data, scientific references and educational imagery draw from established sources including Natural Earth, NASA, NOAA and the United Nations. The application runs entirely in the browser.
 
-| Asset | Dimensions | File size |
-| --- | --- | ---: |
-| Basic Earth | 4096 × 2048 | 1.31 MiB |
-| Physical relief | 4096 × 2048 | 1.76 MiB |
-| Outlines | 4096 × 2048 | 358 KiB |
-| Lake and river mask | 8192 × 4096 | 737 KiB |
-| Fine relief | 8192 × 4096 | 1.87 MiB |
+## Getting started
 
-In Stage 1.2 the Workbox precache estimate grew from 4.74 MiB to 7.53 MiB (about 2.8 MiB extra before HTTP compression). Outline and fine relief textures use one GPU channel, water uses two. Water uses mipmaps. The fine relief band is only visible at closer range and uses linear filtering without mipmaps. Where bitmap resizing is supported the new textures target 6144 pixels wide for coarse pointers or 4096 when reported memory is at most 4 GB, subject to GPU limits. Other devices use up to 8192 pixels. Estimated texture storage including mipmaps is 125, 162 or 213 MiB respectively, excluding decoded browser images, framebuffers and driver overhead. These are storage calculations, not measured device memory usage.
-
-Nunito is bundled via Fontsource under the SIL Open Font License. The license is included in public. Interface icons use Lucide under its ISC and MIT terms.
-
-### Verification
-
-The Node tests cover round trips, transformed ray picking, label visibility, gesture classification, framing, feature identification, label selections, speech decisions and preference migration. Chromium with software WebGL was used to check initial rendering, layer combinations, mouse and emulated touch gestures, compass reset, navigation, responsive layouts, preference retention and offline reload from a subdirectory. Checks included offline Web Audio playback, regional zoom and the Great Lakes in both layers. Node tests simulate missing clips, interruption, stale responses and playback controls. Before release, check actual voice output and availability, Safari, standalone installation, safe areas, memory use, WebGL restoration and gesture performance on physical iPhones, iPads and Android devices. No device frame-rate target has been measured.
-
-## Earth Styles and third-party notices (Stage 1.3)
-
-The registry in src/globe/styles.ts selects a shader branch, optional texture and mesh shape. The shared mesh keeps its transform, camera, input and geographic anchors. Basic and Physical retain the original textures and hillshade. Water and outlines use the same geographic UVs across styles. Label anchors are projected to the active mesh and cached. Previews are 176 px WebP captures of this renderer at the default orientation (68 KiB combined).
-
-Run `python scripts/styles.py` with the same Python dependencies as water.py and these inputs in /tmp/styles. No source downloads are needed for the app build.
-
-- Extract [Natural Earth Admin 0 Countries 1:10m v5.1.1](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip). Public domain, attribution optional. Uses Natural Earth's default de facto representation, including its treatment of disputed areas. These simplified boundaries imply no position on sovereignty. Raster contacts across the date line participate in deterministic seven-color assignment. Borders are one source pixel wide. Small islands and enclaves can disappear at this scale. The same polygons provide the artistic land masks.
-- Save NOAA NGDC [ETOPO5.DAT](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/ETOPO5.DAT) as etopo.dat. US government public-domain relief, credited here to NOAA NGDC. See the [2005 file notes](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/ETOPO5.txt). Rotate the Greenwich grid to start at 180° west and clamp elevations to 0–6000 m. Effective source resolution varies from five minutes to a degree. Narrow ranges and shorelines are generalized.
-- Save [NASA Earth Observatory Black Marble 2016 grayscale, 3 km](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray.jpg) as gray.jpg. Credit NASA Earth Observatory / NASA GSFC, Suomi NPP VIIRS. [Source](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) for credited educational use. No NASA endorsement. The gold rendering combines average and peak brightness with a soft halo. Lights include non-residential sources and reflect neither current conditions nor exact population.
-
-As of Stage 1.3R, Workbox precached all six styles upon successful installation (48 entries, about 10.18 MiB before HTTP compression, up from 9.08 MiB in Stage 1.3). Countries and night are 4096 × 2048 (70 and 460 KiB). Clay and Geometric share a 2048 × 1024 texture (462 KiB). Extra texture storage with mipmaps is roughly 43 MiB for Countries, 21 MiB for night or 11 MiB for sculpted styles. Only the requested extras load into the scene. The previous material remains until success and can overlap for a 220 ms fade. Mesh changes happen at the start of the fade. Stale loads and replaced resources are disposed. Reduced motion skips blending. On failure the prior style stays selected and can be used while offline.
-
-### Sculptural models and country selection (1.3R)
-
-After styles.py run `python scripts/models.py` and `python scripts/countries.py` with the same source directory. The additional build-time Python dependencies are SciPy (tested 1.17, BSD-3-Clause) and Shapely (tested 2.2, BSD-3-Clause). The app ships only the outputs. Rebuild the catalog and polygons together.
-
-- Clay uses a 384 × 192 mesh sampling a 720 × 360 height field (253 KiB). A smoothed land mask produces a rounded 5.5% lip, smoothed NOAA relief adds up to 4.2%, and seeded broad impressions vary the radius by up to 1.1% on both land and sea. The shader adds matte diffuse lighting and a directional coastal shadow. Sculpting marks are artistic.
-- Geometric starts with 330 evenly spaced points (656 base faces). Adding samples at coasts and real ridges and retriangulating gives 1,494 surface triangles. Land rises 4.9% plus up to 7.1% for relief, tapered in the far south. Another 830 triangles close coastal walls, for 2,324 triangles versus 8,820 previously. Packed vertex positions take 41 KiB. Flat normals and face samples define large planes. At regional zoom the land mask restores small islands and bays. Coarse walls can diverge from fine coastlines. Both artistic models exaggerate height and retain the 12× orthographic view.
-- Countries uses the same public-domain Natural Earth Admin 0 v5.1.1 polygons and de facto conventions as the color raster. The catalog contains 246 countries and territories keyed by ADM0_A3, including dependencies and disputed entities as depicted by the source. This is not a count of recognized states. Antarctica, buffer zones, leased bases and selected disputed features such as banks and glaciers are omitted from selection. The generator lists the exclusions. English names use NAME_EN with shorter educational variants.
-- The app loads the 1.30 MiB polygon stream on first use from the precached build. A tap rejects distant polygons by extent and applies an even-odd ring test including holes to each candidate. Longitudes wrap at the date line. Separate parts share a catalog entry. No nearest-country search runs over open ocean. Natural Earth land polygons can include inland lakes. Simplification (0.012 degrees), coordinate rounding and the different resolution of the painted map can affect boundary taps and very small islands.
-- Automatic labels start at interior points of the largest polygon parts, then use approximate area rank, zoom, visibility and collision checks with up to 42 label elements. Revealed labels follow tap points. Countries and world regions keep independent session selections until Off or reload. Country names and cards use the shared narrator.
-
-## Stage 2 · The reading atlas
-
-Learn and Discover use hash routes such as `#Learn/halves` and `#Discover/everest`. The same R3F scene stays mounted when readers change pages. The reading pages do not request a second animation loop. History entries hold their own scroll positions. The floating dock always takes readers to a section root.
-
-- **Explore** uses the existing tap timing and polygon lookup. Tap the small information button next to the latest selection to read its entry. Another tap on the feature still removes a revealed name. The card uses a native modal dialog and closes explicitly or on backdrop tap or Escape.
-- **Learn** has ten topics built from 30 concept definitions, the seven continents, five oceans, both poles and selected countries. **Discover** uses 113 regional viewpoints across eight categories. An extensive feature's coordinates identify a representative point. The Antarctic destination reuses its continent entry. Pins mark locations at atlas scale. A small island, gorge or undersea feature may have no individually visible relief.
-- Both use `src/globe/travel.ts` and the existing controls. A roughly one-second quaternion flight uses a smooth start and finish and a temporary pullback at high zoom. Manual input cancels travel. Reduced motion jumps straight to the target. End visit removes the pin and restores the preferred style while leaving the camera in place. Reset returns to the original view. Choosing another style ends guidance.
-- **Settings → Educational overlays** saves one choice. A temporary guide in Learn takes priority until dismissed. Equator and hemisphere lines use normalized mesh positions. The grid uses 30° intervals, adding 15° lines during zoom. The 180° divider differs from the International Date Line. A depth-tested cylinder follows the planet's local polar axis. The Motion diagram explains tilt relative to the orbital plane's normal. The on-screen angle varies as the user turns Earth.
-- Read aloud is an explicit action independent of the automatic name preference. The same narrator interrupts old speech and cancels when leaving a page. The master Narration switch also mutes explicit playback.
-
-### Educational sources and conventions
-
-Original educational prose summarizes geographic facts. No external publication images or article text are bundled. The in-app registry is in `src/atlas/knowledge.ts`, with individual reference URLs in `src/atlas/destinations.ts`. Families can find links under Settings → About → Educational sources. These are live reference pages with no pinned edition. They are not contacted automatically.
-
-- NASA Science **Earth Facts** for size, shape, motion and tilt. NOAA National Ocean Service fact sheets cover oceans, coordinate lines, Challenger Deep and the Date Line. National Geographic Education encyclopedia entries cover continents, maps, compass use and landforms. The seven-continent and five-ocean conventions match the geographic labels. Australia is the continent in this convention. Oceania includes a broader group of Pacific lands.
-- Encyclopaedia Britannica place entries for individual oceans, poles, country profiles and destinations. Additional references include the British Antarctic Survey, US National Park Service Grand Canyon geology and UNESCO World Heritage listings for the [Great Barrier Reef](https://whc.unesco.org/en/list/154/), [Lake Baikal](https://whc.unesco.org/en/list/754/), [Mosi-oa-Tunya / Victoria Falls](https://whc.unesco.org/en/list/509/) and [Galápagos](https://whc.unesco.org/en/list/1/). These organizations retain rights in their publications. Coordinates are representative editorial choices using the local atlas and geographic references.
-- The 246 political entries retain Natural Earth's names, interior points and de facto mapping policy above. **World Countries 5.1.0** by Mohammed Le Doze and contributors ([source](https://github.com/mledoze/countries)) supplies region, capital and flag-code mappings. [The adapted machine-readable metadata](src/atlas/metadata.json) is distributed under the [Open Database License 1.0](public/metadata-license.txt). This attribution and database license apply to the adapted database. The editorial descriptions for 26 places are maintained separately. The geographic and educational data are snapshots, not a live political register.
-- The crosswalk in `scripts/metadata.cjs` includes Natural Earth codes for Kosovo, South Sudan, Western Sahara, Palestine and Åland. Dependencies can have their own records. Special territories outside the source use local region and administrative-center overrides. Missing or non-applicable capitals are omitted. Some transcontinental entries list two regions. Regional groupings, flag associations and government centers imply no recognition of sovereignty. Ramallah is shown as a government center. [Nauru](https://www.britannica.com/place/Nauru) has no official capital. Yaren is a government center. The [Equatorial Guinea](https://www.britannica.com/place/Equatorial-Guinea) record reflects the January 2026 change to Ciudad de la Paz. Multiple seats are listed together for South Africa, Bolivia, Sri Lanka and Eswatini, including administrative and legislative seats. Government functions can also take place elsewhere.
-- **flag-icons 7.10.0**, © 2013 Panayiotis Lipiridis and contributors, [MIT](public/flags-license.txt). The sprite uses normalized 4:3 designs. Some territories use a governing country's flag. No matching flag in this set was assigned to Somaliland or Northern Cyprus. No substitute flag is shown there. Flag display is illustrative and subject to local flag-use rules.
-- Original SVG compositions in `Art.tsx` and `Postcard.tsx` share scenery, shapes and colors. They are schematic illustrations rather than surveyed views. The flat map and locator globes are reduced or reprojected forms of the project's existing Natural Earth texture. Each red dot is the center of the corresponding orthographic projection. The small globes are images, not additional WebGL contexts.
-
-### Rebuilding educational assets
-
-From the repository root, use an empty /tmp/meta directory. Extract npm archives for world-countries@5.1.0 and flag-icons@7.10.0 into /tmp/meta/world and /tmp/meta/flags respectively, retaining the package subdirectories. Install @resvg/resvg-js@2.6.2 (MPL-2.0, development only) under /tmp/meta. Run `NODE_PATH=/tmp/meta/node_modules node scripts/metadata.cjs`, then `python scripts/flags.py` and `python scripts/locators.py` with Pillow and NumPy. Keep both upstream license files with the outputs. The flat illustration is earth.webp resized to 700 × 350 using Pillow WebP quality 85. No new runtime package is required.
-
-The production Workbox estimate grew from 10,424.53 KiB to 10,892.69 KiB (about 10.18 to 10.64 MiB before HTTP compression). The 76 precache entries include the new flag sheet, flat map, licenses, locator images and the JS containing the lesson text and vector art. Allow successful service worker installation before disconnecting. Test from a production build under a repository subdirectory. Reload offline and open a previously unvisited topic and destination. Check a country card, a temporary hemisphere guide, the saved overlay after dismissal, and Labels Off. Check touch, installed PWA safe areas, voice availability and performance separately on physical devices.
-
-## Stage 2C-R · Destination photography
-
-Discover visits and Discovery Mode marker selections use the same destination gallery. The existing flight completes once, including with reduced motion. Manual interruption and leaving Explore cancel pending arrivals. A visit keeps the same framing when the sheet closes. Tap the visible marker to reopen it. Labels Off hides that marker while allowing the initial card. Natural destinations share one reading between arrival and detail. Human geography has a shorter arrival reading.
-
-[Photography registry](src/atlas/photos.json) and About → Educational sources → Photography credits list each source file, location, title, author and applicable license. The original 50 photographs come from individual Wikimedia Commons file pages. The registry chooses one offered license for multi-licensed works. Keep these notices and links with redistributions. Each resized WebP and its display crop retain the indicated license, including ShareAlike where applicable. CC0 and public-domain images remain available on those terms. The public-domain files include Gorgo’s released Moraine Lake photograph and US government imagery from NASA, NPS, EPA and NOAA. No endorsement is implied.
-
-Extensive regions use representative locations. The Great Lakes overview is a satellite image. The first trench photo shows the southern wall of the Western Pool of Challenger Deep from Limiting Factor on July 12, 2022. The second shows the crew inside Trieste during the 1960 expedition.
-
-The original 50 files in public/photography total 7,333,980 bytes. Workbox precaches them through the existing WebP pattern during installation. The shell renders independently. Wait for successful online installation before going offline. Storage eviction or a failed installation can leave photos unavailable. The gallery shows a message on image failure and keeps the text and controls usable. No runtime request to Commons is required. Only the open gallery mounts images and secondary images use native lazy loading.
-
-## Discover 2.0
-
-The eight rows use the same ordered [destination registry](src/atlas/destinations.ts) as the globe. Each category cycles through a stable shuffle of its IDs at local midnight. The saved row count determines whether today’s feature sits above the carousel or spans its first two columns. Cards remember row offsets when returning from details. Filtering removes unrelated markers from rendering and picking. A marker keeps its original registry index, including in the nearby-place chooser. Choosing a place uses the existing direct marker flight and destination reading.
-
-Each addition links its reading material and geographic reference in Settings. The final reference is generally the geographic article used for the marker, including the landmark used for extended features. The Colorado uses Horseshoe Bend, for example, and the Danube uses the Chain Bridge. Rivers are represented by points along their courses. The pin is independent of the photographer’s viewpoint. Point Nemo uses [NOAA’s coordinates and distance](https://oceanservice.noaa.gov/facts/nemo.html), converted from degrees and decimal minutes. Its original diagram shows equal distances schematically. The Lake Vostok photo shows the research station on the ice. The Vinson Massif, Zambezi delta, Caspian Sea and McMurdo Dry Valleys use views from space.
-
-Run `node scripts/postcards.mjs` to regenerate the 76 original SVGs and `python scripts/locators.py` to project the locator globes. These small assets and the Point Nemo diagram install with the shell. The gallery opens on arrival. The 75 new Commons images have individual licenses in the photography registry. They were auto-oriented, stripped of embedded metadata, resized within 1100 × 1550 pixels without enlargement, and encoded as WebP at quality 82. Keep credits, original file links and license notices with each adaptation. The first ten hexadecimal digits of each WebP’s SHA-256 identify its version.
-
-Workbox caches these additional images in `little-atlas-field-photos-v1` on first view, up to 100 entries including older versions. Narration uses the existing on-demand [Heart workflow](scripts/narration/README.md). Open the gallery and play the desired reading online before relying on them offline. A different unit setting can require another recording. Browser storage limits or eviction can affect offline availability.
-
-## Cities of the World
-
-[Human geography profiles](src/atlas/human.ts) extend the [destination registry](src/atlas/destinations.ts). Source records carry an edition or consultation year and a description of the evidence. City-specific references and individual photo licenses are on each page. Artwork is original SVG. All 39 photos use the same Commons credit, resizing and on-demand cache policy as the other field photos. With 114 field photographs, the 100-entry cache can evict older views.
-
-### Reproducing the ranking
-
-Use the [UN DESA Population Division WUP 2025 F21 workbook](https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx) (SHA-256 `3a96030d87aec6c1c50f658d5321067d6345e1ab936c5d2854524f972caa75c0`). The Data sheet uses the Degree of Urbanisation definition. Read the **2025** midyear column in thousands. Multiply by 1,000 and retain the estimate in people. Use the Capital flag for this edition and PWCent_Latitude and PWCent_Longitude for the population-weighted marker positions. These can differ from the historic center. Display rounded millions only after ranking.
-
-Group the 12,138 populated records by ISO3_Code using [UN M49](https://unstats.un.org/unsd/methodology/m49/overview/). Assign each urban area once using its reporting country. This puts Istanbul and all of Türkiye in Western Asia, Russia in Europe and Egypt in Africa. Treat TWN as Eastern Asia and XKX as Southern Europe for the F21 codes without separate rows in the M49 table. Within the Americas, use South America as one group and combine Northern America, Central America and the Caribbean as North America. The Oceania comparison includes Australia, New Zealand and the Pacific islands. Sort each group by unrounded population, descending. These are atlas group ranks computed from the UN estimates.
-
-| Group (records) | First city · F21 code · estimate | Second city · F21 code · estimate |
-| --- | --- | --- |
-| North America (756) | Mexico City · 5439 · 17,734,212 | New York City · 8354 · 13,920,148 |
-| South America (726) | São Paulo · 7303 · 18,949,790 | Buenos Aires · 4459 · 14,017,736 |
-| Europe (1,185) | Moscow · 2485 · 14,524,753 | London · 5938 · 10,416,420 |
-| Africa (2,435) | Cairo · 4435 · 25,566,102 | Lagos · 1265 · 12,791,699 |
-| Asia (6,980) | Jakarta · 5590 · 41,913,860 | Dhaka · 6249 · 36,585,479 |
-| Oceania (56) | Sydney · 2139 · 4,150,917 | Melbourne · 1634 · 3,639,893 |
-
-[NSF McMurdo Station](https://www.nsf.gov/od/opp/ail/mcmurdo-station) on Ross Island is the Antarctic exception. Its US Antarctic Program occupancy limits are seasonal and it has no population rank. NSF gives 77° 50.89′ S and 166° 40.11′ E. These convert to approximately −77.8482°, 166.6685°.
-
-Discovery Mode starts each visit with all categories. The checkboxes filter categories independently and retain their selections while the card is collapsed. Cyan dots mark human geography, gold dots natural geography. The Learn world row independently fills each column from top to bottom in the original lesson order.
-
-## Stage 2E · Inside Our Earth
-
-Open the lesson in Learn or choose Earth’s Interior under Settings → Educational overlays. This temporary guide uses Basic Earth on the current canvas. It pauses rotation and other overlays. Reset frames the cutaway, while Exit model restores the saved rotation, zoom and previous trip. The 2.6× limit applies only to the model. Labels Off hides the anchored label and automatic naming. Explicit layer cards and their Read aloud buttons remain available.
-
-The exterior shader opens a 97.2° sector. Two rotating half-annuli share radial shading logic and meet a solid inner sphere. Taps trace the orthographic ray from the visible globe surface to the nearest cut face or inner sphere. A small inward tolerance helps select the crust. The legend provides a keyboard and touch alternative. React Three Fiber owns the three temporary meshes and disposes their geometry and materials on unmount.
-
-Scientific references for the original lesson, illustration and explanatory model are listed in About. The [Preliminary Reference Earth Model](https://doi.org/10.1016/0031-9201(81)90046-7) (Dziewonski and Anderson, 1981), checked against [ObsPy’s PREM depth table](https://github.com/obspy/obspy/blob/master/obspy/taup/data/prem.nd), places the core boundaries at depths of 2,891 and 5,149.5 km in a sphere of radius 6,371 km. The crust uses a uniform 3.4% of the displayed radius for readability, taking space from the mantle. Real thickness varies. Colors are illustrative. Temperature estimates vary with depth, location and scientific model. See National Geographic Education on the [crust](https://education.nationalgeographic.org/resource/crust/), [mantle](https://education.nationalgeographic.org/resource/mantle/) and [core](https://education.nationalgeographic.org/resource/core/), and [NASA Earth facts](https://science.nasa.gov/earth/facts/) for core composition and magnetism. Only facts and dimensions were used. No third-party table, text or artwork was copied. The lesson and shaders ship in the precached app using the existing Earth texture and preview. Play layer readings online to cache them.
-
-## Stage 2F–H · Dynamic Earth and beyond
-
-Learn and Settings → Educational overlays launch temporary models. They share the orthographic camera, drag/zoom controls, speech service, card styling and canvas with Inside Our Earth. Switching models retains a single snapshot of the prior Earth view. Return restores that view, including any previous guided trip. Model controls apply only for that visit. The selector is a keyboard-accessible alternative to small touch targets.
-
-Moving a model tucks its card away. The header chevron does the same. Use the floating information button to reopen it without changing the view, interrupting a reading or losing your place. Selecting a feature or resetting the model also brings its card back.
-
-### Tectonic Plates
-
-Contains information from [Peter Bird’s PB2002](https://doi.org/10.1029/2001GC000252) (2003), converted by Hugo Ahlenius / Nordpil with GeoJSON by csterling, available from [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates/tree/339b0c56563c118307b1f4542703047f5f698fae) under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). Keep this attribution and license with the derived database. About links to the source and license.
-
-Rebuild from that revision with Python, Pillow, NumPy and SciPy installed for asset preparation only.
+Use Node.js 24 and npm.
 
 ```sh
-python scripts/plates.py /path/to/tectonicplates/GeoJSON/PB2002_plates.json /path/to/tectonicplates/original/PB2002_poles.dat.txt
+npm ci
+npm run dev
 ```
 
-The script combines split polygons by code into 52 plate IDs, including separate India, Australia, Africa and Somalia plates. The 4096 × 2048 equirectangular raster uses the source’s split date line and polar closures. Each row in public/plates.bin stores runs as an exclusive little-endian uint16 end and uint8 ID. The active model decodes this into one 8 MiB byte array and uploads a nearest-filtered single-channel texture. Shader and CPU taps use the same IDs. Boundaries are approximate to about a raster cell (0.088°), with simplified treatment of wide deformation zones. They are educational and unsuitable for hazard assessment.
+Validate the project and build for production.
 
-At one interior point per plate, subtract the Euler rotation of a neighboring plate with the most shared raster edges, then cross that relative angular velocity with the position vector. Project into local east and north to obtain direction. The speed uses a mean radius of 6,371 km. Arrows have fixed visual length. Different arrows can use different neighbors, named in the cards. These model estimates describe long-term relative motion at the sample, with no live tracking or prediction. See also [National Geographic Education on plate tectonics](https://education.nationalgeographic.org/resource/plate-tectonics/).
+```sh
+npm test
+npm run lint
+npm run build
+```
 
-### Earth’s Magnetic Field
+Deploy the generated `dist/` directory to a compatible HTTPS static host.
 
-The [NOAA WMM2025 centered dipole](https://www.ncei.noaa.gov/products/wandering-geomagnetic-poles) guides the axis (approximately 80.85° N, 72.76° W and its antipode on our sphere). These model endpoints differ from actual wandering dip poles. Closed lines start with r = L sin² θ for magnetic colatitude θ. With solar wind on, the model compresses the sunward arcs, lengthens the opposite arcs and adds truncated polar field lines pointing down the tail. Storms, precise distances, field strength and particle paths are outside this illustration. The golden streams show diversion around the [magnetosphere](https://www.swpc.noaa.gov/phenomena/earths-magnetosphere). Some particles can enter it. Translucent curtains mark approximate [auroral regions](https://spaceplace.nasa.gov/aurora/en/). The model keeps the sample solar direction, wind and tail in one rotating frame. Reduced motion freezes the wind and curtains.
+## Documentation & acknowledgments
 
-### Earth’s Volcanoes
+- [Technical architecture](docs/architecture.md)
+- [Science and geography](docs/science-and-geography.md)
+- [Assets, sources and credits](docs/assets-and-credits.md)
+- [Development and deployment](docs/development.md)
+- [Narration](scripts/narration/README.md)
 
-Open the lesson in How Earth works or select the model in Settings. The 9.8-second introduction turns toward the volcanic island of Fogo in Cabo Verde and opens the existing Earth cutaway. The view magnifies the crust 96× around a fixed surface point. A generic composite volcano shares this point with the cutaway, and curved beds continue beneath it during exploration. The mountain is illustrative and the terrain is not surveyed geography. Rotation stays within 37° either side of the cut and 3–26° above the horizon. Skip or reduced motion bypasses the journey.
-
-The eight indexed surfaces in `src/globe/volcanoModel.ts` share the same coordinate frame. A wedge exposes rock layers and simplified passages. The chamber illustrates a storage region. Its colors and size, the enlarged vents and the 10-second eruption sequence are teaching aids. Eruptions vary widely. This example combines a gas and ash plume with a lava flow. A new selection or reset stops the example. Move the camera to tuck the controls away without stopping it. Pinch or scroll up to 6×, drag to turn and use two fingers or Shift-drag to pan.
-
-The procedural geometry and original Learn illustration use no external artwork or runtime services. The British Geological Survey references in About cover volcano formation, volcano types, eruption styles and volcanic ash. All 19 new clips use the existing [Heart workflow](scripts/narration/README.md). The service worker installs the model code with the app. Play each recording online once with the worker active to cache it for offline use.
-
-### Our Solar System
-
-The [NASA Solar System](https://science.nasa.gov/solar-system/facts/) and individual NASA fact pages for [the Sun](https://science.nasa.gov/sun/facts/), [Mercury](https://science.nasa.gov/mercury/facts/), [Venus](https://science.nasa.gov/venus/facts/), [Earth](https://science.nasa.gov/earth/facts/), [the Moon](https://science.nasa.gov/moon/facts/), [Mars](https://science.nasa.gov/mars/facts/), [Jupiter](https://science.nasa.gov/jupiter/facts/), [Saturn](https://science.nasa.gov/saturn/facts/), [Uranus](https://science.nasa.gov/uranus/facts/), [Neptune](https://science.nasa.gov/neptune/facts/) and [Pluto](https://science.nasa.gov/dwarf-planets/pluto/facts/) informed the original readings. Diameters are rounded and may use mean or equatorial measurements. Original SVG illustrations and procedural materials reuse the existing Earth map. No outside artwork, audio, astronomical catalogs or runtime libraries were added.
-
-Orbit radii, body sizes, tilt, spin and timing are illustrative. The compressed circular paths omit eccentricity and orbital inclination, including Pluto’s complex orbit. Positions do not predict the sky. The ten-second pullback pauses at the Earth–Moon pair and ends with automatic motion. Skip jumps to the overview. Focus suspends playback without changing a manual pause. Reduced motion starts at the overview paused, skips focus animations, slows explicitly requested playback and omits spin.
-
-Drag to turn the system. Pinch or scroll over a region to magnify it up to 24×. Pan with two fingers, Shift-drag or a secondary mouse drag. Tap a visible world or its name to focus it, then zoom up to 5× within that view. Reset or Home restores the original overview. The shared orthographic camera stays outside the scene. View translation and magnification change together to keep the zoom point steady within the navigation bounds.
-
-The ten original planet, Sun and Moon illustrations in `public/worlds` are generated by `python scripts/worlds.py` with NumPy, SciPy and Pillow. They incorporate no third-party image pixels and require no separate image credits. NASA fact pages above inform the visual cues. Vortices, cloud patterns, crater positions and colors are artistic. Lunar plains approximate major near-side features. These maps are unsuitable for surface navigation. Jupiter uses 1536 × 768 pixels, the ice giants 512 × 256 and the rest 1024 × 512. The ten WebPs total 598,102 bytes. Workbox caches them during installation. Only the solar scene creates these textures and disposes them on unmount. Earth reuses the globe texture. The maps use mipmaps and 2× anisotropy. Saturn’s translucent annulus has a modeled Cassini gap and an approximate planet shadow.
-
-The build precaches the lazy scene chunks and plate file as part of the existing Workbox install. Complete that install online first. Offline narration uses cached MP3s. The inactive globe stays mounted and model resources are released on exit.
-
-## Stage 2R · Viewport
-
-The launch manifest and initial theme remain navy. React sets the document background, color scheme and theme-color metadata using the current page. The single paper gradient tapers through the inset and 24 pixels beyond it. It replaces the previous solid band ending sharply at the inset. No backdrop filter is applied. The paper fade runs from 14 to 80 CSS pixels of scroll, with passive events and at most one CSS update per frame. No black-translucent status bar is requested. [Apple’s status bar documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html) describes launch-time status bar styles. Installed iOS controls the native status text and may retain launch colors even when the page and Safari toolbar change. Test installed and browser modes separately.
-
-
-## Measurement units
-
-Settings stores `units` in the existing Little Atlas preferences. New and unconfigured installations use US customary units. Use `measure` or `estimate` from `src/units.ts` for distances, areas, speeds, temperatures and plate rates in educational records. The source numbers stay metric. The shared text and read-aloud paths expand only these marked values, including range endpoints, using full unit names. Approximate source measurements can request coarser US rounding. Angles, percentages and periods keep their original units.
-
-### Finding Your Way
-
-The lesson and Explore overlay share one compass session. On a secure origin, hold the screen flat and point its top edge toward the direction of travel. Opening Finding Your Way or its Explore model requests orientation access within the tap when required. Settings → Compass Access lets you retry. The app listens for WebKit compass headings or explicitly absolute orientation samples and accounts for screen rotation. North follows the device reference. Little Atlas requests no location and applies no true-north correction.
-
-When readings are unavailable, stale or too uncertain (reported error over 35° or invalid accuracy), the compass hides the heading. The little-atlas.v3 liveCompass preference remembers the choice to use sensors or suppress prompts after denial. Only a fresh reading is shown as live. Browser permissions and installed app access can differ. To verify on hardware, check both landscape directions and portrait against a known compass away from metal, turn through north, then background and reopen the app. Verify the globe moves independently and exiting restores the previous view.
+*Made for curious minds and little explorers.*
