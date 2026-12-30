@@ -10,6 +10,13 @@ export function gestures(
   draw: () => void,
   changed: (undo: boolean) => void,
   interact?: (held: boolean) => void,
+  navigate?: () => void,
+  outline?: (point?: Vector3, radius?: number) => void,
+  framing = () => ({
+    x: canvas.clientWidth / 2,
+    y: canvas.clientHeight / 2,
+    span: Math.min(canvas.clientWidth, canvas.clientHeight),
+  }),
 ) {
   const pointers = new Map<number, Vector2>(),
     history: Float32Array[] = []
@@ -22,7 +29,19 @@ export function gestures(
   let time = 0,
     started = 0,
     movement = 0
+  let moved = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  function hide() {
+    clearTimeout(timer)
+    outline?.()
+  }
+  function center() {
+    const rect = canvas.getBoundingClientRect()
+    const { x, y } = framing()
+    return hit(new Vector2(rect.left + x, rect.top + y))
+  }
   function finish(cancel = false) {
+    hide()
     if (before) {
       if (cancel) {
         terrain.heights.set(before)
@@ -43,6 +62,7 @@ export function gestures(
     const point = hit(pos)
     const dt = Math.min(0.08, Math.max(0, now - time) / 1000)
     time = now
+    outline?.(point, radius)
     if (!point) {
       last = undefined
       return
@@ -70,7 +90,7 @@ export function gestures(
     }
   }
   function rotate(dx: number, dy: number) {
-    const k = 3 / Math.min(canvas.clientWidth, canvas.clientHeight)
+    const k = 3 / framing().span
     planet.rotateOnWorldAxis(new Vector3(0, 1, 0), dx * k)
     planet.rotateOnWorldAxis(new Vector3(1, 0, 0), dy * k)
     draw()
@@ -87,7 +107,12 @@ export function gestures(
         navigation = true
       } else {
         navigation = tool === 'Rotate'
-        if (!navigation) last = hit(pointers.get(e.pointerId)!)
+        moved = false
+        if (!navigation) {
+          clearTimeout(timer)
+          last = hit(pointers.get(e.pointerId)!)
+          outline?.(last, radius)
+        }
         movement = 0
         time = started = performance.now()
         draw()
@@ -107,6 +132,10 @@ export function gestures(
       const dist = other?.distanceTo(p)
       p.set(e.clientX, e.clientY)
       if (other && dist && dist > 3) scale(other.distanceTo(p) / dist)
+      if (navigation && !moved && movement >= 4) {
+        moved = true
+        navigate?.()
+      }
       if (navigation) rotate(dx / pointers.size, dy / pointers.size)
     },
     opts,
@@ -144,6 +173,7 @@ export function gestures(
     (e) => {
       e.preventDefault()
       interact?.(pointers.size > 0)
+      if (e.deltaY) navigate?.()
       scale(Math.exp(-Math.sign(e.deltaY) * 0.1))
     },
     { ...opts, passive: false },
@@ -158,10 +188,7 @@ export function gestures(
       ) {
         e.preventDefault()
         if (!e.repeat) {
-          const rect = canvas.getBoundingClientRect()
-          const point = hit(
-            new Vector2(rect.left + rect.width / 2, rect.top + rect.height / 2),
-          )
+          const point = center()
           if (point) {
             before = terrain.heights.slice()
             terrain.stroke(
@@ -188,6 +215,7 @@ export function gestures(
       if (i < 0) return
       e.preventDefault()
       interact?.(pointers.size > 0)
+      navigate?.()
       if (i >= 4) scale(i === 5 ? 0.9 : 1.1)
       else rotate([-20, 20, 0, 0][i], [0, 0, -20, 20][i])
     },
@@ -202,6 +230,16 @@ export function gestures(
     },
     configure(next: Tool, size: number) {
       if (tool !== next) stop()
+      else if (
+        outline &&
+        size !== radius &&
+        next !== 'Rotate' &&
+        !pointers.size
+      ) {
+        clearTimeout(timer)
+        outline(center(), size)
+        timer = setTimeout(hide, 800)
+      }
       tool = next
       radius = size
     },

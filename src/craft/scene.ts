@@ -1,3 +1,5 @@
+import { frameStudio } from './framing'
+import { brushOutline } from './brush'
 import { rotation } from './rotation'
 import { gestures } from './gestures'
 import { Terrain, sea, section } from './terrain'
@@ -60,8 +62,10 @@ function shell(inner: number, outer: number) {
 }
 export function studio(
   canvas: HTMLCanvasElement,
+  guide: HTMLDivElement,
   heights: Float32Array,
   changed: (undo: boolean) => void,
+  collapse: () => void,
 ) {
   let reduced = false
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -209,28 +213,34 @@ export function studio(
     draw,
     changed,
     spin.interact,
+    () => {
+      if (stage === 6 && !inside) collapse()
+    },
+    brushOutline(draw, land.material, water.material),
+    () => layout,
   )
   const viewport = canvas.parentElement!
-  let width = 0,
-    height = 0
+  let layout = { x: 0, y: 0, span: 1 }
   function resize() {
     const w = viewport.clientWidth,
       h = viewport.clientHeight
+    if (!w || !h) return
     const ratio = Math.min(2, devicePixelRatio)
-    if (
-      !w ||
-      !h ||
-      (width === w && height === h && renderer.getPixelRatio() === ratio)
-    )
-      return
-    width = w
-    height = h
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
-    renderer.setSize(w, h, false)
-    const unit = Math.min(w, h) * 0.435
-    camera.left = -(camera.right = w / (2 * unit))
-    camera.bottom = -(camera.top = h / (2 * unit))
-    camera.updateProjectionMatrix()
+    if (
+      canvas.width !== Math.floor(w * ratio) ||
+      canvas.height !== Math.floor(h * ratio)
+    )
+      renderer.setSize(w, h, false)
+    layout = frameStudio(camera, w, h, {
+      left: guide.offsetLeft,
+      top: guide.offsetTop,
+      width: guide.offsetWidth,
+      height: guide.offsetHeight,
+    })
+  }
+  function reframe() {
+    resize()
     draw()
   }
   function render(now: number) {
@@ -272,16 +282,17 @@ export function studio(
     terrain.colors(colors[3], colors[5])
     draw()
   }
-  const observer = new ResizeObserver(resize)
+  const observer = new ResizeObserver(reframe)
   observer.observe(viewport)
+  observer.observe(guide)
   resize()
-  window.addEventListener('resize', resize)
+  window.addEventListener('resize', reframe)
   document.addEventListener('visibilitychange', visibility)
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', restore)
   function dispose() {
     input.dispose()
-    window.removeEventListener('resize', resize)
+    window.removeEventListener('resize', reframe)
     observer.disconnect()
     spin.enable(false)
     document.removeEventListener('visibilitychange', visibility)
@@ -300,12 +311,14 @@ export function studio(
     const size = Math.min(canvas.width, canvas.height)
     const image = document.createElement('canvas')
     image.width = image.height = 256
-    const prev = camera.zoom
+    const thumbnail = camera.clone()
     try {
-      camera.zoom = 1
-      camera.updateProjectionMatrix()
+      thumbnail.clearViewOffset()
+      thumbnail.zoom =
+        Math.min(canvas.clientWidth, canvas.clientHeight) / layout.span
+      thumbnail.updateProjectionMatrix()
       terrain.flush()
-      renderer.render(scene, camera)
+      renderer.render(scene, thumbnail)
       image
         .getContext('2d')!
         .drawImage(
@@ -323,8 +336,6 @@ export function studio(
     } catch {
       return undefined
     } finally {
-      camera.zoom = prev
-      camera.updateProjectionMatrix()
       draw()
     }
   }
