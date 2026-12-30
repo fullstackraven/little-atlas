@@ -1,0 +1,415 @@
+import { useRef, useState, useLayoutEffect, useEffect } from 'react'
+import { fresh, load, write, type World } from './storage'
+import type { Tool } from './gestures'
+import { Mountain, Waves, Hand, Undo2, Check, Sparkles, X } from 'lucide-react'
+import { studio } from './scene'
+import './craft.css'
+const palette = [
+  '#ffcf54',
+  '#f68539',
+  '#e44d46',
+  '#e772a9',
+  '#9162cb',
+  '#488bdf',
+  '#60bf84',
+  '#fff2cf',
+]
+const surface = [
+  '#91bf65',
+  '#3ab9ad',
+  '#518fda',
+  '#b29061',
+  '#edca82',
+  '#976ac7',
+  '#ed92b1',
+  '#8c98a8',
+]
+const stages = ['Inner core', 'Outer core', 'Mantle', 'Crust']
+const hints = [
+  'Choose the heart of your planet.',
+  'Wrap a new layer around the heart.',
+  'Add the thickest layer.',
+  'Choose your surface colors.',
+]
+export default function Planetcraft({ reduced }: { reduced: boolean }) {
+  const [initial, ready] = useState<Awaited<ReturnType<typeof load>>>()
+  const [error, warn] = useState('')
+  useEffect(() => {
+    load()
+      .then((data) => {
+        ready(data)
+        if (data.damaged) warn('Some planet data could not be read.')
+      })
+      .catch(() => {
+        ready({ world: fresh(), damaged: false })
+        warn('Storage is unavailable. Changes may be lost.')
+      })
+  }, [])
+  if (!initial)
+    return (
+      <section className="craft">
+        <button onClick={() => history.back()}>Close Planetcraft</button>
+      </section>
+    )
+  return (
+    <Editor reduced={reduced} initial={initial} error={error} warn={warn} />
+  )
+}
+function Editor({
+  initial,
+  reduced,
+  error,
+  warn,
+}: {
+  initial: Awaited<ReturnType<typeof load>>
+  reduced: boolean
+  error: string
+  warn: (s: string) => void
+}) {
+  const [world, set] = useState(initial.world)
+  const [saved, store] = useState(initial.saved)
+  const [busy, wait] = useState(false)
+  const [failed, fail] = useState(false)
+  const [lost, signal] = useState(false)
+  const [inside, look] = useState(false)
+  const { stage, colors, heights, name } = world
+  const latest = useRef(world)
+  const pending = useRef(false)
+  function checkpoint() {
+    if (!pending.current) return
+    pending.current = false
+    void write(latest.current).catch(() => {
+      pending.current = true
+      warn('Draft could not be saved on this device.')
+    })
+  }
+  function edit(change: Partial<World>, delay = false) {
+    const next = { ...latest.current, ...change, preview: undefined }
+    latest.current = next
+    set(next)
+    pending.current = true
+    if (!delay) checkpoint()
+  }
+  function go(stage: number) {
+    look(false)
+    edit({ stage })
+  }
+  useEffect(() => {
+    function flush() {
+      view.current?.input.stop()
+      checkpoint()
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', flush)
+    return () => {
+      flush()
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', flush)
+    }
+  }, [])
+  useEffect(() => {
+    const timer = setTimeout(checkpoint, 400)
+    return () => clearTimeout(timer)
+  }, [name])
+  async function save() {
+    if (busy) return
+    wait(true)
+    pending.current = false
+    const complete = {
+      ...world,
+      stage: 6,
+      name: name.trim() || 'My Planet',
+      preview: view.current?.preview(),
+    }
+    try {
+      await write(complete)
+      store(structuredClone(complete))
+      latest.current = complete
+      set(complete)
+      pending.current = false
+      warn('')
+      window.dispatchEvent(new Event('planet-saved'))
+    } catch {
+      pending.current = true
+      warn('Could not save. Check device storage and try again.')
+    } finally {
+      wait(false)
+    }
+  }
+  async function discard() {
+    if (
+      !saved ||
+      !confirm('Discard this draft and return to ' + saved.name + '?')
+    )
+      return
+    wait(true)
+    pending.current = false
+    try {
+      await write()
+      latest.current = structuredClone(saved)
+      set(latest.current)
+      remember(false)
+      warn('')
+    } catch {
+      warn('Could not restore your planet.')
+    } finally {
+      wait(false)
+    }
+  }
+  function start() {
+    if (
+      !confirm(
+        'Start a new planet? Your current one stays safe until you save.',
+      )
+    )
+      return
+    look(false)
+    remember(false)
+    choose('Raise')
+    pick(3)
+    edit(fresh())
+  }
+  const [tool, choose] = useState<Tool>('Raise')
+  const [size, brush] = useState(0.25)
+  const [undo, remember] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const view = useRef<ReturnType<typeof studio> | null>(null)
+  const [channel, pick] = useState(3)
+  const index = stage === 3 ? channel : stage
+  useLayoutEffect(() => {
+    const el = canvas.current!
+    let v: ReturnType<typeof studio>
+    try {
+      v = studio(el, reduced, heights, (canUndo) => {
+        remember(canUndo)
+        pending.current = true
+        checkpoint()
+      })
+    } catch {
+      fail(true)
+      return
+    }
+    const pause = () => signal(true),
+      resume = () => signal(false)
+    el.addEventListener('webglcontextlost', pause)
+    el.addEventListener('webglcontextrestored', resume)
+    view.current = v
+    return () => {
+      el.removeEventListener('webglcontextlost', pause)
+      el.removeEventListener('webglcontextrestored', resume)
+      view.current = null
+      v.input.stop()
+      v.dispose()
+    }
+  }, [reduced, heights])
+  useLayoutEffect(
+    () => view.current?.reveal(inside),
+    [inside, heights, reduced],
+  )
+  useLayoutEffect(
+    () => view.current?.input.configure(stage === 4 ? tool : 'Rotate', size),
+    [stage, tool, size, heights, reduced],
+  )
+  useLayoutEffect(
+    () => view.current?.update(stage, colors),
+    [stage, colors, reduced, heights],
+  )
+  if (failed)
+    return (
+      <section className="craft">
+        <button onClick={() => history.back()}>Close Planetcraft</button>
+        <p>This device needs WebGL 2 to draw a planet.</p>
+      </section>
+    )
+  return (
+    <section className="craft" aria-label="Planetcraft">
+      <div className="craft-top">
+        <button aria-label="Close Planetcraft" onClick={() => history.back()}>
+          <X />
+        </button>
+        {stage === 5 ? (
+          <input
+            aria-label="Name your planet"
+            placeholder="Name your planet"
+            maxLength={40}
+            value={name}
+            disabled={busy}
+            onChange={(e) => edit({ name: e.target.value }, true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing)
+                e.currentTarget.blur()
+            }}
+          />
+        ) : stage === 6 ? (
+          <strong>{name}</strong>
+        ) : (
+          <>
+            <Sparkles />
+            Planetcraft
+          </>
+        )}
+        {saved && stage < 6 && (
+          <button className="discard" disabled={busy} onClick={discard}>
+            Discard
+          </button>
+        )}
+      </div>
+      <canvas
+        tabIndex={0}
+        ref={canvas}
+        aria-label="Your planet. Arrow keys rotate, plus and minus zoom. With Raise or Lower, press space to shape the center."
+      />
+      <div className="craft-panel">
+        {lost && <p role="status">Restoring your planet…</p>}
+        {error && <p role="alert">{error}</p>}
+        {stage === 6 ? (
+          <>
+            {inside ? (
+              <div className="craft-row">
+                <button className="primary" onClick={() => look(false)}>
+                  Back outside
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="craft-row">
+                  <button className="primary" onClick={() => go(4)}>
+                    Keep shaping
+                  </button>
+                  <button onClick={() => look(true)}>Look inside</button>
+                </div>
+                <div className="craft-row">
+                  <button onClick={start}>
+                    <Sparkles size={18} />
+                    Craft a new planet
+                  </button>
+                </div>
+              </>
+            )}
+          </>
+        ) : stage === 5 ? (
+          <div className="craft-row">
+            <button disabled={busy} onClick={() => go(4)}>
+              Keep shaping
+            </button>
+            <button className="primary" disabled={busy || lost} onClick={save}>
+              Save my planet
+            </button>
+          </div>
+        ) : (
+          <>
+            {stage === 4 ? (
+              <>
+                <div className="craft-row">
+                  {(
+                    [
+                      ['Raise', Mountain],
+                      ['Lower', Waves],
+                      ['Rotate', Hand],
+                    ] as const
+                  ).map(([label, Icon]) => (
+                    <button
+                      key={label}
+                      onClick={() => choose(label)}
+                      aria-pressed={tool === label}
+                    >
+                      <Icon size={19} />
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    aria-label="Undo"
+                    disabled={!undo}
+                    onClick={() => view.current?.input.undo()}
+                  >
+                    <Undo2 />
+                  </button>
+                </div>
+                <label className="craft-row">
+                  Brush size
+                  <input
+                    type="range"
+                    min=".11"
+                    max=".62"
+                    step=".01"
+                    value={size}
+                    onChange={(e) => brush(+e.target.value)}
+                  />
+                </label>
+              </>
+            ) : (
+              <>
+                <h2 aria-live="polite">{stages[stage]}</h2>
+                <p>{hints[stage]}</p>
+                {stage === 3 && (
+                  <div className="craft-row">
+                    {['Land', 'Water', 'Mountains'].map((label, i) => (
+                      <button
+                        key={label}
+                        aria-pressed={channel === i + 3}
+                        onClick={() => pick(i + 3)}
+                      >
+                        <i style={{ background: colors[i + 3] }} />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="swatches">
+                  {(stage === 3 ? surface : palette).map((color, i) => (
+                    <button
+                      key={color}
+                      aria-label={
+                        (stage === 3
+                          ? [
+                              'Leaf',
+                              'Turquoise',
+                              'Blue',
+                              'Brown',
+                              'Sand',
+                              'Purple',
+                              'Pink',
+                              'Slate',
+                            ]
+                          : [
+                              'Gold',
+                              'Orange',
+                              'Red',
+                              'Pink',
+                              'Purple',
+                              'Blue',
+                              'Green',
+                              'Cream',
+                            ])[i]
+                      }
+                      aria-pressed={colors[index] === color}
+                      onClick={() =>
+                        edit({
+                          colors: colors.map((c, j) =>
+                            j === index ? color : c,
+                          ),
+                        })
+                      }
+                    >
+                      <i style={{ background: color }}>
+                        {colors[index] === color && <Check />}
+                      </i>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="craft-row">
+              {stage > 0 && <button onClick={() => go(stage - 1)}>Back</button>}
+              {stage <= 4 && (
+                <button className="primary" onClick={() => go(stage + 1)}>
+                  {stage === 4 ? 'My planet is ready' : 'Next'}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}

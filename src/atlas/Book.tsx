@@ -1,7 +1,13 @@
 import { lesson } from '../narration/ids'
 import { Text } from './Measure'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Earth } from 'lucide-react'
-import { Fragment, useRef, useLayoutEffect } from 'react'
+import {
+  Sparkles,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Earth,
+} from 'lucide-react'
+import { useEffect, useState, Fragment, useRef, useLayoutEffect } from 'react'
 import { actions } from './science'
 import { topics, type Trip } from './topics'
 import { Art, Sunlight } from './Art'
@@ -45,7 +51,32 @@ export function Back({
     </button>
   )
 }
-export function Learn({ id, open, visit }: BookProps) {
+export function Learn({
+  id,
+  open,
+  visit,
+  craft,
+}: BookProps & { craft: () => void }) {
+  const [preview, show] = useState<{ name: string; preview?: string }>()
+  useEffect(() => {
+    if (id) return
+    let mounted = true
+    function refresh() {
+      import('../craft/storage')
+        .then((m) => m.load())
+        .then(({ saved }) => {
+          if (mounted && saved)
+            show({ name: saved.name, preview: saved.preview })
+        })
+        .catch(() => {})
+    }
+    refresh()
+    window.addEventListener('planet-saved', refresh)
+    return () => {
+      mounted = false
+      window.removeEventListener('planet-saved', refresh)
+    }
+  }, [id])
   const groups: Record<string, string> = {
     continents: 'Exploring our world',
     inside: 'How Earth works',
@@ -99,6 +130,44 @@ export function Learn({ id, open, visit }: BookProps) {
               {tile(t)}
             </Fragment>
           ))}
+          <button className="craft-entry" onClick={craft}>
+            <span>
+              <small>
+                <Sparkles size={17} /> Imagine &amp; create
+              </small>
+              <b>Planetcraft</b>
+              {preview?.name ?? 'Imagine it. Shape it. Make it yours.'}
+            </span>
+            {preview?.preview?.startsWith('data:image/') ? (
+              <img src={preview.preview} alt="" />
+            ) : (
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs>
+                  <radialGradient id="shell" cx=".3" cy=".2" r=".8">
+                    <stop stopColor="#aceed2" />
+                    <stop offset=".56" stopColor="#40b6ad" />
+                    <stop offset="1" stopColor="#275572" />
+                  </radialGradient>
+                </defs>
+                <circle cx="80" cy="80" r="69" fill="url(#shell)" />
+                {['#453673', '#d76591', '#ff9950', '#ffe48b'].map((fill, i) => (
+                  <path
+                    key={fill}
+                    transform={
+                      'translate(80 80) scale(' + (1 - i * 0.235) + ')'
+                    }
+                    d="M0 -69 A69 69 0 0 1 60 34 L0 9 L-38 30 Q-55 -28 0 -69"
+                    fill={fill}
+                  />
+                ))}
+                <circle cx="80" cy="80" r="15" fill="#ffe48b" />
+                <path
+                  fill="#f4d17a"
+                  d="M22 4l4 13 13 4-13 4-4 13-4-13-13-4 13-4zM139 121l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"
+                />
+              </svg>
+            )}
+          </button>
         </div>
       </section>
     )

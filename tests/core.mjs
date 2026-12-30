@@ -1832,3 +1832,124 @@ test('combining filters retains registry indices and excludes hidden places', ()
   assert.ok(combined.every(({ index, place }) => places[index] === place))
   assert.deepEqual(markersFor([]), [])
 })
+
+import { Terrain, count, sea, floor, peak } from '../src/craft/terrain.ts'
+test('Planetcraft has a closed shared mesh and reversible radial coastlines and peaks', () => {
+  const t = new Terrain(new Float32Array(count))
+  t.colors('#00ff00', '#ff0000')
+  t.flush()
+  assert.equal(t.points.length, count)
+  const edges = new Map()
+  const triangles = t.mesh.index.array
+  for (let i = 0; i < triangles.length; i++) {
+    const a = triangles[i],
+      b = triangles[i % 3 === 2 ? i - 2 : i + 1]
+    const key = Math.min(a, b) * count + Math.max(a, b)
+    edges.set(key, (edges.get(key) ?? 0) + 1)
+  }
+  assert.ok([...edges.values()].every((n) => n === 2))
+  const [north, south, east, front, west] = t.points
+  for (const p of [north, south, east]) t.stroke(p, p, 0.55, -0.065)
+  assert.ok(t.heights[0] < sea && t.heights[1] < sea && t.heights[2] < sea)
+  t.stroke(east, east, 0.15, 0.11)
+  assert.ok(t.heights[2] > sea)
+  assert.ok(t.points.some((p, i) => p.dot(east) > 0.97 && t.heights[i] < sea))
+  t.stroke(front, west, 0.18, 0.8)
+  assert.ok(
+    t.points.every(
+      (p, i) => p.y !== 0 || p.z < 0 || p.x > 0 || t.heights[i] > 0,
+    ),
+  )
+  for (let i = 0; i < 50; i++) t.stroke(front, front, 0.2, 0.02)
+  t.flush()
+  const { position, color } = t.mesh.attributes
+  assert.ok(position.getZ(3) > 1.13 && color.getY(3) > 0.9)
+  t.stroke(front, front, 0.2, -0.06)
+  t.flush()
+  assert.ok(position.getZ(3) < 1.1 && color.getY(3) < 0.3)
+  assert.ok(
+    t.heights.every((h) => h >= Math.fround(floor) && h <= Math.fround(peak)),
+  )
+  assert.ok(
+    t.heights.every(
+      (h, i) => Math.abs(t.points[i].x * (1 + h) - position.getX(i)) < 1e-6,
+    ),
+  )
+})
+
+import { gestures } from '../src/craft/gestures.ts'
+test('Planetcraft groups a stroke for undo and switches to navigation until both fingers lift', (t) => {
+  globalThis.document = new EventTarget()
+  globalThis.window = new EventTarget()
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.window
+  })
+  const canvas = Object.assign(new EventTarget(), {
+    clientWidth: 400,
+    clientHeight: 400,
+    setPointerCapture() {},
+  })
+  const terrain = new Terrain(new Float32Array(count)),
+    planet = new Mesh()
+  let ratio = 1
+  const input = gestures(
+    canvas,
+    planet,
+    terrain,
+    (p) => new Vector3(p.x / 100, 0, 1).normalize(),
+    (r) => (ratio *= r),
+    () => {},
+    () => {},
+  )
+  t.after(() => input.dispose())
+  function send(type, x, pointerId = 1) {
+    canvas.dispatchEvent(
+      Object.assign(new Event('pointer' + type), {
+        button: 0,
+        pointerId,
+        clientX: x,
+        clientY: 0,
+      }),
+    )
+  }
+  input.configure('Raise', 0.25)
+  send('down', 0)
+  send('move', 20)
+  input.tick()
+  send('up', 40)
+  assert.ok(terrain.heights.some(Boolean))
+  input.undo()
+  assert.ok(!terrain.heights.some(Boolean))
+  send('down', 0)
+  send('down', 30, 2)
+  send('move', 60, 2)
+  send('up', 60, 2)
+  send('move', 30)
+  input.tick()
+  send('up', 30)
+  assert.equal(ratio, 2)
+  assert.ok(planet.quaternion.y !== 0)
+  assert.ok(!terrain.heights.some(Boolean))
+})
+
+import { fresh, valid } from '../src/craft/storage.ts'
+test('Editable world snapshots validate topology and reproduce displaced positions exactly', () => {
+  const world = fresh()
+  world.colors[0] = '#e772a9'
+  world.name = 'Luna 🌎'
+  const terrain = new Terrain(world.heights)
+  terrain.stroke(terrain.points[0], terrain.points[2], 0.24, -0.44)
+  terrain.stroke(terrain.points[3], terrain.points[3], 0.16, 0.13)
+  const copy = structuredClone(world)
+  assert.ok(valid(copy))
+  const restored = new Terrain(copy.heights)
+  assert.deepEqual(
+    restored.mesh.attributes.position.array,
+    terrain.mesh.attributes.position.array,
+  )
+  assert.ok(!valid({ ...copy, topology: 'future' }))
+  assert.ok(!valid({ ...copy, heights: new Float32Array(15) }))
+  copy.heights[1] = NaN
+  assert.ok(!valid(copy))
+})

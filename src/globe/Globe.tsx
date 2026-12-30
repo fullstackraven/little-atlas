@@ -116,6 +116,7 @@ type Props = {
   trip?: Trip
   prefs: Preferences
   active: boolean
+  paused?: boolean
   navigate: (reset: boolean) => void
   choose: (id: StyleId) => void
 }
@@ -628,6 +629,7 @@ function View({
   trip,
   prefs,
   active,
+  paused,
   navigate,
   choose,
 }: Props) {
@@ -873,7 +875,7 @@ function View({
                 host,
                 input,
                 status,
-                active,
+                active: active && !paused,
                 navigate: onNavigate,
                 tap,
                 contextHit: context ? contextHit : undefined,
