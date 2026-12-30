@@ -1,3 +1,4 @@
+import { Launch } from './Welcome'
 import { isTemporary } from './atlas/context'
 import { CompassSettings } from './atlas/LiveCompass'
 import {
@@ -703,4 +704,8 @@ function App() {
     </AppProviders>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <Launch>
+    <App />
+  </Launch>,
+)

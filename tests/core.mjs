@@ -2035,3 +2035,94 @@ test('completed planet turns by elapsed time, sleeps through input and cancels d
   spin.enable(true)
   assert.equal(spin.step(60000), 0)
 })
+
+import { knownReader } from '../src/preferences.ts'
+import { audioResponse, verified } from '../scripts/media.mjs'
+import { inventory } from '../scripts/inventory.mjs'
+import { readdirSync, statSync } from 'node:fs'
+
+test('launch recognises each preference generation independently of media storage', () => {
+  const original = globalThis.localStorage
+  try {
+    const values = new Map()
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k) => values.get(k),
+        setItem: (k, v) => values.set(k, v),
+      },
+    })
+    assert.equal(knownReader(), false)
+    for (const old of ['little-atlas.v1', 'little-atlas.v2', key]) {
+      values.clear()
+      values.set(old, '{}')
+      assert.equal(knownReader(), true)
+    }
+    values.clear()
+    save(read())
+    assert.ok(knownReader())
+    assert.deepEqual(read(), defaults)
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: original,
+    })
+  }
+})
+
+test('complete files only, with inclusive, suffix and unsatisfiable audio ranges', async () => {
+  const data = '0123456789'
+  const asset = {
+    bytes: 10,
+    digest: createHash('sha256').update(data).digest('base64'),
+  }
+  assert.ok(await verified(new Response(data), asset))
+  for (const r of [
+    new Response(data, { status: 206 }),
+    new Response('01'),
+    new Response('012345678x'),
+  ])
+    assert.equal(await verified(r, asset), false)
+  for (const [range, status, text, content] of [
+    [null, 200, data, null],
+    ['bytes=0-1', 206, '01', 'bytes 0-1/10'],
+    ['bytes=8-', 206, '89', 'bytes 8-9/10'],
+    ['bytes=-3', 206, '789', 'bytes 7-9/10'],
+    ['bytes=7-55', 206, '789', 'bytes 7-9/10'],
+    ['bytes=10-', 416, '', 'bytes */10'],
+  ]) {
+    const r = await audioResponse(new Response(data), range)
+    assert.equal(r.status, status)
+    assert.equal(await r.text(), text)
+    assert.equal(r.headers.get('Content-Range'), content)
+    assert.equal(r.headers.get('Content-Length'), String(text.length))
+    assert.equal(r.headers.get('Accept-Ranges'), 'bytes')
+    assert.equal(r.headers.get('Content-Type'), 'audio/mpeg')
+  }
+})
+
+test('generated library covers all galleries and voice variants once, keeping only essential clips in the shell', async () => {
+  const files = readdirSync('public', { recursive: true }).flatMap((url) => {
+    const stat = statSync('public/' + url)
+    return stat.isFile() ? [{ url, size: stat.size }] : []
+  })
+  const { manifest } = await inventory(files, 'public')
+  const audio = manifest.filter((f) => f.url.endsWith('.mp3'))
+  assert.equal(audio.length, new Set(Object.values(entries).flat()).size)
+  assert.equal(audio.filter((f) => !f.deferred).length, 15)
+  assert.ok(
+    audio.some((f) => !f.deferred && f.url === clipPath('atlas.welcome', 'us')),
+  )
+  assert.ok(
+    manifest
+      .filter((f) => f.url.startsWith('photography/field/'))
+      .every((f) => f.deferred),
+  )
+  await assert.rejects(
+    inventory(
+      files.filter((f) => f.url !== audio[0].url),
+      'public',
+    ),
+    /Missing offline asset/,
+  )
+})

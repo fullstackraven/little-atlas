@@ -51,7 +51,7 @@ export function Listen({
         </button>
       )}
       {state === 'unavailable' && (
-        <small role="status">Audio unavailable. Try again online.</small>
+        <small role="status">This reading isn’t available right now.</small>
       )}
     </span>
   )

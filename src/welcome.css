@@ -1,0 +1,184 @@
+.atlas-intro {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--top) + 10px) var(--side) var(--dock);
+  text-align: center;
+  font-weight: 750;
+  background:
+    url('/stars.svg') center top,
+    radial-gradient(ellipse at 50% 35%, #21506b, var(--space) 70%);
+}
+.atlas-intro > div {
+  width: min(100%, 478px);
+  margin: auto;
+  flex: none;
+}
+.atlas-orbit {
+  position: relative;
+  width: min(100%, 45dvh);
+  aspect-ratio: 1.8;
+  margin: 0 auto 10px;
+}
+.atlas-earth {
+  position: absolute;
+  inset: 8% auto auto 50%;
+  transform: translateX(-50%);
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #5eaedd;
+  box-shadow:
+    0 0 0 5px #8bcfe623,
+    0 0 42px #61b9da4f;
+}
+.atlas-earth div {
+  width: 300%;
+  height: 100%;
+  background: url('/flat.webp') 0 0/66.6667% 100%;
+  background-repeat: repeat-x;
+}
+.atlas-earth:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 23%,
+    #ffffd944,
+    transparent 40%,
+    #0b305e99 84%,
+    #7dcde4
+  );
+}
+.atlas-orbit svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.atlas-page {
+  position: relative;
+  color: var(--ink);
+  background: var(--paper);
+  padding: clamp(10px, 2vh, 20px) 6% 14px;
+  border-radius: 0 0 28px 28px;
+}
+.atlas-page > svg {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: 16px;
+}
+.atlas-intro strong {
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.09em;
+  color: var(--green);
+}
+.atlas-intro h1 {
+  font-size: clamp(27px, 7.8vw, 36px);
+  text-wrap: balance;
+  margin: 9px auto;
+}
+.atlas-page p,
+.atlas-activities {
+  color: #435e69;
+  line-height: 1.3;
+}
+.atlas-page p {
+  max-width: 21em;
+  margin: auto;
+}
+.atlas-activities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+  margin: clamp(12px, 2vh, 24px) 0;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.atlas-activities b {
+  display: block;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 950;
+}
+.atlas-activities svg {
+  display: block;
+  width: clamp(44px, 7dvh, 64px);
+  margin: auto;
+}
+.atlas-page .reader-controls {
+  width: 100%;
+}
+.atlas-page .listen {
+  border: 1px solid #aec6b7;
+  background: transparent;
+}
+.atlas-page .listen:first-child {
+  flex: 1;
+}
+.atlas-page > button {
+  width: 100%;
+  border-radius: 28px;
+  color: white;
+  background: var(--green);
+  gap: 9px;
+  margin: 10px 0;
+  min-height: 51px;
+  font-size: 19px;
+  font-weight: 950;
+}
+.atlas-page > button svg,
+.atlas-preparing strong {
+  color: #f4d17a;
+}
+.atlas-page small {
+  color: #526970;
+}
+.atlas-preparing .atlas-orbit {
+  width: min(100%, 65dvh);
+  margin: 4vh auto;
+}
+.atlas-preparing p {
+  color: #c4d7e9;
+}
+.atlas-preparing progress {
+  display: block;
+  width: 64%;
+  margin: 26px auto;
+  height: 6px;
+  accent-color: #f4d17a;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.atlas-preparing progress::-webkit-progress-bar {
+  background: #32516c;
+}
+.atlas-preparing progress::-webkit-progress-value {
+  background: #f4d17a;
+}
+.atlas-preparing button {
+  margin: 24px auto 0;
+  border: 1px solid #adcddb;
+  border-radius: 26px;
+  padding: 0 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-preparing .atlas-earth div {
+    animation: atlas-turn 40s linear infinite;
+  }
+  @keyframes atlas-turn {
+    to {
+      transform: translateX(-66.6667%);
+    }
+  }
+}

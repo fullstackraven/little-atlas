@@ -26,7 +26,11 @@ Publish **dist/** as a static site over HTTPS. In Cloudflare Pages use the comma
 
 ## Offline and device checks
 
-Serve the production build with `npx vite preview` on localhost or use an HTTPS deployment. Let the service worker activate, reload under its control and check the cache entries in browser developer tools. Visit a field gallery and play a reading. Switch offline, reload and check the globe, lesson, cached media and saved planet. Reconnect and verify an update retains preferences and the planet. See [offline behavior](architecture.md#offline-behavior).
+Use a production build with `npx vite preview` on localhost or an HTTPS deployment. Use a separate test profile to avoid disturbing saved planets. See [offline behavior](architecture.md#offline-behavior).
+
+1. Check the welcome and its reading. Start preparation, interrupt the network and enter Explore. Restore connectivity and confirm the worker resumes with missing files only. Early entry does not indicate completion.
+2. After automatic entry on a fresh run, close the app. Disable Wi-Fi and cellular data, then relaunch. Open a previously unvisited city gallery and a science lesson. Play an identification and a long reading, change measurement units and play the alternate reading. Try Planetcraft and reopen a saved world.
+3. Restore connectivity. Remove one prepared resource in developer tools and relaunch. Check that only the missing file is fetched. Deploy a shell-only change and confirm the library remains intact. Repeat with a changed educational asset and verify its new revision.
 
 Check audio, gestures, safe areas, memory use and WebGL restoration on physical phones and tablets. Test sensor permissions in both orientations against a known heading. [Apple’s status bar documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html) describes launch-time status bar styles. Installed iOS controls the native status text and may retain launch colors even when the page and Safari toolbar change. Test installed and browser modes separately.
 

@@ -40,7 +40,7 @@ Its illustrated aesthetic, gentle narration and tactile interactions encourage i
 - Prerecorded read-aloud narration.
 - No accounts or backend services required.
 - Local preferences and one editable saved planet.
-- Offline access to the installed app and cached content. Some photographs and recordings need an initial online visit or playback.
+- Designed for offline exploration, including photographs and narration, after initial preparation.
 
 ## Built with care
 

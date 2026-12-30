@@ -47,8 +47,15 @@ for index, (key, text) in enumerate(catalog['clips'].items()):
         )
         if engine.tokenizer.known(prompt) != prompt:
             raise ValueError(f'Unsupported pronunciation for {text}')
-    samples, rate = engine.create(prompt, config['voice'], speed=config['speed'],
-                                  lang=config['language'], is_phonemes=bool(hints))
+    # Paragraph breaks give the welcome a little breathing room between ideas.
+    parts = []
+    for paragraph in prompt.split('\n'):
+        samples, rate = engine.create(paragraph, config['voice'], speed=config['speed'],
+                                      lang=config['language'], is_phonemes=bool(hints))
+        if parts:
+            parts.append(np.zeros(round(1.15 * rate), dtype=samples.dtype))
+        parts.append(samples)
+    samples = np.concatenate(parts)
     peak = np.abs(samples).max()
     if not np.isfinite(peak) or peak < .02 or len(samples) < rate*.18:
         raise ValueError(f'Check {text}')

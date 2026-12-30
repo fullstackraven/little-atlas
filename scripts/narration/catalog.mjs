@@ -126,7 +126,7 @@ function register(id, lines) {
     const text = lines
       .filter(Boolean)
       .map((l) => spoken(formatText(l, unit)))
-      .join(' ')
+      .join(id === 'atlas.welcome' ? '\n' : ' ')
 
     const guidance = Object.entries(
       id.startsWith('discover.')
@@ -146,6 +146,14 @@ function register(id, lines) {
       ? variants.us
       : [variants.us, variants.metric]
 }
+register('atlas.welcome', [
+  'Welcome to Little Atlas!',
+  'Our world is full of wonderful things, just waiting to be discovered.',
+  'Spin the Earth, climb the tallest mountains, dive into the deepest oceans and travel among the planets.',
+  'You can even imagine and create a little world of your very own.',
+  'There’s so much to discover. Where will your curiosity take you?',
+  'Let’s explore!',
+])
 register('planetcraft.welcome', [
   'Welcome to Planetcraft! Every great world begins with a little imagination.',
   'First, you’ll build your planet, layer by layer, from its tiny inner core all the way to its surface.',

@@ -19,10 +19,11 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
 | Discover detail and Arrival | destinations.ts, human.ts | — | 126 |
+| Little Atlas welcome | catalog.mjs | — | 1 |
 | Planetcraft welcome | catalog.mjs | — | 1 |
 | Settings preview | catalog.mjs | — | 1 |
 
-These 832 identifiers resolve to 906 MP3s. There are 75 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
+These 833 identifiers resolve to 907 MP3s. There are 75 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
 
 ## Building and updating
 
@@ -53,4 +54,4 @@ The fixed synthetic US English female narrator is [Heart, af_heart](https://hugg
 
 The controller owns one playback slot. A new selection cancels the previous fetch and invalidates pending decoding and callbacks. Web Audio handles short labels after gesture discrimination. Slow and fast slightly change short-clip playback rate, which can also affect pitch. Explicit readings use the browser’s native MP3 player with pitch preservation requested. The browser can still block audio. An unavailable identification leaves its label visible. A failed reading has a retry control. Leaving a route, hiding the page, muting or resetting cancels playback.
 
-Only the 14 world identification files are precached with the application. Once the service worker controls the page, remaining clips are cached on first successful online playback. For media range probes the worker fetches and caches the complete MP3 before serving the requested range. The other measurement variant may require its own first play. Updates use new URLs so the app cannot select an outdated recording. Storage limits and browser eviction can affect offline availability. No entire-library preload, network synthesis or microphone permission is involved.
+The 14 geographic identification clips and Little Atlas welcome install with the shell. The welcome uses paragraph breaks for pacing with the same voice and speed. [Automatic preparation](../../docs/architecture.md#offline-behavior) checks all remaining clips, including both unit variants, without playing them. Native media requests can read byte ranges from a verified whole file. A recording can still be unavailable during preparation or after browser eviction. No voice model or microphone access is required on the device.

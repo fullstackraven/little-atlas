@@ -46,8 +46,16 @@ The [editor](../src/craft/Planetcraft.tsx) owns a separate Three.js [scene](../s
 
 ## Offline behavior
 
-The [Vite PWA configuration](../vite.config.ts) precaches the app shell, lazy scene code, local fonts, maps, models and photographs outside `public/photography/field/`. Field photographs load separately.
+### First launch
 
-The 14 world names install with the app. Other recordings are cached on first playback under service worker control. Missing audio never triggers a substitute voice. The written content stays available.
+[Launch](../src/Welcome.tsx) runs before the normal app mounts. Earlier versions saved preferences automatically on mount. The presence of any v1–v3 preference record therefore serves as acknowledgement. New readers create that record by choosing **Let’s explore!**. Closing the introduction earlier leaves the choice open. The [migration check](../src/offline.ts) also recognizes previous media caches and, where database enumeration is available, the Planetcraft database. It never opens a planet transaction. Cleared, inaccessible or slow storage can make a returning reader appear new.
 
-Workbox caches field photographs in `little-atlas-field-photos-v1` on first view, up to 100 entries including older versions. Open the gallery and play the desired reading online before relying on them offline. A different unit setting can require another recording. Browser storage limits or eviction can affect offline availability.
+The welcome uses the shared narrator, viewport treatment and a lightweight globe made from the flat Earth illustration. A 16-second wait makes **Start exploring** available even if installation stalls. Preparation can continue while the app is open. Data Saver, reported cellular and 2G connections defer bulk transfers. Some browsers provide no connection type. The welcome gives an approximate data size.
+
+### Installation and preparation
+
+[Vite PWA](../vite.config.ts) injects a [build inventory](../scripts/inventory.mjs) into the single [Workbox worker](../scripts/sw.js). The build checks the narration registry, both unit variants, destination galleries, postcards and locator paths against production files. The worker revision incorporates this inventory. The build log counts **all** injected entries. Only the shell, local fonts, maps, illustrations, models, original galleries, geographic name clips and welcome recording are precached at install.
+
+The active worker coordinates tabs. It compares current Workbox keys and SHA-256-addressed library keys with Cache Storage on launch, controller change, reconnect and foreground return. Four consumers share the missing queue with foreground media requests. A full response must match the expected size and digest before storage. Legacy runtime entries pass the same checks. Progress counts retained bytes, with a final key check before completion. Subsequent inventories check revision keys without decoding the library. Media reads revalidate the response and can repair a bad copy. The worker answers native MP3 probes from complete files with single-range 206 or unsatisfiable 416 responses.
+
+The library has no routine entry limit. Unchanged keys survive shell updates. Cleanup waits for a verified inventory and a current client with no other in-scope windows. Browser quota, eviction or clearing site data can still interrupt availability. Persistence is requested on the welcome action where supported. Interrupted work survives in individual cache entries. The page retries after 15 seconds, one minute and four minutes, then waits for another lifecycle event. Mobile browsers may suspend work when locked or backgrounded. No readiness flag, planet data or preference is used to infer that a file is available. External references and original source links still need a connection.
