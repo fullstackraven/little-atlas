@@ -17,6 +17,7 @@ export function gestures(
     y: canvas.clientHeight / 2,
     span: Math.min(canvas.clientWidth, canvas.clientHeight),
   }),
+  tap?: (position: Vector2) => void,
 ) {
   const pointers = new Map<number, Vector2>(),
     history: Float32Array[] = []
@@ -29,7 +30,8 @@ export function gestures(
   let time = 0,
     started = 0,
     movement = 0
-  let moved = false
+  let moved = false,
+    single = false
   let timer: ReturnType<typeof setTimeout> | undefined
   function hide() {
     clearTimeout(timer)
@@ -102,7 +104,8 @@ export function gestures(
       canvas.setPointerCapture(e.pointerId)
       pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
       interact?.(true)
-      if (pointers.size > 1) {
+      single = pointers.size === 1
+      if (!single) {
         finish(true)
         navigation = true
       } else {
@@ -144,7 +147,9 @@ export function gestures(
     const p = pointers.get(e.pointerId)
     if (!p) return
     if (e.type === 'pointerup') {
+      movement += Math.hypot(e.clientX - p.x, e.clientY - p.y)
       p.set(e.clientX, e.clientY)
+      if (single && navigation && movement < 4) tap?.(p)
       apply(performance.now(), true)
     }
     finish(e.type !== 'pointerup')
@@ -173,7 +178,10 @@ export function gestures(
     (e) => {
       e.preventDefault()
       interact?.(pointers.size > 0)
-      if (e.deltaY) navigate?.()
+      if (e.deltaY) {
+        single = false
+        navigate?.()
+      }
       scale(Math.exp(-Math.sign(e.deltaY) * 0.1))
     },
     { ...opts, passive: false },

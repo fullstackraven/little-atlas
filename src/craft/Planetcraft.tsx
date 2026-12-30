@@ -1,3 +1,6 @@
+import { voice } from '../atlas/Reading'
+import { layers } from '../atlas/geology'
+import { modelId } from '../narration/ids'
 import { Welcome } from './Welcome'
 import {
   type Dispatch,
@@ -116,6 +119,7 @@ function Editor({
   const [failed, fail] = useState(false)
   const [lost, signal] = useState(false)
   const [inside, look] = useState(false)
+  const label = useRef<HTMLSpanElement>(null)
   const [collapsed, collapse] = useState(false)
   const minimize = useRef<HTMLButtonElement>(null)
   const restore = useRef<HTMLButtonElement>(null)
@@ -162,6 +166,7 @@ function Editor({
   function go(next: number) {
     if (latest.current.stage !== stage || next < 0 || next > 5) return
     view.current?.input.stop()
+    collapse(false)
     look(false)
     edit({ stage: next })
   }
@@ -243,6 +248,7 @@ function Editor({
       )
     )
       return
+    collapse(false)
     look(false)
     remember(false)
     choose('Raise')
@@ -292,15 +298,20 @@ function Editor({
           checkpoint()
         },
         () => collapse(true),
+        label.current!,
+        (index) => {
+          label.current!.textContent = layers[index].name
+          void voice.identify(modelId('layer', index))
+        },
       )
     } catch {
       fail(true)
       return
     }
     const pause = () => {
-      collapse(false)
-      signal(true)
-    },
+        collapse(false)
+        signal(true)
+      },
       resume = () => signal(false)
     el.addEventListener('webglcontextlost', pause)
     el.addEventListener('webglcontextrestored', resume)
@@ -312,7 +323,10 @@ function Editor({
       v.dispose()
     }
   }, [heights])
-  useLayoutEffect(() => view.current?.reveal(inside), [inside, heights])
+  useLayoutEffect(() => {
+    view.current?.reveal(inside)
+    if (inside) return () => voice.stop()
+  }, [inside, heights])
   useLayoutEffect(
     () => view.current?.input.configure(stage === 4 ? tool : 'Rotate', size),
     [stage, tool, size, heights],
@@ -368,69 +382,60 @@ function Editor({
           aria-label="Your planet. Arrow keys rotate, plus and minus zoom. With Raise or Lower, press space to shape the center."
         />
       </div>
-      <div className="craft-panel" inert={stage === 6 && !inside && collapsed && !lost}>
+      <span ref={label} hidden className="pin rock-label" aria-live="polite" />
+      <div className="craft-panel" inert={stage === 6 && collapsed && !lost}>
         {lost && <p role="status">Restoring your planet…</p>}
         {error && <p role="alert">{error}</p>}
         {stage === 6 ? (
           <>
-            {inside ? (
-              <div className="craft-row">
-                <button className="primary" onClick={() => look(false)}>
-                  Back outside
-                </button>
+            <div className="panel-caption">
+              <div>
+                <h2>Your world, your way.</h2>
+                <p>A little planet, made by you.</p>
               </div>
-            ) : (
-              <>
-                <div className="panel-caption">
-                  <div>
-                    <h2>Your world, your way.</h2>
-                    <p>A little planet, made by you.</p>
-                  </div>
-                  <button
-                    ref={minimize}
-                    aria-label="Minimize information"
-                    onClick={() => toggleCard(true)}
-                  >
-                    <ChevronDown />
-                  </button>
-                </div>
-                <div className="world-actions">
-                  <button className="primary" onClick={() => go(4)}>
-                    <Mountain size={26} />
-                    Keep shaping
-                  </button>
-                  <button onClick={() => look(true)}>
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 32 32"
-                      aria-hidden="true"
-                    >
-                      <circle cx="16" cy="16" r="15" fill={colors[3]} />
-                      {[2, 1, 0].map((layer, i) => (
-                        <circle
-                          key={layer}
-                          cx="16"
-                          cy="16"
-                          r={12 - i * 4}
-                          fill={colors[layer]}
-                        />
-                      ))}
-                      <path
-                        d="M16 1A15 15 0 0 1 31 16H16Z"
-                        fill={colors[3]}
-                        stroke="white"
-                      />
-                    </svg>
-                    Look inside
-                  </button>
-                </div>
-                <button className="new-world" onClick={start}>
-                  <Sparkles size={18} />
-                  Craft a new planet
-                </button>
-              </>
-            )}
+              <button
+                ref={minimize}
+                aria-label="Minimize information"
+                onClick={() => toggleCard(true)}
+              >
+                <ChevronDown />
+              </button>
+            </div>
+            <div className="world-actions">
+              <button className="primary" onClick={() => go(4)}>
+                <Mountain size={26} />
+                Keep shaping
+              </button>
+              <button aria-pressed={inside} onClick={() => look(!inside)}>
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 32 32"
+                  aria-hidden="true"
+                >
+                  <circle cx="16" cy="16" r="15" fill={colors[3]} />
+                  {[2, 1, 0].map((layer, i) => (
+                    <circle
+                      key={layer}
+                      cx="16"
+                      cy="16"
+                      r={12 - i * 4}
+                      fill={colors[layer]}
+                    />
+                  ))}
+                  <path
+                    d="M16 1A15 15 0 0 1 31 16H16Z"
+                    fill={colors[3]}
+                    stroke="white"
+                  />
+                </svg>
+                {inside ? 'Back outside' : 'Look inside'}
+              </button>
+            </div>
+            <button className="new-world" onClick={start}>
+              <Sparkles size={18} />
+              Craft a new planet
+            </button>
           </>
         ) : stage === 5 ? (
           <>
@@ -604,7 +609,7 @@ function Editor({
           </>
         )}
       </div>
-      {stage === 6 && !inside && (
+      {stage === 6 && (
         <button
           className="round model-info"
           ref={restore}

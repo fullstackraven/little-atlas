@@ -390,6 +390,11 @@ body:has(.craft) {
   background: #e0ebdf;
   min-height: 76px;
 }
+.world-actions button[aria-pressed='true'] {
+  background: #c7e5d2;
+  border-color: #568e76;
+  box-shadow: inset 0 0 0 1px #568e76;
+}
 .world-actions .primary {
   background: var(--green);
   font-size: 15px;

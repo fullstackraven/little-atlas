@@ -1,3 +1,4 @@
+import { advanceCut, sweep } from './cutaway'
 import { frameStudio } from './framing'
 import { brushOutline } from './brush'
 import { rotation } from './rotation'
@@ -66,6 +67,8 @@ export function studio(
   heights: Float32Array,
   changed: (undo: boolean) => void,
   collapse: () => void,
+  label: HTMLSpanElement,
+  announce: (index: number) => void,
 ) {
   let reduced = false
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
@@ -100,53 +103,90 @@ export function studio(
   )
   water.scale.setScalar(1 + sea)
   water.geometry.computeVertexNormals()
-  const walls = new Group()
-  planet.add(walls)
-  const exterior = planet.quaternion.clone()
-  let exteriorZoom = 1
-  let inside = false
+  const walls = [false, true].map(
+    (wet) =>
+      new Mesh(
+        section(terrain, wet),
+        new MeshStandardMaterial({ side: DoubleSide }),
+      ),
+  )
+  planet.add(...walls)
+  const cut = sweep(terrain, walls[0].geometry, walls[1].geometry)
+  planet.rotation.y = 0.68
+  const facing = planet.quaternion.clone()
+  const exterior = facing.clone()
+  let inside = false,
+    progress = 0
+  // Reversing midway interpolates from the current orientation. Manual
+  // navigation takes over without interrupting the opening itself.
+  let turn = 0
+  const startOrientation = planet.quaternion.clone()
+  let selected: Vector3 | undefined
+  const paints = [
+    [walls[0].material, land.material],
+    [layers[1].material],
+    [layers[0].material],
+    [core.material],
+  ]
+  function emphasize(index: number) {
+    paints.forEach((materials, i) =>
+      materials.forEach((m) => m.emissive.setHex(i === index ? 0x51472b : 0)),
+    )
+  }
   function reveal(open: boolean) {
-    if (inside === open) return
+    if (open === inside) return
     inside = open
-    syncRotation()
-    for (const mesh of [land, water])
-      mesh.geometry.setDrawRange(
-        0,
-        open ? terrain.mesh.index!.count * 0.75 : Infinity,
-      )
-    walls.visible = open
-    if (open) {
-      exterior.copy(planet.quaternion)
-      exteriorZoom = zoom
-      planet.rotation.set(0, 0.68, 0)
-      zoom = 1
-      walls.traverse((o) => {
-        if (o instanceof Mesh) {
-          o.geometry.dispose()
-          o.material.dispose()
-        }
-      })
-      walls.clear()
-      for (const wet of [false, true])
-        walls.add(
-          new Mesh(
-            section(terrain, wet),
-            new MeshStandardMaterial({
-              side: DoubleSide,
-              color: wet ? water.material.color : crust,
-            }),
-          ),
-        )
-    } else {
-      planet.quaternion.copy(exterior)
-      zoom = exteriorZoom
+    if (open && progress === 0) exterior.copy(planet.quaternion)
+    startOrientation.copy(planet.quaternion)
+    turn = open ? 1 - progress : progress
+    if (!open) {
+      selected = undefined
+      label.hidden = true
+      label.textContent = ''
+      emphasize(-1)
     }
+    syncRotation()
     draw()
   }
+  function unfold(dt: number) {
+    const next = advanceCut(progress, inside, dt, reduced || stage !== 6)
+    if (next !== progress) {
+      progress = next
+      if (turn)
+        planet.quaternion.slerpQuaternions(
+          startOrientation,
+          inside ? facing : exterior,
+          1 - Math.abs(Number(inside) - progress) / turn,
+        )
+      const moving = progress > 0 && progress < 1
+      for (const mesh of [land, water]) {
+        mesh.geometry.setDrawRange(
+          0,
+          progress === 1 ? terrain.mesh.index!.count * 0.75 : Infinity,
+        )
+        mesh.material.clippingPlanes = moving ? cut.planes : null
+        mesh.material.clipIntersection = true
+      }
+      renderer.localClippingEnabled = moving
+      if (progress > 0) cut.move(progress)
+      if (moving)
+        cut.planes.forEach((plane) =>
+          plane.normal.applyQuaternion(planet.quaternion),
+        )
+      for (const wall of walls) wall.visible = progress > 0
+      const offset = (Math.PI / 4) * (1 - progress)
+      for (const { group } of layers) {
+        group.children[1].rotation.y = -Math.PI / 2 - offset
+        group.children[2].rotation.y = Math.PI + offset
+      }
+      syncRotation()
+      draw()
+    }
+  }
+  walls.forEach((w) => (w.visible = false))
   const crust = core.material.color.clone()
   planet.add(water)
   planet.add(core, ...layers.map((l) => l.group), land)
-  planet.rotation.y = 0.68
   let frame = 0,
     zoom = 1,
     stage = -1,
@@ -155,7 +195,14 @@ export function studio(
   const spin = rotation(draw)
   let lost = false
   function syncRotation() {
-    spin.enable(stage === 6 && !inside && !reduced && !document.hidden && !lost)
+    spin.enable(
+      stage === 6 &&
+        !inside &&
+        !progress &&
+        !reduced &&
+        !document.hidden &&
+        !lost,
+    )
   }
   function visibility() {
     syncRotation()
@@ -179,13 +226,14 @@ export function studio(
   const ray = new Raycaster()
   const ocean = new Sphere(new Vector3(), 1 + sea)
   const point = new Vector3()
-  function hit(p: Vector2) {
+  function aim(p: Vector2) {
     // A new pointer can arrive before a pending resize/rotation frame.
     resize()
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    land.updateWorldMatrix(true, false)
+    if (inside) planet.updateWorldMatrix(true, true)
+    else land.updateWorldMatrix(true, false)
     const rect = canvas.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     ray.setFromCamera(
@@ -195,11 +243,63 @@ export function studio(
       ),
       camera,
     )
+    return true
+  }
+  function hit(p: Vector2) {
+    if (!aim(p)) return
     const first = ray.intersectObject(land, false)[0]
     const wet = ray.ray.intersectSphere(ocean, point)
     if (wet && (!first || wet.z > first.point.z))
       return planet.worldToLocal(wet.clone()).normalize()
     if (first) return planet.worldToLocal(first.point).normalize()
+  }
+  const targets = [
+    walls[0],
+    land,
+    water,
+    walls[1],
+    layers[1].group,
+    layers[0].group,
+    core,
+  ]
+  function select(p: Vector2) {
+    if (!inside || progress !== 1 || !aim(p)) return
+    const match = ray.intersectObjects(targets, true)[0]
+    if (!match) return
+    const obj = match.object
+    const index =
+      obj === core
+        ? 3
+        : obj.parent === layers[0].group
+          ? 2
+          : obj.parent === layers[1].group
+            ? 1
+            : 0
+    selected = planet.worldToLocal(match.point)
+    emphasize(index)
+    collapse()
+    announce(index)
+    draw()
+  }
+  function positionLabel(anchor: Vector3) {
+    const world = planet.localToWorld(anchor.clone())
+    const projected = world.clone().project(camera)
+    ray.setFromCamera(new Vector2(projected.x, projected.y), camera)
+    const front = ray.intersectObjects(targets, true)[0]
+    label.hidden =
+      !front ||
+      front.point.distanceTo(world) > 0.003 ||
+      Math.max(Math.abs(projected.x), Math.abs(projected.y)) > 1
+    const x = (projected.x * canvas.clientWidth) / 2
+    const limit = Math.max(0, canvas.clientWidth / 2 - 64)
+    const center = MathUtils.clamp(x, -limit, limit)
+    label.style.setProperty('--dot', x - center + 'px')
+    label.style.transform =
+      'translate(' +
+      center +
+      'px,' +
+      (-projected.y * canvas.clientHeight) / 2 +
+      'px)'
   }
   const input = gestures(
     canvas,
@@ -214,10 +314,12 @@ export function studio(
     changed,
     spin.interact,
     () => {
-      if (stage === 6 && !inside) collapse()
+      turn = 0
+      if (stage === 6) collapse()
     },
     brushOutline(draw, land.material, water.material),
     () => layout,
+    select,
   )
   const viewport = canvas.parentElement!
   let layout = { x: 0, y: 0, span: 1 }
@@ -251,11 +353,12 @@ export function studio(
     terrain.flush()
     const dt = Math.min(0.06, (now - previous) / 1000)
     previous = now
+    unfold(dt)
     growth = reduced ? 1 : Math.min(1, growth + dt * 2.4)
     const ease = 1 - (1 - growth) ** 3
     core.scale.setScalar(stage === 0 ? ease : 1)
     layers.forEach(({ group }, i) => {
-      group.visible = stage > i && (stage < 3 || growth < 1 || inside)
+      group.visible = stage > i && (stage < 3 || growth < 1 || progress > 0)
       group.scale.setScalar(stage === i + 1 ? ease : 1)
     })
     closing.group.visible = stage === 3 && growth < 1
@@ -266,6 +369,7 @@ export function studio(
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
+    if (selected) positionLabel(selected)
     if (growth < 1 || angle !== undefined) draw()
   }
   function update(next: number, colors: string[], motionReduced: boolean) {
@@ -273,12 +377,17 @@ export function studio(
     if (next !== stage)
       growth = next > stage && next <= 3 && (stage >= 0 || next === 0) ? 0 : 1
     stage = next
+    // Keep shaping must be able to hit the entire surface even before
+    // the next display frame.
+    if (stage !== 6 && progress) unfold(0)
     syncRotation()
     core.material.color.set(colors[0])
     layers.forEach((l, i) => l.material.color.set(colors[i + 1]))
     crust.set(colors[3])
     closing.material.color.copy(crust)
     water.material.color.set(colors[4])
+    walls[0].material.color.copy(crust)
+    walls[1].material.color.copy(water.material.color)
     terrain.colors(colors[3], colors[5])
     draw()
   }
