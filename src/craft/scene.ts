@@ -119,7 +119,8 @@ export function studio(
     progress = 0
   // Reversing midway interpolates from the current orientation. Manual
   // navigation takes over without interrupting the opening itself.
-  let turn = 0
+  let turn = 0,
+    cutTime = 0
   const startOrientation = planet.quaternion.clone()
   let selected: Vector3 | undefined
   const paints = [
@@ -136,6 +137,7 @@ export function studio(
   function reveal(open: boolean) {
     if (open === inside) return
     inside = open
+    cutTime = performance.now()
     if (open && progress === 0) exterior.copy(planet.quaternion)
     startOrientation.copy(planet.quaternion)
     turn = open ? 1 - progress : progress
@@ -205,6 +207,7 @@ export function studio(
     )
   }
   function visibility() {
+    cutTime = performance.now()
     syncRotation()
     if (lost || document.hidden) {
       cancelAnimationFrame(frame)
@@ -353,7 +356,12 @@ export function studio(
     terrain.flush()
     const dt = Math.min(0.06, (now - previous) / 1000)
     previous = now
-    unfold(dt)
+    // The construction animation caps long frames. Use actual foreground
+    // time for the cut so slower devices can still select layers after 720 ms.
+    if (progress !== Number(inside)) {
+      unfold(Math.max(0, now - cutTime) / 1000)
+      cutTime = now
+    }
     growth = reduced ? 1 : Math.min(1, growth + dt * 2.4)
     const ease = 1 - (1 - growth) ** 3
     core.scale.setScalar(stage === 0 ? ease : 1)
