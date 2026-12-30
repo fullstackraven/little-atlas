@@ -19,9 +19,10 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
 | Discover detail and Arrival | destinations.ts, human.ts | — | 126 |
+| Planetcraft welcome | catalog.mjs | — | 1 |
 | Settings preview | catalog.mjs | — | 1 |
 
-These 831 identifiers resolve to 905 MP3s. There are 75 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
+These 832 identifiers resolve to 906 MP3s. There are 75 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
 
 ## Building and updating
 
