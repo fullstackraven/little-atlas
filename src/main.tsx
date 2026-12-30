@@ -693,7 +693,11 @@ function App() {
             </button>
           }
         >
-          <Planetcraft reduced={prefs.reduced} />
+          <Planetcraft
+            reduced={prefs.reduced}
+            hideWelcome={saved.hideCraftWelcome}
+            toggleWelcome={() => toggle('hideCraftWelcome')}
+          />
         </Suspense>
       )}
     </AppProviders>

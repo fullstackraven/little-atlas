@@ -3,6 +3,7 @@ import { styleFor, type StyleId } from './globe/styles.ts'
 import type { Units } from './units'
 export type Mode = 'always' | 'tap' | 'off'
 export const defaults = {
+  hideCraftWelcome: false,
   discoverRows: 1 as 1 | 2,
   units: 'us' as Units,
   overlay: 'none' as Overlay,
@@ -41,6 +42,7 @@ export function read(): Preferences {
     else if (typeof data?.labels === 'boolean')
       prefs.mode = data.labels ? 'always' : 'off'
     for (const k of [
+      'hideCraftWelcome',
       'narration',
       'speak',
       'compass',

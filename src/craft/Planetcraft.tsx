@@ -1,3 +1,4 @@
+import { Welcome } from './Welcome'
 import {
   type Dispatch,
   type SetStateAction,
@@ -40,7 +41,17 @@ const hints = [
   'Add the thickest layer.',
   'Choose your surface colors.',
 ]
-export default function Planetcraft({ reduced }: { reduced: boolean }) {
+export default function Planetcraft({
+  reduced,
+  hideWelcome,
+  toggleWelcome,
+}: {
+  reduced: boolean
+  hideWelcome: boolean
+  toggleWelcome: () => void
+}) {
+  // The checkbox changes the next visit, never the open page.
+  const [welcome, showWelcome] = useState(!hideWelcome)
   const [initial, ready] = useState<Awaited<ReturnType<typeof load>>>()
   const [error, warn] = useState('')
   useEffect(() => {
@@ -50,7 +61,7 @@ export default function Planetcraft({ reduced }: { reduced: boolean }) {
         if (data.damaged) warn('Some planet data could not be read.')
       })
       .catch(() => {
-        ready({ world: fresh(), damaged: false })
+        ready({ world: fresh(), damaged: false, empty: true })
         warn(storageUnavailable)
       })
   }, [])
@@ -59,6 +70,14 @@ export default function Planetcraft({ reduced }: { reduced: boolean }) {
       <section className="craft">
         <button onClick={() => history.back()}>Close Planetcraft</button>
       </section>
+    )
+  if (initial.empty && welcome)
+    return (
+      <Welcome
+        hiddenNextTime={hideWelcome}
+        toggle={toggleWelcome}
+        begin={() => showWelcome(false)}
+      />
     )
   return (
     <Editor reduced={reduced} initial={initial} error={error} warn={warn} />
