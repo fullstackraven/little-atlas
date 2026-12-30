@@ -1,4 +1,11 @@
-import { useRef, useState, useLayoutEffect, useEffect } from 'react'
+import {
+  type Dispatch,
+  type SetStateAction,
+  useRef,
+  useState,
+  useLayoutEffect,
+  useEffect,
+} from 'react'
 import { fresh, load, write, type World } from './storage'
 import type { Tool } from './gestures'
 import { Mountain, Waves, Hand, Undo2, Check, Sparkles, X } from 'lucide-react'
@@ -24,6 +31,8 @@ const surface = [
   '#ed92b1',
   '#8c98a8',
 ]
+const storageUnavailable = 'Storage is unavailable. Changes may be lost.'
+const draftError = 'Draft could not be saved on this device.'
 const stages = ['Inner core', 'Outer core', 'Mantle', 'Crust']
 const hints = [
   'Choose the heart of your planet.',
@@ -42,7 +51,7 @@ export default function Planetcraft({ reduced }: { reduced: boolean }) {
       })
       .catch(() => {
         ready({ world: fresh(), damaged: false })
-        warn('Storage is unavailable. Changes may be lost.')
+        warn(storageUnavailable)
       })
   }, [])
   if (!initial)
@@ -64,7 +73,7 @@ function Editor({
   initial: Awaited<ReturnType<typeof load>>
   reduced: boolean
   error: string
-  warn: (s: string) => void
+  warn: Dispatch<SetStateAction<string>>
 }) {
   const [world, set] = useState(initial.world)
   const [saved, store] = useState(initial.saved)
@@ -75,24 +84,42 @@ function Editor({
   const { stage, colors, heights, name } = world
   const latest = useRef(world)
   const pending = useRef(false)
+  const revision = useRef(0)
+  const committing = useRef(false)
   function checkpoint() {
-    if (!pending.current) return
+    if (!pending.current || committing.current || latest.current.stage === 6)
+      return
+    const id = ++revision.current
     pending.current = false
-    void write(latest.current).catch(() => {
-      pending.current = true
-      warn('Draft could not be saved on this device.')
-    })
+    void write(latest.current).then(
+      () => {
+        if (id === revision.current)
+          warn((message) =>
+            message === draftError || message === storageUnavailable
+              ? ''
+              : message,
+          )
+      },
+      () => {
+        if (id !== revision.current) return
+        pending.current = true
+        warn(draftError)
+      },
+    )
   }
   function edit(change: Partial<World>, delay = false) {
+    if (committing.current) return
     const next = { ...latest.current, ...change, preview: undefined }
     latest.current = next
     set(next)
     pending.current = true
     if (!delay) checkpoint()
   }
-  function go(stage: number) {
+  function go(next: number) {
+    if (latest.current.stage !== stage || next < 0 || next > 5) return
+    view.current?.input.stop()
     look(false)
-    edit({ stage })
+    edit({ stage: next })
   }
   useEffect(() => {
     function flush() {
@@ -112,13 +139,15 @@ function Editor({
     return () => clearTimeout(timer)
   }, [name])
   async function save() {
-    if (busy) return
+    if (committing.current || latest.current.stage !== 5) return
+    committing.current = true
+    revision.current++
     wait(true)
     pending.current = false
     const complete = {
-      ...world,
+      ...latest.current,
       stage: 6,
-      name: name.trim() || 'My Planet',
+      name: latest.current.name.trim() || 'My Planet',
       preview: view.current?.preview(),
     }
     try {
@@ -133,17 +162,22 @@ function Editor({
       pending.current = true
       warn('Could not save. Check device storage and try again.')
     } finally {
+      committing.current = false
       wait(false)
     }
   }
   async function discard() {
     if (
+      committing.current ||
       !saved ||
       !confirm('Discard this draft and return to ' + saved.name + '?')
     )
       return
+    committing.current = true
+    revision.current++
     wait(true)
     pending.current = false
+    view.current?.input.stop()
     try {
       await write()
       latest.current = structuredClone(saved)
@@ -151,8 +185,10 @@ function Editor({
       remember(false)
       warn('')
     } catch {
+      pending.current = true
       warn('Could not restore your planet.')
     } finally {
+      committing.current = false
       wait(false)
     }
   }
@@ -173,6 +209,27 @@ function Editor({
   const [size, brush] = useState(0.25)
   const [undo, remember] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const root = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport
+    const el = root.current
+    if (stage !== 5 || !viewport || !el) return
+    // Safari can shrink and pan the visual viewport without resizing the layout.
+    function fit() {
+      if (!el || !viewport || viewport.scale !== 1) return
+      el.style.top = viewport.offsetTop + 'px'
+      el.style.height = viewport.height + 'px'
+    }
+    fit()
+    viewport.addEventListener('resize', fit)
+    viewport.addEventListener('scroll', fit)
+    return () => {
+      viewport.removeEventListener('resize', fit)
+      viewport.removeEventListener('scroll', fit)
+      el.style.removeProperty('top')
+      el.style.removeProperty('height')
+    }
+  }, [stage])
   const view = useRef<ReturnType<typeof studio> | null>(null)
   const [channel, pick] = useState(3)
   const index = stage === 3 ? channel : stage
@@ -180,7 +237,7 @@ function Editor({
     const el = canvas.current!
     let v: ReturnType<typeof studio>
     try {
-      v = studio(el, reduced, heights, (canUndo) => {
+      v = studio(el, heights, (canUndo) => {
         remember(canUndo)
         pending.current = true
         checkpoint()
@@ -198,20 +255,16 @@ function Editor({
       el.removeEventListener('webglcontextlost', pause)
       el.removeEventListener('webglcontextrestored', resume)
       view.current = null
-      v.input.stop()
       v.dispose()
     }
-  }, [reduced, heights])
-  useLayoutEffect(
-    () => view.current?.reveal(inside),
-    [inside, heights, reduced],
-  )
+  }, [heights])
+  useLayoutEffect(() => view.current?.reveal(inside), [inside, heights])
   useLayoutEffect(
     () => view.current?.input.configure(stage === 4 ? tool : 'Rotate', size),
-    [stage, tool, size, heights, reduced],
+    [stage, tool, size, heights],
   )
   useLayoutEffect(
-    () => view.current?.update(stage, colors),
+    () => view.current?.update(stage, colors, reduced),
     [stage, colors, reduced, heights],
   )
   if (failed)
@@ -222,7 +275,7 @@ function Editor({
       </section>
     )
   return (
-    <section className="craft" aria-label="Planetcraft">
+    <section className="craft" ref={root} aria-label="Planetcraft">
       <div className="craft-top">
         <button aria-label="Close Planetcraft" onClick={() => history.back()}>
           <X />
@@ -254,11 +307,14 @@ function Editor({
           </button>
         )}
       </div>
-      <canvas
-        tabIndex={0}
-        ref={canvas}
-        aria-label="Your planet. Arrow keys rotate, plus and minus zoom. With Raise or Lower, press space to shape the center."
-      />
+      <div className="craft-scene">
+        <canvas
+          inert={busy || lost}
+          tabIndex={0}
+          ref={canvas}
+          aria-label="Your planet. Arrow keys rotate, plus and minus zoom. With Raise or Lower, press space to shape the center."
+        />
+      </div>
       <div className="craft-panel">
         {lost && <p role="status">Restoring your planet…</p>}
         {error && <p role="alert">{error}</p>}
@@ -385,7 +441,7 @@ function Editor({
                       aria-pressed={colors[index] === color}
                       onClick={() =>
                         edit({
-                          colors: colors.map((c, j) =>
+                          colors: latest.current.colors.map((c, j) =>
                             j === index ? color : c,
                           ),
                         })

@@ -1841,6 +1841,14 @@ test('Planetcraft has a closed shared mesh and reversible radial coastlines and 
   assert.equal(t.points.length, count)
   const edges = new Map()
   const triangles = t.mesh.index.array
+  assert.equal(triangles.length, 32768 * 3)
+  const normal = new Vector3()
+  for (let i = 0; i < triangles.length; i += 3) {
+    const a = t.points[triangles[i]],
+      b = t.points[triangles[i + 1]],
+      c = t.points[triangles[i + 2]]
+    assert.ok(normal.crossVectors(a, b).dot(c) > 0)
+  }
   for (let i = 0; i < triangles.length; i++) {
     const a = triangles[i],
       b = triangles[i % 3 === 2 ? i - 2 : i + 1]
@@ -1921,10 +1929,35 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   assert.ok(terrain.heights.some(Boolean))
   input.undo()
   assert.ok(!terrain.heights.some(Boolean))
+  // Reclassifying an already visible stroke must also roll it back.
+  for (const cancel of [
+    () => send('cancel', 20),
+    () =>
+      canvas.dispatchEvent(
+        Object.assign(new Event('lostpointercapture'), { pointerId: 1 }),
+      ),
+    () => window.dispatchEvent(new Event('blur')),
+    () => document.dispatchEvent(new Event('visibilitychange')),
+    () => canvas.dispatchEvent(new Event('webglcontextlost')),
+    () => input.configure('Lower', 0.25),
+  ]) {
+    input.configure('Raise', 0.25)
+    send('down', 0)
+    send('move', 20)
+    input.tick()
+    assert.ok(terrain.heights.some(Boolean))
+    cancel()
+    send('up', 20)
+    assert.ok(!terrain.heights.some(Boolean))
+  }
+  input.configure('Raise', 0.25)
   send('down', 0)
+  send('move', 10)
+  input.tick()
+  assert.ok(terrain.heights.some(Boolean))
   send('down', 30, 2)
-  send('move', 60, 2)
-  send('up', 60, 2)
+  send('move', 50, 2)
+  send('up', 50, 2)
   send('move', 30)
   input.tick()
   send('up', 30)
@@ -1933,7 +1966,7 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   assert.ok(!terrain.heights.some(Boolean))
 })
 
-import { fresh, valid } from '../src/craft/storage.ts'
+import { fresh, valid, load, write } from '../src/craft/storage.ts'
 test('Editable world snapshots validate topology and reproduce displaced positions exactly', () => {
   const world = fresh()
   world.colors[0] = '#e772a9'
@@ -1952,4 +1985,16 @@ test('Editable world snapshots validate topology and reproduce displaced positio
   assert.ok(!valid({ ...copy, heights: new Float32Array(15) }))
   copy.heights[1] = NaN
   assert.ok(!valid(copy))
+})
+
+test('Planetcraft retries a failed open even after a rejected draft checkpoint', async (t) => {
+  let attempts = 0
+  globalThis.indexedDB = {
+    open() {
+      throw new Error('open attempt ' + ++attempts)
+    },
+  }
+  t.after(() => delete globalThis.indexedDB)
+  await assert.rejects(write(fresh()), /open attempt 1/)
+  await assert.rejects(load(), /open attempt 2/)
 })

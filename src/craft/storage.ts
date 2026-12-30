@@ -44,25 +44,55 @@ export function valid(w: World) {
 }
 let connection: Promise<IDBDatabase> | undefined
 function database() {
-  return (connection ??= new Promise<IDBDatabase>((resolve, reject) => {
+  if (connection) return connection
+  const attempt = new Promise<IDBDatabase>((resolve, reject) => {
+    let blocked = false
     const req = indexedDB.open('little-atlas-planetcraft', 1)
     req.onupgradeneeded = () => req.result.createObjectStore('worlds')
-    req.onblocked = req.onerror = () => reject()
+    req.onerror = () => reject(req.error)
+    req.onblocked = () => {
+      blocked = true
+      reject(new Error('Planet storage blocked'))
+    }
     req.onsuccess = () => {
       const db = req.result
+      // A blocked request can still succeed after a later retry.
+      if (blocked) {
+        db.close()
+        return
+      }
       db.onversionchange = db.onclose = () => {
         db.close()
-        connection = undefined
+        if (connection === attempt) connection = undefined
       }
       resolve(db)
     }
-  }))
+  })
+  connection = attempt
+  void attempt.catch(() => {
+    if (connection === attempt) connection = undefined
+  })
+  return attempt
 }
+async function transaction(mode: IDBTransactionMode) {
+  const current = database()
+  const db = await current
+  try {
+    return db.transaction('worlds', mode)
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'InvalidStateError'))
+      throw error
+    if (connection === current) connection = undefined
+    return (await database()).transaction('worlds', mode)
+  }
+}
+// One ordered stream across editor mounts. Capture mutable heights on enqueue.
+let settled = Promise.resolve()
 export async function load() {
-  const db = await database()
+  await settled
+  const tx = await transaction('readonly')
   return new Promise<{ world: World; saved?: World; damaged: boolean }>(
     (resolve, reject) => {
-      const tx = db.transaction('worlds')
       const store = tx.objectStore('worlds')
       const a = store.get('draft'),
         b = store.get('saved')
@@ -88,9 +118,13 @@ export async function write(world?: World) {
     modified: Date.now(),
     heights: world.heights.slice(),
   }
-  const db = await database()
+  const operation = settled.then(() => commit(data))
+  settled = operation.catch(() => {})
+  return operation
+}
+async function commit(data?: World) {
+  const tx = await transaction('readwrite')
   return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction('worlds', 'readwrite')
     tx.oncomplete = () => resolve()
     tx.onabort = () => reject()
     const store = tx.objectStore('worlds')

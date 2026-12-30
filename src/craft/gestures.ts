@@ -81,7 +81,7 @@ export function gestures(
       canvas.setPointerCapture(e.pointerId)
       pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
       if (pointers.size > 1) {
-        finish(performance.now() - started < 200 && movement < 5)
+        finish(true)
         navigation = true
       } else {
         navigation = tool === 'Rotate'
@@ -116,7 +116,7 @@ export function gestures(
       p.set(e.clientX, e.clientY)
       apply(performance.now(), true)
     }
-    finish()
+    finish(e.type !== 'pointerup')
     pointers.delete(e.pointerId)
   }
   for (const type of [
@@ -126,7 +126,10 @@ export function gestures(
   ] as const)
     canvas.addEventListener(type, end, opts)
   function stop() {
-    finish()
+    // Only pointerup commits. Interrupted strokes never enter history.
+    finish(true)
+    for (const id of pointers.keys())
+      if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id)
     pointers.clear()
   }
   window.addEventListener('blur', stop, opts)
@@ -188,6 +191,7 @@ export function gestures(
     tick,
     stop,
     dispose() {
+      stop()
       abort.abort()
     },
     configure(next: Tool, size: number) {
