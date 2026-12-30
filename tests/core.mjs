@@ -1840,7 +1840,14 @@ test('combining filters retains registry indices and excludes hidden places', ()
   assert.deepEqual(markersFor([]), [])
 })
 
-import { Terrain, count, sea, floor, peak } from '../src/craft/terrain.ts'
+import {
+  Terrain,
+  count,
+  sea,
+  floor,
+  peak,
+  section,
+} from '../src/craft/terrain.ts'
 test('Planetcraft has a closed shared mesh and reversible radial coastlines and peaks', () => {
   const t = new Terrain(new Float32Array(count))
   t.colors('#00ff00', '#ff0000')
@@ -1892,6 +1899,43 @@ test('Planetcraft has a closed shared mesh and reversible radial coastlines and 
   )
 })
 
+import { advanceCut, sweep } from '../src/craft/cutaway.ts'
+test('Planetcraft reverses one cutaway sweep and rejoins the sculpted meridians', () => {
+  const half = advanceCut(0, true, 0.36, false)
+  assert.equal(half, 0.5)
+  assert.equal(advanceCut(half, false, 0.36, false), 0)
+  assert.equal(advanceCut(0, true, 0, true), 1)
+  assert.equal(advanceCut(1, false, 0, true), 0)
+  const terrain = new Terrain(
+    Float32Array.from({ length: count }, (_, i) => 0.06 * Math.sin(i)),
+  )
+  const heights = terrain.heights.slice()
+  const rock = section(terrain, false),
+    water = section(terrain, true)
+  const cut = sweep(terrain, rock, water)
+  const original = [rock, water].map((g) => g.attributes.position.array.slice())
+  for (const t of [0.25, 0.5, 0.8, 0.3, 1]) {
+    cut.move(t)
+    for (const [i, g] of [rock, water].entries()) {
+      const pos = g.attributes.position
+      for (let j = 0; j < pos.count; j++) {
+        const point = new Vector3().fromBufferAttribute(pos, j)
+        assert.ok(point.length() > 0.889 && point.length() < 1.061)
+        assert.ok(
+          Math.abs(
+            cut.planes[j < pos.count / 2 ? 0 : 1].distanceToPoint(point),
+          ) < 1e-6,
+        )
+      }
+      if (t === 1)
+        assert.ok(
+          pos.array.every((v, k) => Math.abs(v - original[i][k]) < 1e-6),
+        )
+    }
+  }
+  assert.deepEqual(terrain.heights, heights)
+})
+
 import { frameStudio } from '../src/craft/framing.ts'
 import { gestures } from '../src/craft/gestures.ts'
 
@@ -1937,6 +1981,7 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
     planet = new Mesh()
   let ratio = 1,
     moves = 0,
+    taps = 0,
     outline
   const input = gestures(
     canvas,
@@ -1951,6 +1996,8 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
     (point, radius) => {
       outline = point && radius
     },
+    undefined,
+    () => taps++,
   )
   t.after(() => input.dispose())
   function send(type, x, pointerId = 1) {
@@ -1967,6 +2014,13 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   send('move', 1)
   send('up', 1)
   assert.equal(moves, 0)
+  assert.equal(taps, 1)
+  send('down', 0)
+  send('down', 30, 2)
+  send('up', 30, 2)
+  send('up', 0)
+  send('down', 0)
+  send('cancel', 0)
   send('down', 0)
   send('move', 8)
   send('move', 15)
@@ -2017,6 +2071,7 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   send('up', 30)
   assert.equal(ratio, 2)
   assert.equal(moves, 2)
+  assert.equal(taps, 1)
   assert.equal(outline, undefined)
   assert.ok(planet.quaternion.y !== 0)
   assert.ok(!terrain.heights.some(Boolean))
