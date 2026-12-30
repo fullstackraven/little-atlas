@@ -65,3 +65,15 @@ export function save(prefs: Preferences) {
     /* Session only */
   }
 }
+
+// Every previous release saved preferences on mount, even without a visit
+// to Settings. A first visit now waits for acknowledgement before mounting.
+export function knownReader() {
+  try {
+    return [key, 'little-atlas.v2', 'little-atlas.v1'].some(
+      (k) => localStorage.getItem(k) != null,
+    )
+  } catch {
+    return false
+  }
+}
