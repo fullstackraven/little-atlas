@@ -59,10 +59,10 @@ function shell(inner: number, outer: number) {
 }
 export function studio(
   canvas: HTMLCanvasElement,
-  reduced: boolean,
   heights: Float32Array,
   changed: (undo: boolean) => void,
 ) {
+  let reduced = false
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(2, devicePixelRatio))
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 30)
@@ -153,7 +153,14 @@ export function studio(
   const ocean = new Sphere(new Vector3(), 1 + sea)
   const point = new Vector3()
   function hit(p: Vector2) {
+    // A new pointer can arrive before a pending resize/rotation frame.
+    resize()
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    land.updateWorldMatrix(true, false)
     const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
     ray.setFromCamera(
       new Vector2(
         ((p.x - rect.left) * 2) / rect.width - 1,
@@ -179,10 +186,22 @@ export function studio(
     draw,
     changed,
   )
+  const viewport = canvas.parentElement!
+  let width = 0,
+    height = 0
   function resize() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight
-    if (!w || !h) return
+    const w = viewport.clientWidth,
+      h = viewport.clientHeight
+    const ratio = Math.min(2, devicePixelRatio)
+    if (
+      !w ||
+      !h ||
+      (width === w && height === h && renderer.getPixelRatio() === ratio)
+    )
+      return
+    width = w
+    height = h
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
     renderer.setSize(w, h, false)
     const unit = Math.min(w, h) * 0.435
     camera.left = -(camera.right = w / (2 * unit))
@@ -213,7 +232,8 @@ export function studio(
     renderer.render(scene, camera)
     if (growth < 1) draw()
   }
-  function update(next: number, colors: string[]) {
+  function update(next: number, colors: string[], motionReduced: boolean) {
+    reduced = motionReduced
     if (next !== stage)
       growth = next > stage && next <= 3 && (stage >= 0 || next === 0) ? 0 : 1
     stage = next
@@ -226,11 +246,13 @@ export function studio(
     draw()
   }
   const observer = new ResizeObserver(resize)
-  observer.observe(canvas)
+  observer.observe(viewport)
   resize()
+  window.addEventListener('resize', resize)
   canvas.addEventListener('webglcontextrestored', draw)
   function dispose() {
     input.dispose()
+    window.removeEventListener('resize', resize)
     observer.disconnect()
     canvas.removeEventListener('webglcontextrestored', draw)
     cancelAnimationFrame(frame)
