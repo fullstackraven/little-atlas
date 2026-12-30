@@ -17,6 +17,7 @@ import {
   Float32BufferAttribute,
   Quaternion,
   OrthographicCamera,
+  Raycaster,
   SphereGeometry,
   Vector3,
 } from 'three'
@@ -1891,7 +1892,35 @@ test('Planetcraft has a closed shared mesh and reversible radial coastlines and 
   )
 })
 
+import { frameStudio } from '../src/craft/framing.ts'
 import { gestures } from '../src/craft/gestures.ts'
+
+test('studio camera centers the planet in the guide and picks across the whole canvas', () => {
+  for (const [width, height, guide] of [
+    [390, 844, { left: 12, top: 72, width: 366, height: 465 }],
+    [844, 390, { left: 44, top: 56, width: 392, height: 310 }],
+  ]) {
+    const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 30)
+    camera.position.z = 8
+    camera.updateMatrixWorld()
+    const { x, y, span } = frameStudio(camera, width, height, guide)
+    for (const zoom of [1, 2.5, 3.6]) {
+      camera.zoom = zoom
+      camera.updateProjectionMatrix()
+      const p = new Vector3().project(camera)
+      assert.ok(Math.abs(((p.x + 1) * width) / 2 - x) < 1e-6)
+      assert.ok(Math.abs(((1 - p.y) * height) / 2 - y) < 1e-6)
+      const ray = new Raycaster()
+      ray.setFromCamera(
+        new Vector2((2 * (x + 40)) / width - 1, 1 - (2 * (y - 18)) / height),
+        camera,
+      )
+      assert.ok(Math.abs(ray.ray.origin.x - 40 / (span * 0.435 * zoom)) < 1e-6)
+      assert.ok(Math.abs(ray.ray.origin.y - 18 / (span * 0.435 * zoom)) < 1e-6)
+      if (zoom === 3.6) assert.ok(y - span * 0.435 * zoom < 0)
+    }
+  }
+})
 test('Planetcraft groups a stroke for undo and switches to navigation until both fingers lift', (t) => {
   globalThis.document = new EventTarget()
   globalThis.window = new EventTarget()
@@ -1906,7 +1935,9 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   })
   const terrain = new Terrain(new Float32Array(count)),
     planet = new Mesh()
-  let ratio = 1
+  let ratio = 1,
+    moves = 0,
+    outline
   const input = gestures(
     canvas,
     planet,
@@ -1915,6 +1946,11 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
     (r) => (ratio *= r),
     () => {},
     () => {},
+    undefined,
+    () => moves++,
+    (point, radius) => {
+      outline = point && radius
+    },
   )
   t.after(() => input.dispose())
   function send(type, x, pointerId = 1) {
@@ -1927,11 +1963,23 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
       }),
     )
   }
+  send('down', 0)
+  send('move', 1)
+  send('up', 1)
+  assert.equal(moves, 0)
+  send('down', 0)
+  send('move', 8)
+  send('move', 15)
+  send('up', 15)
+  assert.equal(moves, 1)
   input.configure('Raise', 0.25)
   send('down', 0)
+  assert.equal(outline, 0.25)
   send('move', 20)
   input.tick()
   send('up', 40)
+  assert.equal(outline, undefined)
+  assert.equal(moves, 1)
   assert.ok(terrain.heights.some(Boolean))
   input.undo()
   assert.ok(!terrain.heights.some(Boolean))
@@ -1968,6 +2016,8 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
   input.tick()
   send('up', 30)
   assert.equal(ratio, 2)
+  assert.equal(moves, 2)
+  assert.equal(outline, undefined)
   assert.ok(planet.quaternion.y !== 0)
   assert.ok(!terrain.heights.some(Boolean))
 })
