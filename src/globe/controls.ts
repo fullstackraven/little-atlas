@@ -28,7 +28,7 @@ export function controls(
 ) {
   const volcano = () => current?.mode === 'volcano'
   const solar = new SolarView(() => !volcano() && focused())
-  const space = () => current?.mode === 'solar' || volcano()
+  const space = () => !!current?.year || current?.mode === 'solar' || volcano()
   function screen(x: number, y: number) {
     const rect = el.getBoundingClientRect()
     return new Vector2(
@@ -447,7 +447,7 @@ export function controls(
     },
     step(dt: number, reduced: boolean, auto: boolean) {
       if (flight) {
-        zoom = target = flight.step(q, dt, reduced) ?? zoom
+        zoom = target = flight.step(q, dt, reduced || !!current?.year) ?? zoom
         if (flight.done) flight = undefined
         else draw()
         return zoom

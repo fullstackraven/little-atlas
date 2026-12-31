@@ -91,9 +91,11 @@ export function Arrival({
   place,
   collapsed,
   close,
+  exit = close,
 }: {
   place: Destination
   collapsed?: boolean
+  exit?: () => void
   close: () => void
 }) {
   const dismiss = useRef<HTMLButtonElement>(null)
@@ -106,12 +108,12 @@ export function Arrival({
       inert={collapsed}
       aria-labelledby="arrival-title"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') close()
+        if (e.key === 'Escape') exit()
       }}
     >
       <div className="welcome">
         You’ve arrived
-        <button ref={dismiss} aria-label="Close destination" onClick={close}>
+        <button ref={dismiss} aria-label="Close destination" onClick={exit}>
           <X />
         </button>
       </div>

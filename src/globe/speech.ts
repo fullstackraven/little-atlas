@@ -129,7 +129,7 @@ export class Narrator {
       this.finish(version, 'unavailable')
     }
   }
-  read(id: string) {
+  read(id: string, following: readonly string[] = []) {
     if (!this.prefs.narration) return
     const url = this.begin(id)
     if (!url) return
@@ -139,7 +139,17 @@ export class Narrator {
       audio.preservesPitch = true
       audio.defaultPlaybackRate = rates[this.prefs.speed]
       audio.playbackRate = rates[this.prefs.speed]
-      audio.onended = () => this.finish(version, 'done')
+      let index = 0
+      audio.onended = () => {
+        if (version !== this.version) return
+        if (index === following.length) return this.finish(version, 'done')
+        const next = clipPath(following[index++], this.prefs.units)
+        if (!next) return this.finish(version, 'unavailable')
+        // Keep the same gesture-authorized media element for the entire reading.
+        audio.src = this.base + next
+        audio.playbackRate = rates[this.prefs.speed]
+        this.resume()
+      }
       audio.onerror = () => this.finish(version, 'unavailable')
       audio.onplaying = () => {
         if (version === this.version && !audio.paused) this.publish('playing')

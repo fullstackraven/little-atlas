@@ -389,7 +389,14 @@ test('one transport interrupts stale loads, handles missing files and keeps play
   finish(new Response(''))
   await first
   assert.deepEqual(events, ['start'])
-  n.read('learn.planet')
+  n.read('learn.planet', planetReading.slice(1))
+  const player = audio
+  for (const id of planetReading.slice(1)) {
+    audio.onended()
+    assert.equal(audio, player)
+    assert.equal(audio.src, clipPath(id, defaults.units))
+    assert.equal(n.snapshot().id, 'learn.planet')
+  }
   assert.deepEqual(events, ['start', 'stop'])
   const stale = audio.onended
   n.pause()
@@ -640,7 +647,7 @@ test('replacing the sphere with the angular mesh preserves the zoomed center pic
 import { world, countries, sources, entryFor } from '../src/atlas/knowledge.ts'
 import { concepts } from '../src/atlas/concepts.ts'
 import { topics } from '../src/atlas/topics.ts'
-import { markersFor } from '../src/atlas/context.ts'
+import { markersFor, isTemporary } from '../src/atlas/context.ts'
 import { categories, places } from '../src/atlas/destinations.ts'
 import { route } from '../src/atlas/routes.ts'
 import { Flight, orientation } from '../src/globe/travel.ts'
@@ -2320,6 +2327,8 @@ test('generated library covers all galleries and voice variants once, keeping on
     return stat.isFile() ? [{ url, size: stat.size }] : []
   })
   const { manifest } = await inventory(files, 'public')
+  for (const photo of ['blue-marble.jpg', 'earth-limb.jpg'])
+    assert.ok(manifest.some((file) => file.url === photo && !file.deferred))
   const audio = manifest.filter((f) => f.url.endsWith('.mp3'))
   assert.equal(audio.length, new Set(Object.values(entries).flat()).size)
   assert.equal(audio.filter((f) => !f.deferred).length, 15)
@@ -2338,4 +2347,73 @@ test('generated library covers all galleries and voice variants once, keeping on
     ),
     /Missing offline asset/,
   )
+})
+
+import { bookVisit } from '../src/atlas/routes.ts'
+import { YearClock, calendar, events, tilt } from '../src/globe/year.ts'
+import { chapters, planetReading } from '../src/atlas/homePlanet.ts'
+
+test('only explicit book visits carry a return destination', () => {
+  for (const p of ['Learn', 'Discover', 'Explore', 'Settings']) {
+    assert.equal(bookVisit(p, false), false)
+    assert.equal(bookVisit(p, true), p === 'Learn' || p === 'Discover')
+  }
+  assert.ok(isTemporary(topics.find((t) => t.id === 'motion').trip))
+})
+test('a fixed tilted axis points sunward in June, away in December and sideways at the equinoxes', () => {
+  const north = new Vector3(-Math.sin(tilt), Math.cos(tilt), 0)
+  const seasons = ['Spring', 'Summer', 'Autumn', 'Winter']
+  for (const [i, e] of events.entries()) {
+    const { x, z, north: n, south: s } = calendar(e.day)
+    const light = new Vector3(-x, 0, -z)
+    assert.ok(
+      Math.abs(north.dot(light) - [0, Math.sin(tilt), 0, -Math.sin(tilt)][i]) <
+        1e-10,
+    )
+    assert.equal(n, seasons[i] + ' begins')
+    assert.equal(s, seasons[(i + 2) % 4] + ' begins')
+    assert.equal(calendar(e.day - 1).north, seasons[(i + 3) % 4])
+  }
+  const start = calendar(0),
+    end = calendar(365)
+  assert.equal(end.date, 'December 31')
+  assert.ok(Math.hypot(end.x - start.x, end.z - start.z) < 1e-9)
+})
+test('the annual clock separates spin, seeking, automatic playback and reduced motion', () => {
+  const clock = new YearClock()
+  clock.step(6, false)
+  assert.equal(clock.day, 0)
+  const spin = clock.spin
+  clock.toggle()
+  clock.step(15, false)
+  assert.equal(clock.day, 182.5)
+  assert.notEqual(clock.spin, spin)
+  clock.seek(78, true)
+  clock.step(1, false)
+  assert.equal(clock.day, 78)
+  assert.equal(clock.playing, false)
+  clock.toggle()
+  clock.step(30, false)
+  assert.equal(clock.day, 365)
+  assert.equal(clock.playing, false)
+  clock.toggle()
+  assert.equal(clock.day, 0)
+  const still = new YearClock()
+  assert.equal(still.step(0.01, true), false)
+  assert.equal(still.elapsed, 6)
+  assert.equal(still.spin, 0)
+})
+test('all twelve chapters and the challenge have narration with unit-specific facts and distances', () => {
+  assert.equal(chapters.length, 12)
+  assert.equal(planetReading.length, 15)
+  for (const id of [...planetReading, 'motion.year']) {
+    assert.ok(entries[id])
+    assert.equal(
+      Array.isArray(entries[id]),
+      ['planet.size', 'planet.facts'].includes(id),
+    )
+  }
+  for (const chapter of chapters)
+    for (const id of chapter.links ?? [])
+      assert.ok(topics.some((t) => t.id === id))
 })

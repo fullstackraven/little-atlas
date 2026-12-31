@@ -9,6 +9,9 @@ import {
   type Exhibit,
 } from '../atlas/Exhibit'
 import { lazy } from 'react'
+import { YearClock } from './year'
+import { YearPanel } from '../atlas/YearPanel'
+const YearScene = lazy(() => import('./YearScene'))
 const ScienceScene = lazy(() => import('./ScienceScene'))
 import { opening, probe, exposed, toggleLayer, type Sample } from './section'
 import { LayerPanel } from '../atlas/LayerPanel'
@@ -121,6 +124,8 @@ type Props = {
   choose: (id: StyleId) => void
 }
 type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
+  year?: YearClock
+  yearLabels: RefObject<HTMLDivElement | null>
   exhibit: Exhibit
   sample?: Sample
   pickLayer: (sample: Sample) => void
@@ -138,6 +143,8 @@ type Engine = Omit<Props, 'switchGuide' | 'choose' | 'exit' | 'discover'> & {
   status: (s: string) => void
 }
 function Earth({
+  year,
+  yearLabels,
   exhibit,
   trip,
   sample,
@@ -189,7 +196,7 @@ function Earth({
     guideHit.current = contextHit
     navigateRef.current = navigate
     tapRef.current = (point) => {
-      if (trip?.compass) return
+      if (trip?.compass || trip?.year) return
       if (!trip?.interior) return tap(point)
       const mesh = earth.current!
       const eye = new Vector3(0, 0, 1).applyQuaternion(
@@ -368,13 +375,25 @@ function Earth({
       invalidate()
     }
     const layout = { ...framing, y: framing.y + lift.current }
+    if (year && !(size.height <= 540 && size.width > size.height)) {
+      // Reserve the timeline's extra height without sizing the canvas to it.
+      const extra = Math.max(0, Math.min(size.height * 0.42, 340) - 145)
+      layout.r = Math.max(
+        82,
+        Math.min(
+          layout.r,
+          size.height / 2 - 94 - Math.min(size.height * 0.42, 340) / 2,
+        ),
+      )
+      layout.y += extra / 2
+    }
     const radius = layout.r * zoom * (trip?.mode === 'field' ? 0.29 : 1)
     mesh.position.set(
       layout.x - (trip?.mode === 'field' ? layout.r * 0.19 : 0),
       layout.y,
       0,
     )
-    if (trip?.mode === 'solar' || trip?.mode === 'volcano') {
+    if (year || trip?.mode === 'solar' || trip?.mode === 'volcano') {
       const view = input.current.solar
       view.frame(layout.x, layout.y, layout.r)
       mesh.position.x += view.offset.x * layout.r
@@ -399,7 +418,7 @@ function Earth({
     mesh.material.uniforms.boundaries.value = 0
     if (trip?.mode !== 'plates') mesh.material.uniforms.plateMap.value = base
     mesh.material.uniforms.plateFocus.value = 0
-    if (trip?.mode || trip?.compass) {
+    if (year || trip?.mode || trip?.compass) {
       mesh.material.uniforms.cut.value = 0
       progress.current = 0
       return
@@ -598,6 +617,19 @@ function Earth({
         )}
         <shaderMaterial {...{ uniforms, fragmentShader, vertexShader }} />
       </mesh>
+      {year && (
+        <Suspense fallback={null}>
+          <YearScene
+            clock={year}
+            earth={earth}
+            labels={yearLabels}
+            active={active}
+            reduced={!!prefs.reduced}
+            base={base}
+            geometry={geometry}
+          />
+        </Suspense>
+      )}
       {exhibit.mode && (
         <Suspense fallback={null}>
           <ScienceScene key={exhibit.mode} earth={earth} state={exhibit} />
@@ -659,7 +691,9 @@ function View({
   const modelCard = { collapsed, setCollapsed }
   const exhibit = useExhibit(trip?.mode, active, prefs, exit, modelCard)
   const inside = !!trip?.interior
-  const guided = inside || !!trip?.mode || !!trip?.compass
+  const year = useMemo(() => (trip?.year ? new YearClock() : undefined), [trip])
+  const yearLabels = useRef<HTMLDivElement>(null)
+  const guided = !!year || inside || !!trip?.mode || !!trip?.compass
   const context = trip?.context
   const [selectedCategories, setSelectedCategories] =
     useState<readonly string[]>(categories)
@@ -837,17 +871,19 @@ function View({
         tabIndex={0}
         role="application"
         aria-label={
-          trip?.compass
-            ? 'Compass over Earth. Drag or use arrows to turn Earth independently. Pinch or use plus and minus to zoom.'
-            : trip?.mode === 'solar'
-              ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
-              : trip?.mode === 'volcano'
-                ? 'Volcano cutaway. Drag to rotate, pinch or scroll to zoom, drag with two fingers or Shift to pan. Tap a part or use Find a feature. Home resets the view.'
-                : trip?.mode
-                  ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
-                  : inside
-                    ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
-                    : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
+          year
+            ? 'Earth and Sun. Swipe or use arrow keys to rotate the view. Pinch or use plus and minus to zoom.'
+            : trip?.compass
+              ? 'Compass over Earth. Drag or use arrows to turn Earth independently. Pinch or use plus and minus to zoom.'
+              : trip?.mode === 'solar'
+                ? 'Solar system. Drag to rotate. Pinch or scroll to zoom. Drag with two fingers or Shift to pan. Tap a world or its name. Home resets the view.'
+                : trip?.mode === 'volcano'
+                  ? 'Volcano cutaway. Drag to rotate, pinch or scroll to zoom, drag with two fingers or Shift to pan. Tap a part or use Find a feature. Home resets the view.'
+                  : trip?.mode
+                    ? 'Interactive model. Drag or use arrows to rotate, pinch or use plus and minus to zoom. Tap a feature or use the selector. Home resets the view.'
+                    : inside
+                      ? 'Earth’s Interior. Tap a cut face to learn about a layer. Rotate with the arrow keys, zoom with plus and minus, or press Home to reset.'
+                      : 'Interactive Earth. Tap to identify a place when labels are enabled. Drag or use arrow keys to rotate. Pinch, scroll or press plus and minus to zoom. Home resets the view.'
         }
       >
         <Canvas
@@ -865,6 +901,8 @@ function View({
             <Earth
               {...{
                 trip,
+                year,
+                yearLabels,
                 exhibit,
                 sample,
                 pickLayer,
@@ -894,6 +932,13 @@ function View({
             />
           </Suspense>
         </Canvas>
+        {year && (
+          <div className="year-labels" ref={yearLabels}>
+            <span hidden>North Pole</span>
+            <span hidden>South Pole</span>
+            <span hidden>23.4°</span>
+          </div>
+        )}
         {exhibit.mode && <ExhibitLabels state={exhibit} />}
         {inside && sample && prefs.mode !== 'off' && (
           <span hidden className="pin rock-label">
@@ -995,6 +1040,14 @@ function View({
           choose={selectMarker}
         />
       )}
+      {active && year && (
+        <YearPanel
+          clock={year}
+          reduced={!!prefs.reduced}
+          exit={exit}
+          card={modelCard}
+        />
+      )}
       {active && exhibit.mode && (
         <ExhibitPanel state={exhibit} discover={discover} />
       )}
@@ -1037,6 +1090,7 @@ function View({
             key={card.id}
             collapsed={context === 'discovery' && collapsed}
             place={card}
+            exit={trip?.destination ? exit : undefined}
             close={() => {
               if (context === 'discovery') input.current?.cancelVisit()
               open(undefined)
@@ -1055,6 +1109,7 @@ function View({
           </p>
         )}
         {prefs.compass &&
+          !year &&
           trip?.mode !== 'solar' &&
           trip?.mode !== 'volcano' && (
             <button

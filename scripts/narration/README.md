@@ -18,12 +18,16 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Hemisphere explanations | context.ts | — | 4 |
 | Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
+| Earth facts, chapters and challenge | homePlanet.ts | — | 14 |
+| Interactive year | catalog.mjs | — | 1 |
 | Discover detail and Arrival | destinations.ts, human.ts | — | 126 |
 | Little Atlas welcome | catalog.mjs | — | 1 |
 | Planetcraft welcome | catalog.mjs | — | 1 |
 | Settings preview | catalog.mjs | — | 1 |
 
-These 833 identifiers resolve to 907 MP3s. There are 75 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
+These 848 identifiers resolve to 923 MP3s. There are 76 additional unit variants. The continent and country named Australia share their identification file. Natural destinations share their detail reading with the arrival panel. Human geography uses the same source records for separate full and compact readings. Both McMurdo Station readings have temperature variants. A reading includes the title, introduction and all previously narrated sections or facts.
+
+Our Planet Earth plays its opening, quick facts, twelve chapters and challenge in order on one audio element. Each section can also play independently. Only the facts and size chapter need unit variants. Earth in Motion has a separate interactive reading.
 
 ## Building and updating
 

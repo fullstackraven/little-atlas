@@ -55,3 +55,12 @@ The ten original planet, Sun and Moon illustrations in `public/worlds` are gener
 ## Narration
 
 One locally generated US English female narrator, Kokoro Heart, reads all feature names and educational passages. See the [narration inventory, licensing and build instructions](../scripts/narration/README.md). Run `npm run narration:check` to validate the complete catalog. Settings controls narration, automatic naming and speed, and includes a narrator preview.
+
+### Our Planet Earth
+
+Two photographs from NASA’s Image and Video Library are distributed locally for educational use under the [NASA imagery guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Neither source record lists a third-party rights holder. NASA does not endorse Little Atlas.
+
+- `earth-limb.jpg` — [ISS022-E-062672](https://images.nasa.gov/details/iss022e062672), NASA / Expedition 22 crew. Space shuttle Endeavour against Earth’s atmospheric layers.
+- `blue-marble.jpg` — [AS17-148-22727](https://images.nasa.gov/details/as17-148-22727), NASA / Apollo 17 crew, 1972.
+
+The landscape galleries reuse Discover photographs with their individual authors, source links and licenses in the lesson credits and `src/atlas/photos.json`.

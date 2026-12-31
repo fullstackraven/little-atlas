@@ -14,7 +14,13 @@ export const guideHome: Trip = {
 }
 export const discovery: Trip = { ...guideHome, context: 'discovery' }
 export function isTemporary(trip?: Trip) {
-  return !!(trip?.context || trip?.mode || trip?.interior || trip?.compass)
+  return !!(
+    trip?.year ||
+    trip?.context ||
+    trip?.mode ||
+    trip?.interior ||
+    trip?.compass
+  )
 }
 export function includesEntry(context: Context, entry: Entry) {
   return context === 'land'

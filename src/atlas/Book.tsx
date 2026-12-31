@@ -1,3 +1,5 @@
+import { HomePlanet } from './EarthLesson'
+import { introduction, planetReading } from './homePlanet'
 import { lesson } from '../narration/ids'
 import { Text } from './Measure'
 import {
@@ -183,11 +185,20 @@ export function Learn({
       {topic.trip.compass ? <LiveCompass /> : <Art id={topic.id} />}
       <div className="copy">
         <h1 tabIndex={-1}>{topic.title}</h1>
-        <p>
-          <Text>{topic.intro}</Text>
-        </p>
+        {topic.id === 'planet' ? (
+          introduction.map((line) => <p key={line}>{line}</p>)
+        ) : (
+          <p>
+            <Text>{topic.intro}</Text>
+          </p>
+        )}
         <div className="actions">
-          <Listen id={lesson(topic.id)} />
+          <Listen
+            id={lesson(topic.id)}
+            following={
+              topic.id === 'planet' ? planetReading.slice(1) : undefined
+            }
+          />
           <Visit visit={visit} trip={topic.trip}>
             {topic.trip.mode
               ? actions[topic.trip.mode]
@@ -196,22 +207,26 @@ export function Learn({
                 : undefined}
           </Visit>
         </div>
-        {topic.sections.map((s) => (
-          <div className="chapter" key={s.title}>
-            {s.entry && <Flag entry={s.entry} />}
-            <h2>{s.title}</h2>
-            <p>
-              <Text>{s.text}</Text>
-            </p>
-            {s.title === 'Day and night' && <Sunlight />}
-            {s.entry?.facts.map((f) => (
-              <p className="fact" key={f}>
-                <Text>{f}</Text>
+        {topic.id === 'planet' ? (
+          <HomePlanet open={open} explore={() => visit(topic.trip)} />
+        ) : (
+          topic.sections.map((s) => (
+            <div className="chapter" key={s.title}>
+              {s.entry && <Flag entry={s.entry} />}
+              <h2>{s.title}</h2>
+              <p>
+                <Text>{s.text}</Text>
               </p>
-            ))}
-            {s.trip && <Visit trip={s.trip} visit={visit} />}
-          </div>
-        ))}
+              {s.title === 'Day and night' && <Sunlight />}
+              {s.entry?.facts.map((f) => (
+                <p className="fact" key={f}>
+                  <Text>{f}</Text>
+                </p>
+              ))}
+              {s.trip && <Visit trip={s.trip} visit={visit} />}
+            </div>
+          ))
+        )}
         {topic.related && (
           <div className="chapter">
             <h2>Explore these ideas</h2>
