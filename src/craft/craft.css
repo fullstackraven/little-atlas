@@ -745,3 +745,18 @@ dialog.manage-worlds:not([open]) {
 .manage-worlds .remove {
   color: #903d31;
 }
+
+/* During travel the studio draws the selected world above the orbit canvas.
+   Both layouts keep their measured guides until the flight completes. */
+.studio[data-flight]:not(.personal) {
+  background: transparent;
+}
+.studio[data-flight='in']:not(.personal) canvas {
+  visibility: hidden;
+}
+.studio[data-flight] > :is(.craft-top, .craft-panel, .model-info) {
+  opacity: 0;
+}
+.studio[data-reduced='false'] > :is(.craft-top, .model-info) {
+  transition: opacity 200ms ease;
+}

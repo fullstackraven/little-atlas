@@ -1936,7 +1936,7 @@ test('Planetcraft reverses one cutaway sweep and rejoins the sculpted meridians'
   assert.deepEqual(terrain.heights, heights)
 })
 
-import { frameStudio } from '../src/craft/framing.ts'
+import { frameFlight, frameStudio } from '../src/craft/framing.ts'
 import { gestures } from '../src/craft/gestures.ts'
 
 test('studio camera centers the planet in the guide and picks across the whole canvas', () => {
@@ -1965,6 +1965,36 @@ test('studio camera centers the planet in the guide and picks across the whole c
     }
   }
 })
+test('planet flights join the orbit and measured studio at the same pixel centers and radii in both directions', () => {
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 30)
+  const layout = frameStudio(camera, 390, 844, {
+    left: 12,
+    top: 72,
+    width: 366,
+    height: 465,
+  })
+  const orbit = new Vector3(-86, 121, 40)
+  for (const zoom of [1, 2.5]) {
+    for (const t of [0, 0.5, 1, 0.5, 0]) {
+      frameFlight(camera, layout, zoom, orbit, 17, t)
+      const center = new Vector3().project(camera)
+      const edge = new Vector3(1, 0, 0).project(camera)
+      assert.ok(
+        Math.abs((center.x + 1) * 195 - (109 * (1 - t) + layout.x * t)) < 1e-6,
+      )
+      assert.ok(
+        Math.abs((1 - center.y) * 422 - (301 * (1 - t) + layout.y * t)) < 1e-6,
+      )
+      assert.ok(
+        Math.abs(
+          (edge.x - center.x) * 195 -
+            (17 * (1 - t) + layout.span * 0.435 * zoom * t),
+        ) < 1e-6,
+      )
+    }
+  }
+})
+
 test('Planetcraft groups a stroke for undo and switches to navigation until both fingers lift', (t) => {
   globalThis.document = new EventTarget()
   globalThis.window = new EventTarget()
@@ -2100,7 +2130,12 @@ test('orbital relief preserves the saved coastline, snow and one independent mes
     const [a, b, c] = [0, 1, 2].map((n) => v(mesh.index.getX(i + n)))
     assert.ok(b.sub(a).cross(c.sub(a)).dot(a) > 0)
   }
+  const close = model.land(w, true)
+  assert.equal(close.index.count, 32768 * 3)
+  assert.equal(model.closeWater().index.count, close.index.count)
+  assert.equal(model.closeWater(), model.closeWater())
   model.land(fresh())
+  assert.equal(close.attributes.position.getY(0), Math.fround(1 + floor))
   assert.ok(v(north).y < sea + 1)
   assert.deepEqual(w.heights, before)
 })

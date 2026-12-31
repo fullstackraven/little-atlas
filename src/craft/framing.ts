@@ -1,4 +1,4 @@
-import type { OrthographicCamera } from 'three'
+import { MathUtils, type Vector3, type OrthographicCamera } from 'three'
 
 // The guide is the space between the floating controls. Only its center
 // and scale affect the camera. The projection still covers the full canvas.
@@ -23,4 +23,25 @@ export function frameStudio(
     height,
   )
   return { x, y, span }
+}
+
+// System coordinates are CSS pixels about screen center with positive Y up.
+// Reuse the studio frustum so the endpoint is exact even after a manual zoom.
+export function frameFlight(
+  camera: OrthographicCamera,
+  layout: ReturnType<typeof frameStudio>,
+  zoom: number,
+  position: Vector3,
+  radius: number,
+  focus: number,
+) {
+  const { fullWidth: w, fullHeight: h } = camera.view!
+  const x = MathUtils.lerp(w / 2 + position.x, layout.x, focus)
+  const y = MathUtils.lerp(h / 2 - position.y, layout.y, focus)
+  camera.zoom = MathUtils.lerp(
+    (radius * (camera.right - camera.left)) / w,
+    zoom,
+    focus,
+  )
+  camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h)
 }

@@ -37,7 +37,7 @@ import {
   Info,
   ChevronDown,
 } from 'lucide-react'
-import { studio } from './scene'
+import { studio, type Flight } from './scene'
 import './craft.css'
 const palette = [
   '#ffcf54',
@@ -86,7 +86,7 @@ export default function Planetcraft({
   const [welcome, showWelcome] = useState(!hideWelcome)
   const [data, change] = useState<Collection>()
   const [active, open] = useState<World>()
-  const [from, origin] = useState<string>()
+  const [flight, travel] = useState<Flight>()
   const [manageInitially, manage] = useState(false)
   const [error, warn] = useState('')
   const [memory] = useState(() => ({
@@ -144,8 +144,18 @@ export default function Planetcraft({
       />
     )
   function system(id?: string, full = false) {
-    origin(id)
     manage(full)
+    if (id && !full && !reduced) {
+      travel({
+        id,
+        inward: false,
+        finish: () => {
+          open(undefined)
+          travel(undefined)
+        },
+      })
+      return
+    }
     open(undefined)
   }
   function visit(w: World) {
@@ -161,24 +171,27 @@ export default function Planetcraft({
       warn('Couldn’t start a new world. Please try again.')
     }
   }
-  if (!active)
-    return (
-      <System
-        {...{
-          data,
-          memory,
-          reduced,
-          from,
-          start,
-          change,
-          error,
-          manageInitially,
-        }}
-        visit={(w) => {
-          if (!data.draft) visit(w)
-        }}
-      />
-    )
+  const orbits = (!active || flight) && (
+    <System
+      {...{
+        data,
+        memory,
+        reduced,
+        flight,
+        start,
+        change,
+        error,
+        manageInitially,
+      }}
+      visit={(w) => {
+        if (data.draft || flight) return
+        if (!reduced)
+          travel({ id: w.id, inward: true, finish: () => travel(undefined) })
+        manage(false)
+        visit(w)
+      }}
+    />
+  )
   async function makeRoom() {
     const next = await load()
     change(next)
@@ -199,18 +212,25 @@ export default function Planetcraft({
     else enter(next)
   }
   return (
-    <Editor
-      key={active.id}
-      initial={active}
-      reduced={reduced}
-      error={error}
-      warn={warn}
-      {...{ system, start, saved, discarded, makeRoom }}
-      full={data.planets.length >= MAX_SAVED_PLANETS}
-    />
+    <>
+      {orbits}
+      {active && (
+        <Editor
+          flight={flight}
+          key={active.id}
+          initial={active}
+          reduced={reduced}
+          error={error}
+          warn={warn}
+          {...{ system, start, saved, discarded, makeRoom }}
+          full={data.planets.length >= MAX_SAVED_PLANETS}
+        />
+      )}
+    </>
   )
 }
 function Editor({
+  flight,
   initial,
   reduced,
   error,
@@ -222,6 +242,7 @@ function Editor({
   makeRoom,
   full,
 }: {
+  flight?: Flight
   makeRoom: () => Promise<void>
   initial: World
   reduced: boolean
@@ -441,6 +462,14 @@ function Editor({
     () => view.current?.update(stage, colors, reduced),
     [stage, colors, reduced, heights],
   )
+  useLayoutEffect(() => {
+    if (!flight) return
+    if (failed) {
+      flight.finish()
+      return
+    }
+    return view.current?.travel(flight)
+  }, [flight, failed])
   if (failed)
     return (
       <section className="craft">
@@ -452,6 +481,8 @@ function Editor({
     <section
       className="craft studio"
       data-stage={stage}
+      inert={!!flight}
+      data-flight={flight && (flight.inward ? 'in' : 'out')}
       data-reduced={reduced}
       ref={root}
       aria-label="Planetcraft"
@@ -477,7 +508,12 @@ function Editor({
           <button
             className="system-link"
             aria-label="My solar system"
-            onClick={() => system(world.id)}
+            disabled={lost}
+            onClick={() => {
+              view.current?.input.stop()
+              look(false)
+              system(world.id)
+            }}
           >
             <svg
               viewBox="0 0 32 32"

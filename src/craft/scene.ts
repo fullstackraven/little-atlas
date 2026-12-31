@@ -1,10 +1,11 @@
 import { advanceCut, sweep } from './cutaway'
-import { frameStudio } from './framing'
+import { frameFlight, frameStudio } from './framing'
 import { brushOutline } from './brush'
 import { rotation } from './rotation'
 import { gestures } from './gestures'
 import { Terrain, sea, section } from './terrain'
 import {
+  type Quaternion,
   Sphere,
   Vector3,
   MathUtils,
@@ -61,6 +62,20 @@ function shell(inner: number, outer: number) {
   }
   return { group, material, close }
 }
+// Only the orbital clock advances a flight. The studio supplies its actual
+// full-detail planet and measured destination, including manual zoom on exit.
+export type Flight = {
+  id: string
+  inward: boolean
+  finish: () => void
+  project?: (
+    focus: number,
+    position: Vector3,
+    radius: number,
+    orientation: Quaternion,
+  ) => void
+}
+
 export function studio(
   canvas: HTMLCanvasElement,
   guide: HTMLDivElement,
@@ -196,9 +211,11 @@ export function studio(
     previous = 0
   const spin = rotation(draw)
   let lost = false
+  let travelling = false
   function syncRotation() {
     spin.enable(
       stage === 6 &&
+        !travelling &&
         !inside &&
         !progress &&
         !reduced &&
@@ -223,7 +240,7 @@ export function studio(
     visibility()
   }
   function draw() {
-    if (!frame && !document.hidden && !lost)
+    if (!travelling && !frame && !document.hidden && !lost)
       frame = requestAnimationFrame(render)
   }
   const ray = new Raycaster()
@@ -348,6 +365,37 @@ export function studio(
     resize()
     draw()
   }
+  function travel(flight: Flight) {
+    function begin() {
+      travelling = true
+      syncRotation()
+      cancelAnimationFrame(frame)
+      frame = 0
+      const end = planet.quaternion.clone()
+      terrain.flush()
+      land.visible = water.visible = true
+      closing.group.visible = false
+      layers.forEach((l) => (l.group.visible = false))
+      flight.project = (focus, position, radius, orientation) => {
+        frameFlight(camera, layout, zoom, position, radius, focus)
+        planet.quaternion.slerpQuaternions(orientation, end, focus)
+        renderer.render(scene, camera)
+        canvas.style.visibility = 'visible'
+      }
+    }
+    if (progress) afterClose = begin
+    else begin()
+    return () => {
+      afterClose = undefined
+      flight.project = undefined
+      if (!flight.inward || disposed) return
+      travelling = false
+      canvas.style.removeProperty('visibility')
+      syncRotation()
+      reframe()
+    }
+  }
+  let afterClose: (() => void) | undefined
   function render(now: number) {
     frame = 0
     const angle = spin.step(now)
@@ -377,6 +425,10 @@ export function studio(
     camera.zoom = zoom
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
+    if (!progress && afterClose) {
+      afterClose()
+      afterClose = undefined
+    }
     if (selected) positionLabel(selected)
     if (growth < 1 || angle !== undefined) draw()
   }
@@ -407,7 +459,9 @@ export function studio(
   document.addEventListener('visibilitychange', visibility)
   canvas.addEventListener('webglcontextlost', pause)
   canvas.addEventListener('webglcontextrestored', restore)
+  let disposed = false
   function dispose() {
+    disposed = true
     input.dispose()
     window.removeEventListener('resize', reframe)
     observer.disconnect()
@@ -456,5 +510,5 @@ export function studio(
       draw()
     }
   }
-  return { update, dispose, input, preview, reveal, reframe }
+  return { update, dispose, input, preview, reveal, reframe, travel }
 }

@@ -45,12 +45,35 @@ export function orbitMeshes() {
     mesh.computeVertexNormals()
     return mesh
   }
+  let ocean: BufferGeometry | undefined
   return {
     water: build(true),
-    land(world: World) {
+    closeWater() {
+      if (!ocean) {
+        ocean = terrain.mesh.clone()
+        terrain.points.forEach((p, i) =>
+          ocean!.attributes.position.setXYZ(
+            i,
+            p.x * (1 + sea),
+            p.y * (1 + sea),
+            p.z * (1 + sea),
+          ),
+        )
+        ocean.computeVertexNormals()
+      }
+      return ocean
+    },
+    dispose() {
+      this.water.dispose()
+      ocean?.dispose()
+      terrain.mesh.dispose()
+    },
+    land(world: World, detailed = false) {
       terrain.heights.set(world.heights)
       terrain.colors(world.colors[3], world.colors[5])
-      return build(false)
+      if (!detailed) return build(false)
+      terrain.flush()
+      return terrain.mesh.clone()
     },
   }
 }
