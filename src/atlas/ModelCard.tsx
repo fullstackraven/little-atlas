@@ -1,8 +1,10 @@
-import { ChevronDown, Info, X } from 'lucide-react'
+import type { LessonLink } from '../globe/EducationPicker'
+import { BookOpen, ChevronDown, Info, X } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import './layers.css'
 
 export type CardState = {
+  lesson?: LessonLink
   collapsed: boolean
   setCollapsed: (hidden: boolean) => void
 }
@@ -48,7 +50,23 @@ export function ModelCard({
         }}
       >
         <div className="strata-head">
-          <strong>{name ?? title}</strong>
+          <strong>
+            {card.lesson && !card.collapsed ? (
+              <button
+                className="lesson-heading"
+                aria-label={'Learn more · ' + card.lesson.title}
+                onClick={card.lesson.open}
+              >
+                {name ?? title}
+                <small>
+                  <BookOpen size={14} aria-hidden="true" />
+                  Learn more
+                </small>
+              </button>
+            ) : (
+              (name ?? title)
+            )}
+          </strong>
           <button onClick={exit}>
             {exitLabel ?? (solar ? 'Return to Earth' : 'Exit model')}
           </button>

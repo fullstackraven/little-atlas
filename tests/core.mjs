@@ -651,7 +651,7 @@ import { markersFor, isTemporary } from '../src/atlas/context.ts'
 import { categories, places } from '../src/atlas/destinations.ts'
 import { route } from '../src/atlas/routes.ts'
 import { Flight, orientation } from '../src/globe/travel.ts'
-import { overlayIds, effectiveOverlay } from '../src/globe/overlays.ts'
+import { overlayIds, effectiveOverlay, toolIds } from '../src/globe/overlays.ts'
 
 test('world and country catalog IDs map back to the existing hit-test indexes', () => {
   assert.deepEqual(
@@ -2432,4 +2432,50 @@ test('annual framing keeps the complete orbit and Earth within the viewport', ()
     assert.ok(Math.abs(y) + 0.78 * r < h / 2)
   }
   assert.ok(frame(390, 844, 0, 0, true).r >= 158 * 1.2)
+})
+
+import { exploreTool } from '../src/atlas/exploration.ts'
+test('Explore tools resolve one existing lesson and one diagram or interactive model', () => {
+  assert.equal(new Set(toolIds).size, 13)
+  assert.equal(exploreTool('none').lesson, undefined)
+  for (const id of toolIds.slice(1)) {
+    const { lesson, overlay, trip } = exploreTool(id)
+    assert.ok(lesson && topics.includes(lesson))
+    if (overlayIds.includes(id)) {
+      assert.equal(overlay, id)
+      assert.equal(
+        lesson.id,
+        id === 'grid' ? 'maps' : id === 'axis' ? 'motion' : 'halves',
+      )
+      assert.equal(trip, undefined)
+    } else {
+      assert.equal(overlay, 'none')
+      assert.equal(trip, lesson.trip)
+      assert.ok(isTemporary(trip))
+    }
+  }
+  assert.ok(exploreTool('directions').trip.compass)
+  assert.ok(exploreTool('motion').trip.year)
+})
+test('Explore restores legacy diagrams and model choices, but never a disabled or unknown tool', () => {
+  const prior = { units: 'metric', compass: false, hideCraftWelcome: true }
+  let stored = JSON.stringify({ ...prior, overlay: 'northSouth' })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: () => stored,
+      setItem: (_, value) => {
+        stored = value
+      },
+    },
+  })
+  assert.deepEqual(read(), { ...defaults, ...prior, overlay: 'northSouth' })
+  save({ ...read(), overlay: 'motion' })
+  assert.equal(read().overlay, 'motion')
+  save({ ...read(), showOverlays: false })
+  assert.deepEqual(read(), { ...defaults, ...prior, showOverlays: false })
+  save({ ...read(), showOverlays: true })
+  assert.equal(read().overlay, 'none')
+  save({ ...read(), overlay: 'missing' })
+  assert.equal(read().overlay, 'none')
 })

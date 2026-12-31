@@ -9,15 +9,9 @@ import {
 } from './atlas/heading'
 import { UnitContext } from './atlas/Measure'
 import { useViewport } from './viewport'
-import { lessons } from './atlas/science'
-import { inside } from './atlas/geology'
+import { effectiveOverlay, type Tool } from './globe/overlays'
+import { exploreTool } from './atlas/exploration'
 import { places } from './atlas/destinations'
-import {
-  overlays,
-  overlayIds,
-  effectiveOverlay,
-  type Overlay,
-} from './globe/overlays'
 import { Discover } from './atlas/Discover'
 import { Learn } from './atlas/Book'
 import { voice, Listen } from './atlas/Reading'
@@ -68,6 +62,7 @@ type Toggle = (
 type Options = { prefs: Preferences; toggle: Toggle }
 const settings = [
   ['compass', 'Show compass'],
+  ['showOverlays', 'Show educational overlays'],
   ['outlines', 'Continent Outlines'],
   ['auto', 'Automatic globe rotation'],
   ['reduced', 'Reduced motion'],
@@ -180,7 +175,6 @@ function CompassAccess({
 
 function Secondary({
   page,
-  enter,
   retry,
   go,
   prefs,
@@ -188,11 +182,8 @@ function Secondary({
   choose,
   units,
   speed,
-  overlay,
 }: Options & {
   retry: () => void
-  enter: (trip: Trip) => void
-  overlay: (key: Overlay) => void
   speed: (value: Preferences['speed']) => void
   units: (key: Preferences['units']) => void
   choose: (mode: Mode) => void
@@ -282,50 +273,30 @@ function Secondary({
           {['Exploration', 'Accessibility'].map((section, i) => (
             <section key={section}>
               <h3>{section}</h3>
-              {settings.slice(i ? 3 : 0, i ? 4 : 3).map(([key, label]) => (
-                <Switch
-                  key={key}
-                  label={label}
-                  detail={
-                    key === 'reduced'
-                      ? 'Stops momentum and automatic rotation.'
-                      : undefined
-                  }
-                  on={!!prefs[key]}
-                  press={() => toggle(key)}
-                />
-              ))}
+              {settings
+                .filter(([key]) =>
+                  section === 'Accessibility'
+                    ? key === 'reduced'
+                    : key !== 'reduced',
+                )
+                .map(([key, label]) => (
+                  <Switch
+                    key={key}
+                    label={label}
+                    detail={
+                      key === 'reduced'
+                        ? 'Stops momentum and automatic rotation.'
+                        : undefined
+                    }
+                    on={!!prefs[key]}
+                    press={() => toggle(key)}
+                  />
+                ))}
               {i === 0 && (
                 <CompassAccess preferred={prefs.liveCompass} retry={retry} />
               )}
             </section>
           ))}
-          <fieldset>
-            <legend>Educational overlays</legend>
-            {overlayIds.map((key) => (
-              <label key={key} className="row">
-                <span>{overlays[key]}</span>
-                <input
-                  type="radio"
-                  name="overlay"
-                  checked={prefs.overlay === key}
-                  onChange={() => overlay(key)}
-                />
-              </label>
-            ))}
-            <button className="row" onClick={() => enter(inside)}>
-              <Earth />
-              <span>Earth’s Interior</span>
-              <ChevronRight />
-            </button>
-            {lessons.map((l) => (
-              <button key={l.id} className="row" onClick={() => enter(l.trip)}>
-                <Earth />
-                <span>{l.title}</span>
-                <ChevronRight />
-              </button>
-            ))}
-          </fieldset>
           <h3>General</h3>
           <button className="row" onClick={() => go('About')}>
             <Info />
@@ -535,8 +506,7 @@ function App() {
     setCraft(true)
   }
   const [previous, travel] = useState<Trip>()
-  const [model, showModel] = useState<Trip>()
-  const trip = model ?? previous
+  const [temporary, showModel] = useState<Trip>()
   // The previous history entry holds the book route and reading position.
   // Keep the visit flag local so Forward or a reload cannot revive a model.
   const [returnToBook, setReturnToBook] = useState(false)
@@ -593,13 +563,21 @@ function App() {
     setIntro(false)
     go('Explore', undefined, true)
   }
+  function selectTool(id: Tool) {
+    if (id === saved.overlay) return
+    voice.stop()
+    if (id === 'directions') access()
+    setIntro(id === 'none')
+    set((old) => ({ ...old, overlay: id }))
+  }
   function exitVisit() {
     voice.stop()
     if (returnToBook) {
       history.back()
       return
     }
-    if (model) showModel(undefined)
+    if (tool.trip) selectTool('none')
+    else if (temporary) showModel(undefined)
     else travel(undefined)
   }
   const [intro, setIntro] = useState(true)
@@ -640,18 +618,27 @@ function App() {
     }
   }, [])
   useEffect(() => save(saved), [saved])
+  // A book visit owns the globe until exit. Its trip never writes to preferences.
+  const canSelect = explore && !returnToBook && saved.showOverlays
+  const tool = exploreTool(canSelect ? saved.overlay : 'none')
+  const lesson = tool.lesson
+  const model = temporary ?? tool.trip
+  const trip = model ?? previous
   const prefs = {
     ...saved,
     mode: trip?.context ? ('always' as const) : saved.mode,
     auto: !model && saved.auto,
     outlines: !model && saved.outlines,
-    overlay: effectiveOverlay(saved.overlay, trip),
+    overlay: effectiveOverlay(tool.overlay, trip),
     style: trip?.style ?? saved.style,
     compass: !trip?.compass && saved.compass,
     reduced: saved.reduced ?? system,
   }
   const toggle: Toggle = (k) => {
-    set({ ...saved, [k]: !saved[k] })
+    if (k === 'showOverlays' && saved.showOverlays) {
+      set({ ...saved, showOverlays: false, overlay: 'none' })
+      setIntro(true)
+    } else set({ ...saved, [k]: !saved[k] })
   }
   return (
     <AppProviders
@@ -673,6 +660,12 @@ function App() {
           discover={(slug) => go('Discover', slug)}
           exit={exitVisit}
           switchGuide={showModel}
+          tools={canSelect ? { value: tool.id, select: selectTool } : undefined}
+          lesson={
+            lesson
+              ? { title: lesson.title, open: () => go('Learn', lesson.id) }
+              : undefined
+          }
           trip={trip}
           prefs={prefs}
           active={explore}
@@ -705,7 +698,10 @@ function App() {
           )}
         </header>
         {explore ? (
-          <div className="invitation" aria-hidden={!intro || !!model}>
+          <div
+            className="invitation"
+            aria-hidden={!intro || !!model || tool.id !== 'none'}
+          >
             <Welcome />
           </div>
         ) : page === 'Learn' ? (
@@ -719,14 +715,8 @@ function App() {
         ) : (
           <Secondary
             {...{ page, go, toggle }}
-            enter={visit}
             retry={() => access(true)}
             prefs={{ ...saved, reduced: prefs.reduced }}
-            overlay={(key) => {
-              showModel(undefined)
-              travel(undefined)
-              set({ ...saved, overlay: key })
-            }}
             speed={(speed) => set({ ...saved, speed })}
             units={(units) => set({ ...saved, units })}
             choose={(mode) => set({ ...saved, mode })}

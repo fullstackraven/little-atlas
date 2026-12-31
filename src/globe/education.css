@@ -1,0 +1,122 @@
+.rail .education-tool[data-active='true'] {
+  background: #295559;
+  color: #ffdb84;
+  border-color: #f4d17a;
+}
+.styles.education-picker {
+  max-height: calc(100dvh - var(--head) - var(--dock) - 82px);
+  overflow: auto;
+}
+.education-picker .heading {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+  box-shadow: 0 -12px var(--paper);
+}
+.education-picker h3 {
+  margin: 12px 10px 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #516962;
+}
+.education-option {
+  width: 100%;
+  gap: 12px;
+  padding: 8px 11px;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.22;
+  border-radius: 15px;
+}
+.education-option svg {
+  color: var(--green);
+  flex: none;
+}
+.education-option[aria-pressed='true'] {
+  color: var(--green);
+  background: #deedde;
+}
+.education-option[aria-pressed='true'] svg:last-child {
+  margin-left: auto;
+}
+.education-option:hover {
+  background-color: #e5eee3;
+}
+.lesson-pill {
+  position: absolute;
+  bottom: calc(var(--dock) + 80px);
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 24px;
+  max-width: calc(100% - 2 * var(--side));
+  width: max-content;
+  padding: 7px 15px;
+  gap: 10px;
+  background: var(--paper);
+  color: var(--green);
+  box-shadow: 0 4px 16px #03132538;
+  font-size: 15px;
+  line-height: 1.15;
+  font-weight: 900;
+  text-align: left;
+}
+.lesson-pill svg {
+  flex: none;
+}
+.lesson-pill span {
+  color: var(--ink);
+}
+.lesson-pill small,
+.strata-head .lesson-heading small {
+  display: flex;
+  padding: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 850;
+}
+.strata:not([inert]) ~ .lesson-pill {
+  display: none;
+}
+.model-info:not([inert]) ~ .lesson-pill {
+  max-width: calc(100% - 2 * var(--side) - 60px);
+  left: calc(50% - 30px);
+}
+.journey-controls ~ .lesson-pill {
+  bottom: calc(var(--dock) + 132px);
+}
+.strata .strata-head .lesson-heading {
+  padding: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.1;
+  gap: 2px;
+  max-width: none;
+}
+@media (max-width: 370px) {
+  .education-picker .heading h2 {
+    font-size: 19px;
+  }
+  .education-option {
+    font-size: 15px;
+    gap: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .lesson-pill,
+  .journey-controls ~ .lesson-pill {
+    left: var(--side);
+    translate: none;
+    bottom: calc(var(--dock) + 64px);
+    max-width: 35vw;
+  }
+  .model-info:not([inert]) ~ .lesson-pill {
+    left: var(--side);
+  }
+}

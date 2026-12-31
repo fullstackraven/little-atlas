@@ -1,13 +1,26 @@
 export const overlays = {
   none: 'None',
   equator: 'Equator',
-  northSouth: 'Northern and Southern Hemispheres',
-  eastWest: 'Eastern and Western Hemispheres',
-  grid: 'Latitude and longitude',
-  axis: 'Earth’s axis',
+  northSouth: 'Northern & Southern Hemispheres',
+  eastWest: 'Eastern & Western Hemispheres',
+  grid: 'Latitude & Longitude',
+  axis: 'Earth’s Axis',
 }
 export type Overlay = keyof typeof overlays
 export const overlayIds = Object.keys(overlays) as Overlay[]
+// Model IDs are persisted alongside the diagrams, but never index the shader.
+const models = [
+  'directions',
+  'inside',
+  'plates',
+  'field',
+  'volcano',
+  'motion',
+  'solar',
+] as const
+export type Tool = Overlay | (typeof models)[number]
+export const toolIds: readonly Tool[] = [...overlayIds, ...models]
+
 export function effectiveOverlay(saved: Overlay, trip?: { overlay?: Overlay }) {
   return trip?.overlay ?? saved
 }

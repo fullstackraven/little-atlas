@@ -25,7 +25,13 @@ import {
   markersFor,
 } from '../atlas/context'
 import { categories, places, type Destination } from '../atlas/destinations'
-import { overlayIds } from './overlays'
+import {
+  EducationPicker,
+  LessonPill,
+  type PickerProps,
+  type LessonLink,
+} from './EducationPicker'
+import { overlayIds, type Overlay } from './overlays'
 import { Appearance, polygons } from './appearance'
 import { StylePicker } from './StylePicker'
 import type { StyleId } from './styles'
@@ -102,7 +108,8 @@ const guideLabels = {
 const destinations = places.map((p) => position(p.lat, p.lon))
 const noChoices: Destination[] = []
 const emptySelection: Revealed = new Map()
-function guidesFor(prefs: Preferences, trip?: Trip) {
+type GlobePreferences = Preferences & { overlay: Overlay }
+function guidesFor(prefs: GlobePreferences, trip?: Trip) {
   const guides = guideLabels[prefs.overlay]
   if (trip?.hemisphere === undefined) return guides
   const h = hemispheres[trip.hemisphere]
@@ -117,7 +124,9 @@ type Props = {
   discover: (slug: string) => void
   exit: () => void
   trip?: Trip
-  prefs: Preferences
+  prefs: GlobePreferences
+  tools?: PickerProps
+  lesson?: LessonLink
   active: boolean
   paused?: boolean
   navigate: (reset: boolean) => void
@@ -644,6 +653,8 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 function View({
+  tools,
+  lesson,
   discover,
   switchGuide,
   exit,
@@ -677,7 +688,7 @@ function View({
   const [card, open] = useState<Entry | Destination>()
   const [sample, setSample] = useState<Sample>()
   const [collapsed, setCollapsed] = useState(false)
-  const modelCard = { collapsed, setCollapsed }
+  const modelCard = { collapsed, setCollapsed, lesson }
   const exhibit = useExhibit(trip?.mode, active, prefs, exit, modelCard)
   const inside = !!trip?.interior
   const year = useMemo(() => (trip?.year ? new YearClock() : undefined), [trip])
@@ -1083,6 +1094,7 @@ function View({
         ) : (
           <InfoCard entry={card} close={() => open(undefined)} />
         ))}
+      {lesson && <LessonPill lesson={lesson} />}
       <div className="rail">
         {!guided && !context && (
           <StylePicker value={prefs.style} choose={choose} />
@@ -1110,6 +1122,7 @@ function View({
               </span>
             </button>
           )}
+        {tools && <EducationPicker {...tools} />}
         <button
           className="round"
           aria-label="Reset globe"
