@@ -39,7 +39,7 @@ Its illustrated aesthetic, gentle narration and tactile interactions encourage i
 - Touch-first, responsive and installable.
 - Prerecorded read-aloud narration.
 - No accounts or backend services required.
-- Local preferences and one editable saved planet.
+- Local preferences and up to eight editable planets in your own solar system.
 - Designed for offline exploration, including photographs and narration, after initial preparation.
 
 ## Built with care

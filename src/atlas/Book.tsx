@@ -64,7 +64,13 @@ export function Learn({
     function refresh() {
       import('../craft/storage')
         .then((m) => m.load())
-        .then(({ saved }) => {
+        .then(({ planets }) => {
+          const saved = planets.reduce<(typeof planets)[number] | undefined>(
+            (latest, w) =>
+              !latest || w.modified > latest.modified ? w : latest,
+            undefined,
+          )
+          if (mounted && !saved) show(undefined)
           if (mounted && saved)
             show({ name: saved.name, preview: saved.preview })
         })
