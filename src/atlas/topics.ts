@@ -5,7 +5,7 @@ import {
   terrainExample,
   type Context,
 } from './context.ts'
-import { estimate } from '../units.ts'
+import { introduction, chapters } from './homePlanet.ts'
 import { lessons, type Mode } from './science.ts'
 import { inside, layers, modelNote } from './geology.ts'
 import type { Destination } from './destinations.ts'
@@ -20,6 +20,7 @@ export type Trip = Target & {
   interior?: boolean
   destination?: Destination
   name?: string
+  year?: boolean
   compass?: boolean
   overlay?: Overlay
 }
@@ -74,25 +75,9 @@ export const topics: Topic[] = [
     id: 'planet',
     title: 'Our Planet Earth',
     summary: 'Meet our blue home in space.',
-    intro: concepts.Earth,
+    intro: introduction.join('\n'),
     trip: home,
-    sections: [
-      {
-        title: 'How big is our home?',
-        text:
-          'Earth is the fifth largest of eight planets. A trip around its middle would be about ' +
-          estimate('km', 40000, 1000) +
-          '. That is about 950 marathons in a row.',
-      },
-      {
-        title: 'Blue, green and brown',
-        text: 'Turn the globe. Blue shows water. Greens and browns show land, from low plains to high mountains. Can you turn Earth until you see mostly water?',
-      },
-      {
-        title: 'A blanket of air',
-        text: 'We live at the bottom of an ocean of air called the atmosphere. It holds the oxygen we breathe. Clouds form in it, too.',
-      },
-    ],
+    sections: chapters,
   },
   {
     id: 'inside',
@@ -242,7 +227,7 @@ export const topics: Topic[] = [
     summary: 'One spin makes a day. One trip makes a year.',
     intro:
       'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins as it follows the path. The drawing shows the motion, with the sizes and distances changed to fit.',
-    trip: guide('axis'),
+    trip: { ...guideHome, year: true, lat: 0, lon: 0 },
     sections: [
       idea('Earth’s rotation'),
       idea('Day and night'),
@@ -250,7 +235,7 @@ export const topics: Topic[] = [
       idea('Earth’s axis'),
       {
         title: 'A changing year',
-        text: 'As Earth travels, its axis keeps pointing almost the same way. The half tilted toward the Sun has longer days and more direct light. This tilt gives us seasons.',
+        text: 'Earth’s axis tilts about 23.4 degrees from upright. It keeps pointing almost the same way as Earth goes around the Sun. The half tilted toward the Sun has longer days and more direct light. This tilt gives us seasons. Near the equator, wet and dry seasons can be more noticeable than changes in temperature.',
       },
     ],
   },

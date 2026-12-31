@@ -22,7 +22,7 @@ import { Discover } from './atlas/Discover'
 import { Learn } from './atlas/Book'
 import { voice, Listen } from './atlas/Reading'
 import type { Trip } from './atlas/topics'
-import { route, type Page } from './atlas/routes'
+import { bookVisit, route, type Page } from './atlas/routes'
 import {
   lazy,
   Suspense,
@@ -483,11 +483,15 @@ function App() {
   const [previous, travel] = useState<Trip>()
   const [model, showModel] = useState<Trip>()
   const trip = model ?? previous
-  const go = (next: Page, slug?: string) => {
+  // The previous history entry holds the book route and reading position.
+  // Keep the visit flag local so Forward or a reload cannot revive a model.
+  const [returnToBook, setReturnToBook] = useState(false)
+  const go = (next: Page, slug?: string, visiting = false) => {
     const path = '#' + next + (slug ? '/' + slug : '')
     if (path === location.hash) return
     history.replaceState({ ...history.state, y: scrollY }, '')
     history.pushState({ parent: location.hash }, '', path)
+    setReturnToBook(bookVisit(page, visiting))
     show(route(path))
   }
   useLayoutEffect(() => {
@@ -533,7 +537,16 @@ function App() {
     showModel(special ? destination : undefined)
     if (!special) travel({ ...destination })
     setIntro(false)
-    go('Explore')
+    go('Explore', undefined, true)
+  }
+  function exitVisit() {
+    voice.stop()
+    if (returnToBook) {
+      history.back()
+      return
+    }
+    if (model) showModel(undefined)
+    else travel(undefined)
   }
   const [intro, setIntro] = useState(true)
   const navigate = useCallback((reset: boolean) => {
@@ -542,8 +555,12 @@ function App() {
   }, [])
   const explore = page === 'Explore'
   useLayoutEffect(() => {
-    if (!explore && model?.context) showModel(undefined)
-  }, [explore, model])
+    if (!explore) {
+      setReturnToBook(false)
+      showModel(undefined)
+      travel(undefined)
+    }
+  }, [explore])
   useViewport(explore || craft, page + id)
   const [system, update] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -600,7 +617,7 @@ function App() {
       >
         <Globe
           discover={(slug) => go('Discover', slug)}
-          exit={() => showModel(undefined)}
+          exit={exitVisit}
           switchGuide={showModel}
           trip={trip}
           prefs={prefs}
@@ -612,9 +629,9 @@ function App() {
             set((previous) => ({ ...previous, style }))
           }}
         />
-        {explore && trip && !model && (
-          <button className="travel" onClick={() => travel(undefined)}>
-            <X size={18} /> {trip.overlay ? 'End guide' : 'End visit'}
+        {explore && (trip || returnToBook) && !model && (
+          <button className="travel" onClick={exitVisit}>
+            <X size={18} /> {trip?.overlay ? 'End guide' : 'End visit'}
           </button>
         )}
         <header>
@@ -669,7 +686,14 @@ function App() {
               <button
                 key={label}
                 aria-current={page === label ? 'page' : undefined}
-                onClick={() => go(label)}
+                onClick={() => {
+                  if (label === page && explore) {
+                    voice.stop()
+                    setReturnToBook(false)
+                    showModel(undefined)
+                    travel(undefined)
+                  } else go(label)
+                }}
               >
                 <Icon />
                 {label}

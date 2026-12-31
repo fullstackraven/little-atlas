@@ -1036,10 +1036,28 @@
     "e906a3e1ce549d226bc9",
     "f1f1518889493734e168"
   ],
-  "learn.planet": [
-    "c4e99401162e6c2e1e90",
-    "52737be202be122891d8"
+  "learn.planet": "5a54ff2dc22a874e9c7a",
+  "planet.facts": [
+    "9326b477a40af3f50aba",
+    "27062b3f900879ac18a0"
   ],
+  "planet.space": "2bd1f4aefcc8f77653c2",
+  "planet.size": [
+    "c216d8cd5962855b4e95",
+    "ed1ecf143516873269fa"
+  ],
+  "planet.water": "90a686ab2485e5505500",
+  "planet.air": "b359c7013c0a70fbed92",
+  "planet.movement": "6be0dc4732012a96aca0",
+  "planet.moon": "848c9d41d100fb8129bc",
+  "planet.layers": "c707aca2b5bfe91aaefb",
+  "planet.change": "40d95f16ebba694c978b",
+  "planet.shield": "9f9038503b518279a8ea",
+  "planet.life": "45a7b9d1650e0dd75735",
+  "planet.time": "0630b51522bcbc23ae06",
+  "planet.home": "7d3f8bad215d08857bdf",
+  "planet.challenge": "ba86d240e9080fa003a7",
+  "motion.year": "a3d1126d48c3e8ef2eb8",
   "learn.inside": "9cd4099ac93a13e9c936",
   "learn.plates": [
     "60969ac5a01cac24a8a2",
@@ -1055,6 +1073,6 @@
   "learn.halves": "93bb48fcad8aa860ca35",
   "learn.countries": "82e2059db15619282865",
   "learn.land": "1419a8bbdc02a57f0c97",
-  "learn.motion": "e1c312e7babf727cda2d",
+  "learn.motion": "afb1493c448cf841ad62",
   "learn.maps": "21d704228ddd523f2289"
 }

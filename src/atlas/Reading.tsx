@@ -8,9 +8,13 @@ export const voice = new Narrator(import.meta.env.BASE_URL)
 export function Listen({
   id,
   label: idleLabel,
+  section,
+  following,
 }: {
   id: string
   label?: string
+  section?: string
+  following?: readonly string[]
 }) {
   const snapshot = useSyncExternalStore(voice.subscribe, voice.snapshot)
   const state = snapshot.id === id ? snapshot.status : 'idle'
@@ -30,16 +34,21 @@ export function Listen({
   return (
     <span className="reader-controls">
       <button
-        className="listen"
+        className={section ? 'listen section-listen' : 'listen'}
+        aria-label={
+          section
+            ? (snapshot.enabled ? label : 'Narration off') + ' · ' + section
+            : undefined
+        }
         disabled={!snapshot.enabled || state === 'loading'}
         onClick={() => {
           if (state === 'playing') voice.pause()
           else if (state === 'paused') voice.resume()
-          else voice.read(id)
+          else voice.read(id, following)
         }}
       >
         <Icon size={18} />
-        {snapshot.enabled ? label : 'Narration off'}
+        {!section && (snapshot.enabled ? label : 'Narration off')}
       </button>
       {['playing', 'loading', 'paused'].includes(state) && (
         <button
