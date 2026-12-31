@@ -1,3 +1,4 @@
+import { useKeyboard } from './useKeyboard'
 import { voice } from '../atlas/Reading'
 import { layers } from '../atlas/geology'
 import { modelId } from '../narration/ids'
@@ -307,6 +308,7 @@ function Editor({
   }, [name])
   async function save() {
     if (committing.current || latest.current.stage !== 5) return
+    root.current?.querySelector<HTMLInputElement>('.planet-name input')?.blur()
     committing.current = true
     revision.current++
     wait(true)
@@ -384,27 +386,8 @@ function Editor({
   const guide = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const root = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const viewport = window.visualViewport
-    const el = root.current
-    if (stage !== 5 || !viewport || !el) return
-    // Safari can shrink and pan the visual viewport without resizing the layout.
-    function fit() {
-      if (!el || !viewport || viewport.scale !== 1) return
-      el.style.top = viewport.offsetTop + 'px'
-      el.style.height = viewport.height + 'px'
-    }
-    fit()
-    viewport.addEventListener('resize', fit)
-    viewport.addEventListener('scroll', fit)
-    return () => {
-      viewport.removeEventListener('resize', fit)
-      viewport.removeEventListener('scroll', fit)
-      el.style.removeProperty('top')
-      el.style.removeProperty('height')
-    }
-  }, [stage])
   const view = useRef<ReturnType<typeof studio> | null>(null)
+  useKeyboard(root, stage === 5, view)
   const [channel, pick] = useState(3)
   const index = stage === 3 ? channel : stage
   useLayoutEffect(() => {
@@ -599,6 +582,7 @@ function Editor({
             </div>
             <label className="planet-name">
               <input
+                autoComplete="off"
                 aria-label="Name your planet"
                 placeholder="Name your planet"
                 maxLength={40}

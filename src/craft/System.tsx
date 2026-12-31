@@ -1,3 +1,4 @@
+import { useKeyboard } from './useKeyboard'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, Info, Pencil, Sparkles, Trash2, X } from 'lucide-react'
 import { OrbitScene, type View } from './OrbitScene'
@@ -41,6 +42,7 @@ export function System({
   const panel = useRef<HTMLButtonElement>(null)
   const info = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  useKeyboard(dialog, paused)
   const [remove, confirmRemoval] = useState<World>()
   const [busy, wait] = useState(false)
   const [message, warn] = useState('')
@@ -248,6 +250,7 @@ export function System({
                   maxLength={40}
                   value={title}
                   onChange={(e) => edit(e.target.value)}
+                  autoComplete="off"
                   aria-label="Solar system name"
                   placeholder="My solar system"
                 />

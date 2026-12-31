@@ -456,5 +456,5 @@ export function studio(
       draw()
     }
   }
-  return { update, dispose, input, preview, reveal }
+  return { update, dispose, input, preview, reveal, reframe }
 }

@@ -1,5 +1,15 @@
+html:has(.craft),
 body:has(.craft) {
   overflow: hidden;
+}
+/* Preserve the page's layout and scroll position without painting it
+   through translucent keyboard accessories or during viewport changes. */
+body:has(.craft) main[inert] {
+  visibility: hidden;
+}
+.studio[data-inset] {
+  padding-top: calc(max(var(--top), var(--view-top, 0px)) + 10px);
+  padding-bottom: max(var(--dock), var(--view-bottom, 0px) + 10px);
 }
 .craft {
   position: fixed;
@@ -478,6 +488,17 @@ body:has(.craft) {
   .studio[data-stage='5'] .craft-panel {
     max-height: 78cqh;
   }
+  .studio[data-inset] .craft-panel {
+    max-height: min(78cqh, 100cqh - 48px);
+    grid-template-columns: 1fr auto;
+  }
+  .studio[data-inset] .craft-panel > :is(div, label, p) {
+    grid-column: 1 / -1;
+  }
+  .studio[data-inset] .craft-panel button {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
 }
 @media (max-width: 365px), (orientation: landscape) and (max-width: 740px) {
   .craft-row button {
@@ -670,7 +691,13 @@ dialog.manage-worlds {
   height: fit-content;
   margin: auto;
   width: min(440px, calc(100vw - 28px));
-  max-height: min(80dvh, 650px);
+  top: var(--view-top, 0px);
+  bottom: var(--view-bottom, 0px);
+  max-height: min(
+    80dvh,
+    650px,
+    100% - var(--view-top, 0px) - var(--view-bottom, 0px) - 24px
+  );
   padding: 18px;
   overflow-wrap: anywhere;
 }
