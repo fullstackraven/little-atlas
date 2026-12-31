@@ -12,6 +12,7 @@ import {
   Vector3,
   Vector2,
   Quaternion,
+  type BufferGeometry,
   type LineSegments,
   type LineBasicMaterial,
 } from 'three'
@@ -24,6 +25,7 @@ import { ease } from '../globe/journey'
 import { models } from '../atlas/science'
 import { visibleWorlds, pickWorld, type Tag } from '../globe/solarView'
 import { orbitMeshes } from './orbitMesh'
+import type { Flight } from './scene'
 import type { World } from './storage'
 
 export type View = {
@@ -40,7 +42,7 @@ type Props = {
   guide: RefObject<HTMLDivElement | null>
   labels: RefObject<HTMLDivElement | null>
   memory: View
-  from?: string
+  flight?: Flight
   minimize: () => void
   visit: (planet: World) => void
 }
@@ -54,13 +56,43 @@ function Surface({
   model: ReturnType<typeof orbitMeshes>
 }) {
   const geometry = useMemo(() => model.land(world), [world, model])
-  useEffect(() => () => geometry.dispose(), [geometry])
+  const land = useRef<Mesh>(null)
+  const water = useRef<Mesh>(null)
+  const close = useRef<BufferGeometry | undefined>(undefined)
+  useEffect(
+    () => () => {
+      geometry.dispose()
+      close.current?.dispose()
+      close.current = undefined
+    },
+    [geometry],
+  )
+  // A manual overview zoom can make a world large before it is picked.
+  // Only promote visible discs, while they're still small on screen.
+  useFrame(({ size }) => {
+    const body = land.current?.parent
+    if (!body?.visible || !land.current || !water.current) return
+    const r = body.scale.x
+    if (
+      Math.abs(body.position.x) > size.width / 2 + r * 1.15 ||
+      Math.abs(body.position.y) > size.height / 2 + r * 1.15
+    )
+      return
+    if (r > 56) {
+      close.current ??= model.land(world, true)
+      land.current.geometry = close.current
+      water.current.geometry = model.closeWater()
+    } else {
+      land.current.geometry = geometry
+      water.current.geometry = model.water
+    }
+  })
   return (
     <group>
-      <mesh geometry={geometry}>
+      <mesh ref={land} geometry={geometry}>
         <meshStandardMaterial vertexColors />
       </mesh>
-      <mesh geometry={model.water}>
+      <mesh ref={water} geometry={model.water}>
         <meshStandardMaterial color={world.colors[4]} roughness={0.38} />
       </mesh>
     </group>
@@ -73,13 +105,13 @@ function Orrery({
   guide,
   labels,
   memory,
-  from,
+  flight,
   minimize,
   visit,
 }: Props) {
   const { gl, camera, invalidate, size } = useThree()
   const model = useMemo(orbitMeshes, [])
-  useEffect(() => () => model.water.dispose(), [model])
+  useEffect(() => () => model.dispose(), [model])
 
   const root = useRef<Group>(null),
     pivot = useRef<Mesh>(null)
@@ -87,18 +119,12 @@ function Orrery({
   const pick = useRef<(x: number, y: number) => number | undefined>(
     () => undefined,
   )
-  const flight = useRef({
-    id: from,
-    focus: from && !reduced ? 1 : 0,
-    approaching: false,
-  })
-  useEffect(() => {
-    if (paused) {
-      input.current?.cancelTap()
-      flight.current.approaching = false
-    }
+  const progress = useRef(0)
+  useLayoutEffect(() => {
+    if (paused || flight) input.current?.cancelTap()
+    progress.current = flight && !flight.inward ? 1 : 0
     invalidate()
-  }, [paused, invalidate])
+  }, [paused, flight, invalidate])
   const onVisit = useRef(visit)
   const layout = useRef({ x: 0, y: 0, span: 1 })
   useLayoutEffect(() => {
@@ -131,20 +157,13 @@ function Orrery({
       pivot.current!,
       camera,
       invalidate,
-      () => {
-        flight.current.approaching = false
-        minimize()
-      },
+      minimize,
       () => {},
       (x, y) => {
         const i = pick.current(x, y)
         const planet = i && planets[i - 1]
         if (!planet) return
-        return () => {
-          if (flight.current.approaching) return
-          flight.current = { id: planet.id, focus: 0, approaching: true }
-          invalidate()
-        }
+        return () => onVisit.current(planet)
       },
     )
     if (memory.count !== planets.length) {
@@ -181,7 +200,12 @@ function Orrery({
       return
     const { x, y, span } = layout.current
     const dt = Math.min(0.055, delta)
-    const f = flight.current
+    const project = flight?.project
+    if (flight && !project) {
+      // The editor may still be closing the cutaway.
+      invalidate()
+      return
+    }
     const base = (span * 0.445) / ((paths[planets.length] || 0.18) + 0.065)
     const view = engine.solar
     view.frame(x, y, span * 0.445)
@@ -194,13 +218,20 @@ function Orrery({
       y + view.offset.y * view.radius,
       0,
     )
-    if (!paused && !reduced && !f.approaching)
+    if (!paused && !reduced && !flight)
       memory.time += Math.min(delta, 0.25) * 0.48
-    if (!paused && (!reduced || f.approaching || f.focus > 0)) invalidate()
-    f.focus = reduced
-      ? Number(f.approaching)
-      : Math.min(1, Math.max(0, f.focus + (f.approaching ? 1 : -1) * dt * 2.1))
-    const focus = ease(f.focus)
+    // Match Solar’s reversible selection curve, independently of the
+    // ten-second introductory journey used for the educational system.
+    const target = flight?.inward ? 1 : 0
+    progress.current = reduced
+      ? target
+      : Math.min(
+          1,
+          Math.max(0, progress.current + (target ? 1 : -1) * dt * 2.1),
+        )
+    if (!paused && (flight ? progress.current !== target : !reduced))
+      invalidate()
+    const focus = ease(progress.current)
     const lines = scene.children[0] as LineSegments
     lines.position.copy(center.position)
     lines.quaternion.copy(center.quaternion)
@@ -208,23 +239,24 @@ function Orrery({
     lines.visible = planets.length > 0 && focus < 1
     ;(lines.material as LineBasicMaterial).opacity = 0.32 * (1 - focus)
     const spots = []
-    const destination = new Vector3(x, y, 0)
     for (let i = 0; i <= planets.length; i++) {
       const body = scene.children[i + 1]
-      const chosen = i > 0 && planets[i - 1].id === f.id
+      const chosen = i > 0 && planets[i - 1].id === flight?.id
       const radius = i === 0 ? 0.119 : planets.length === 1 ? 0.072 : 0.048
-      const r =
-        unit * radius * (1 - focus) + (chosen ? span * 0.435 * focus : 0)
+      const r = unit * radius * (1 - focus)
       body.visible = r > 0.1
       body.position
         .copy(orbit(i, memory.time))
         .applyQuaternion(center.quaternion)
         .multiplyScalar(unit)
         .add(center.position)
-      if (chosen) body.position.lerp(destination, focus)
       body.scale.setScalar(r)
       body.quaternion.copy(center.quaternion)
       body.rotateY((memory.time * 0.105) / 0.48)
+      if (chosen && project) {
+        body.visible = focus === 0
+        project(focus, body.position, unit * radius, body.quaternion)
+      }
       spots.push({ i, p: body.position, r })
     }
     const visible = visibleWorlds(spots)
@@ -271,12 +303,8 @@ function Orrery({
         }
       }
     pick.current = (x, y) => pickWorld(visible, names, x, y)
-    if (!paused && f.approaching && f.focus === 1) {
-      const world = planets.find((w) => w.id === f.id)
-      f.approaching = false
-      if (world) onVisit.current(world)
-    }
-  })
+    if (flight && progress.current === target) flight.finish()
+  }, -1)
   return (
     <>
       <mesh ref={pivot} visible={false} />
@@ -300,6 +328,7 @@ function Orrery({
 export function OrbitScene(props: Props) {
   return (
     <Canvas
+      flat
       orthographic
       camera={{ position: [0, 0, cameraDepth], near: 1, far: cameraDepth * 2 }}
       dpr={[1, 2]}

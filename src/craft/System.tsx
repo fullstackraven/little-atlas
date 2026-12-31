@@ -1,6 +1,7 @@
 import { useKeyboard } from './useKeyboard'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, Info, Pencil, Sparkles, Trash2, X } from 'lucide-react'
+import type { Flight } from './scene'
 import { OrbitScene, type View } from './OrbitScene'
 import {
   MAX_SAVED_PLANETS,
@@ -13,7 +14,7 @@ import {
 export function System({
   data,
   memory,
-  from,
+  flight,
   reduced,
   start,
   visit,
@@ -23,7 +24,7 @@ export function System({
 }: {
   data: Collection
   memory: View
-  from?: string
+  flight?: Flight
   reduced: boolean
   start: () => void
   visit: (w: World) => void
@@ -102,6 +103,8 @@ export function System({
   return (
     <section
       className="craft studio personal"
+      inert={!!flight}
+      data-flight={flight && (flight.inward ? 'in' : 'out')}
       data-reduced={reduced}
       aria-label="My solar system"
     >
@@ -124,7 +127,7 @@ export function System({
             guide,
             labels,
             memory,
-            from,
+            flight,
             minimize,
             visit,
           }}
@@ -271,7 +274,14 @@ export function System({
             )}
             {planets.map((w) => (
               <div className="world-entry" key={w.id}>
-                <button disabled={busy || !!draft} onClick={() => visit(w)}>
+                <button
+                  disabled={busy || !!draft}
+                  onClick={() => {
+                    dialog.current?.close()
+                    pause(false)
+                    visit(w)
+                  }}
+                >
                   {w.preview ? (
                     <img src={w.preview} alt="" />
                   ) : (
