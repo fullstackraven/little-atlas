@@ -172,7 +172,10 @@ register('preview', [
 ])
 for (const h of hemispheres) register(h.id, [h.title, h.text])
 register('compass.overview', [compassOverview])
-register('volcano.overview', [volcanoOverview])
+// Preserve the spoken model descriptions after moving visual scale notes to About.
+register('volcano.overview', [
+  volcanoOverview + ' This model is simplified and not to scale.',
+])
 register('volcano.eruption', [eruptionText])
 const descriptions = []
 function pair(id, e, lines) {
@@ -235,6 +238,13 @@ register('motion.year', [
 for (const t of topics.filter((t) => t.id !== 'planet'))
   register(lesson(t.id), [
     t.title,
-    t.intro,
-    ...t.sections.flatMap((s) => [s.title, s.text, ...(s.entry?.facts ?? [])]),
+    t.id === 'motion'
+      ? t.intro +
+        ' The drawing shows the motion, with the sizes and distances changed to fit.'
+      : t.intro,
+    ...t.sections.flatMap((s) => [
+      s.title,
+      s.spokenText ?? s.text,
+      ...(s.entry?.facts ?? []),
+    ]),
   ])

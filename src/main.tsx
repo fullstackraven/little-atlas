@@ -51,6 +51,7 @@ import './style.css'
 import './atlas/book.css'
 import { sources } from './atlas/knowledge'
 
+const sourceLinks = new Map(Object.entries(sources))
 const Planetcraft = lazy(() => import('./craft/Planetcraft'))
 const tabs = [
   ['Explore', Earth],
@@ -338,6 +339,81 @@ function Secondary({
             Little Atlas is a classroom globe for curious explorers. Turn Earth,
             zoom in and see how land and water fit together.
           </p>
+          <p>
+            Little Atlas uses simplified illustrations and models to help young
+            explorers understand our world. Sizes, distances and motion may be
+            adjusted for clarity.
+          </p>
+          <details>
+            <summary>Photography &amp; Illustrations</summary>
+            <h4>Our Planet Earth</h4>
+            <p>
+              <a
+                href="https://images.nasa.gov/details/iss022e062672"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Endeavour above Earth’s horizon
+              </a>{' '}
+              · NASA, Expedition 22 crew
+            </p>
+            <p>
+              <a
+                href="https://images.nasa.gov/details/as17-148-22727"
+                target="_blank"
+                rel="noreferrer"
+              >
+                The Blue Marble
+              </a>{' '}
+              · NASA, Apollo 17 crew, 1972
+            </p>
+            <p>
+              Educational use under the{' '}
+              <a
+                href="https://www.nasa.gov/nasa-brand-center/images-and-media/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                NASA imagery guidelines
+              </a>
+              . NASA does not endorse Little Atlas.
+            </p>
+            <h4>Illustrations</h4>
+            <p>
+              Little Atlas created the lesson diagrams, postcards and Solar
+              System illustrations. Locator globes use Natural Earth maps.
+            </p>
+            <h4>Landscapes and places</h4>
+            <p>
+              Photos from Wikimedia Commons are resized and converted to WebP.
+              Framing varies by screen. Each adaptation keeps its original
+              license.
+            </p>
+            {places.map((place) => (
+              <div key={place.id}>
+                <h4>{place.name}</h4>
+                {place.gallery.map((photo) => (
+                  <p key={photo.file} style={{ overflowWrap: 'anywhere' }}>
+                    <a target="_blank" rel="noreferrer" href={photo.source}>
+                      {photo.title}
+                    </a>{' '}
+                    · {photo.location} · {photo.credit} ·{' '}
+                    {photo.licenseUrl ? (
+                      <a
+                        href={photo.licenseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {photo.license}
+                      </a>
+                    ) : (
+                      photo.license
+                    )}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </details>
           <h3>Our maps</h3>
           <p>
             Made with public-domain Natural Earth land shapes, Natural Earth II
@@ -380,38 +456,6 @@ function Secondary({
             </p>
           ))}
           <details>
-            <summary>Photography credits</summary>
-            <p>
-              Photos from Wikimedia Commons are resized and converted to WebP.
-              Framing varies by screen. Each adaptation keeps its original
-              license.
-            </p>
-            {places.map((place) => (
-              <div key={place.id}>
-                <h4>{place.name}</h4>
-                {place.gallery.map((photo) => (
-                  <p key={photo.file} style={{ overflowWrap: 'anywhere' }}>
-                    <a target="_blank" rel="noreferrer" href={photo.source}>
-                      {photo.title}
-                    </a>{' '}
-                    · {photo.location} · {photo.credit} ·{' '}
-                    {photo.licenseUrl ? (
-                      <a
-                        href={photo.licenseUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {photo.license}
-                      </a>
-                    ) : (
-                      photo.license
-                    )}
-                  </p>
-                ))}
-              </div>
-            ))}
-          </details>
-          <details>
             <summary>Destination references</summary>
             {places.map((place) => (
               <p key={place.id}>
@@ -430,9 +474,19 @@ function Secondary({
                   <span key={url}>
                     {' '}
                     ·{' '}
-                    <a href={url} target="_blank" rel="noreferrer">
-                      {new URL(url).hostname.replace(/^www\./, '')}
-                    </a>
+                    {url.startsWith('https://') ? (
+                      <a href={url} target="_blank" rel="noreferrer">
+                        {new URL(url).hostname.replace(/^www\./, '')}
+                      </a>
+                    ) : (
+                      <a
+                        href={sourceLinks.get(url)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {url}
+                      </a>
+                    )}
                   </span>
                 ))}
               </p>

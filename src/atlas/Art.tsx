@@ -43,7 +43,7 @@ export function Art({ id, rose }: { id: string; rose?: Ref<SVGGElement> }) {
             halves: 'A globe divided at the Equator',
             land: 'A river flowing down to the plains',
             motion:
-              'Orbit around the Sun and tilted spin axis beside a perpendicular guide, sizes and distances exaggerated',
+              'Orbit around the Sun and tilted spin axis beside a perpendicular guide',
             maps: 'Flat world map and globe with river, mountain and town symbols',
           } as Record<string, string>
         )[id]

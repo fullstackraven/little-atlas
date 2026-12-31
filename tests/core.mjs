@@ -865,7 +865,7 @@ test('Inside Our Earth uses a temporary Basic model and four sourced readings', 
   assert.equal(inside.style, 'basic')
   assert.equal(effectiveOverlay('axis', inside), 'none')
   assert.equal(effectiveOverlay('axis'), 'axis')
-  assert.match(modelNote, /thicker/)
+  assert.doesNotMatch(modelNote, /thicker/)
   assert.deepEqual(
     layers.map((l) => l.name),
     ['Crust', 'Mantle', 'Outer Core', 'Inner Core'],
@@ -2370,8 +2370,8 @@ test('a fixed tilted axis points sunward in June, away in December and sideways 
       Math.abs(north.dot(light) - [0, Math.sin(tilt), 0, -Math.sin(tilt)][i]) <
         1e-10,
     )
-    assert.equal(n, seasons[i] + ' begins')
-    assert.equal(s, seasons[(i + 2) % 4] + ' begins')
+    assert.equal(n, seasons[i])
+    assert.equal(s, seasons[(i + 2) % 4])
     assert.equal(calendar(e.day - 1).north, seasons[(i + 3) % 4])
   }
   const start = calendar(0),
@@ -2385,15 +2385,17 @@ test('the annual clock separates spin, seeking, automatic playback and reduced m
   assert.equal(clock.day, 0)
   const spin = clock.spin
   clock.toggle()
-  clock.step(15, false)
+  clock.step(30, false)
   assert.equal(clock.day, 182.5)
   assert.notEqual(clock.spin, spin)
-  clock.seek(78, true)
-  clock.step(1, false)
-  assert.equal(clock.day, 78)
+  clock.seek(78.25)
+  assert.equal(clock.day, 78.25)
   assert.equal(clock.playing, false)
+  clock.seek(0)
   clock.toggle()
-  clock.step(30, false)
+  clock.step(59, false)
+  assert.equal(clock.playing, true)
+  clock.step(1.01, false)
   assert.equal(clock.day, 365)
   assert.equal(clock.playing, false)
   clock.toggle()
@@ -2416,4 +2418,18 @@ test('all twelve chapters and the challenge have narration with unit-specific fa
   for (const chapter of chapters)
     for (const id of chapter.links ?? [])
       assert.ok(topics.some((t) => t.id === id))
+})
+
+test('annual framing keeps the complete orbit and Earth within the viewport', () => {
+  for (const [w, h] of [
+    [390, 844],
+    [320, 568],
+    [768, 1024],
+    [844, 390],
+  ]) {
+    const { x, y, r } = frame(w, h, 0, 0, true)
+    assert.ok(Math.abs(x) + 0.98 * r < w / 2)
+    assert.ok(Math.abs(y) + 0.78 * r < h / 2)
+  }
+  assert.ok(frame(390, 844, 0, 0, true).r >= 158 * 1.2)
 })

@@ -12,66 +12,111 @@
 .strata:has(.annual) .strata-head strong {
   font-size: clamp(16px, 4.6vw, 19px);
 }
+
 .annual {
   padding: 0 14px 12px;
   font-size: 14px;
-  line-height: 1.28;
+  line-height: 1.25;
 }
 .annual-line,
-.annual-events,
 .annual-seasons {
-  display: flex;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
-  gap: 5px;
+  gap: 8px;
+}
+.annual-line {
+  grid-template-columns: 1fr auto 1fr;
+  margin-bottom: 8px;
 }
 .annual-line button,
 .annual .listen {
   border-radius: 50%;
-  color: var(--green);
-  background: #e0ecde;
   padding: 0;
+  background: #dfebdd;
+  color: var(--green);
+  width: 44px;
+  height: 44px;
+}
+.annual-line .reader-controls {
+  justify-self: end;
+  justify-content: flex-end;
 }
 .annual-line strong {
+  font-size: clamp(18px, 5.5vw, 23px);
+  font-weight: 950;
+}
+.annual-seasons {
+  grid-template-columns: 1fr 1fr;
+}
+.season {
+  text-align: center;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 750;
+  padding: 9px 0;
+  border-radius: 16px;
+}
+.season b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 18px;
+  font-weight: 950;
+  margin-top: 3px;
 }
-.annual-line small {
-  padding: 0;
-  color: #48605c;
-  font-size: 12px;
+.season-winter {
+  background: #dceef9;
+  color: #1f5275;
 }
-.annual input {
-  margin: 0;
+.season-spring {
+  background: #dcefdc;
+  color: #20573d;
+}
+.season-summer {
+  background: #fff0bb;
+  color: #755115;
+}
+.season-autumn {
+  background: #f9e0c9;
+  color: #803e20;
+}
+.year-track input {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 4px 0 0;
   width: 100%;
   height: 44px;
-  accent-color: var(--green);
   display: block;
+  cursor: pointer;
+  background:
+    linear-gradient(var(--green), var(--green)) left center no-repeat,
+    linear-gradient(#d1dbce, #d1dbce) left center no-repeat;
 }
-.annual-events button {
-  color: var(--green);
+.year-track input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid var(--paper);
+  box-shadow: 0 1px 4px #10253f55;
+}
+.year-track input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid var(--paper);
+  box-shadow: 0 1px 4px #10253f55;
+}
+.year-track div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -5px;
+  color: #466056;
   font-size: 12px;
-  line-height: 1.15;
-  flex: 1;
-  border-radius: 14px;
   font-weight: 850;
-}
-.annual-events button[aria-pressed='true'] {
-  background: #fae6b7;
-}
-.annual-seasons span {
-  flex: 1;
-  text-align: center;
-  background: #e5eee4;
-  padding: 6px 0;
-  border-radius: 12px;
-  font-size: 12px;
-}
-.annual-seasons b {
-  display: block;
-  font-size: 15px;
-}
-.annual p {
-  margin: 8px 0 0;
+  pointer-events: none;
 }
 .year-labels {
   position: absolute;
@@ -99,17 +144,28 @@
     width: min(38vw, 320px);
   }
 }
-.year-track {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #48605c;
-  font-weight: 800;
+
+/* Keep the pause and stop controls on one line beside longer dates. */
+.annual-line:has(.stop-voice) {
+  grid-template-columns: 44px 1fr auto;
+  text-align: center;
+  gap: 4px;
 }
-.year-track input {
-  min-width: 0;
+.annual-line:has(.stop-voice) strong {
+  font-size: clamp(16px, 4.8vw, 19px);
 }
-.year-track small {
-  padding: 0;
-  font-size: 12px;
+@media (max-width: 360px), (orientation: landscape) and (max-height: 540px) {
+  .annual {
+    padding: 0 10px 9px;
+  }
+  .annual-line {
+    margin-bottom: 4px;
+  }
+  .annual-line:has(.stop-voice) strong {
+    font-size: 16px;
+  }
+  .season {
+    font-size: 11px;
+    padding: 6px 0;
+  }
 }

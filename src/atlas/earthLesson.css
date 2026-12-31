@@ -69,9 +69,7 @@
   border-radius: 20px;
 }
 .living-earth figcaption,
-.living-earth details,
-.earth-key,
-.living-earth small {
+.earth-key {
   font-size: 14px;
   font-weight: 750;
   line-height: 1.35;
@@ -109,19 +107,6 @@
 .earth-album img {
   aspect-ratio: 4/3;
   object-fit: cover;
-}
-.earth-album details {
-  grid-column: 1/-1;
-  overflow-wrap: anywhere;
-}
-.earth-album summary {
-  cursor: pointer;
-  padding: 12px 0;
-  color: var(--green);
-}
-.earth-album a {
-  color: var(--green);
-  text-decoration: underline;
 }
 .earth-links button,
 .earth-key span {

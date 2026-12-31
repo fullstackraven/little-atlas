@@ -412,7 +412,7 @@ export const plateReadings = plates.map((p) => {
   }
 })
 export const volcanoOverview =
-  'Look inside a layered mountain called a stratovolcano. Tap a part to explore. This model is simplified and not to scale.'
+  'Look inside a layered mountain called a stratovolcano. Tap a part to explore.'
 export const eruptionText =
   'Watch magma rise. Gas and ash escape. Lava runs downhill. This is one way a volcano can erupt.'
 export const readings = {

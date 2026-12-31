@@ -38,7 +38,7 @@ Contains information from [Peter Bird’s PB2002](https://doi.org/10.1029/2001GC
 
 ## Photography
 
-[Photography registry](../src/atlas/photos.json) and About → Educational sources → Photography credits list each source file, location, title, author and applicable license. The original 50 photographs come from individual Wikimedia Commons file pages. The registry chooses one offered license for multi-licensed works. Keep these notices and links with redistributions. Each resized WebP and its display crop retain the indicated license, including ShareAlike where applicable. CC0 and public-domain images remain available on those terms. The public-domain files include Gorgo’s released Moraine Lake photograph and US government imagery from NASA, NPS, EPA and NOAA. No endorsement is implied.
+[Photography registry](../src/atlas/photos.json) and About → Photography & Illustrations list each source file, location, title, author and applicable license. The original 50 photographs come from individual Wikimedia Commons file pages. The registry chooses one offered license for multi-licensed works. Keep these notices and links with redistributions. Each resized WebP and its display crop retain the indicated license, including ShareAlike where applicable. CC0 and public-domain images remain available on those terms. The public-domain files include Gorgo’s released Moraine Lake photograph and US government imagery from NASA, NPS, EPA and NOAA. No endorsement is implied.
 
 The 114 field photographs include 39 for cities and McMurdo Station. The field images were auto-oriented, stripped of embedded metadata, resized within 1100 × 1550 pixels without enlargement, and encoded as WebP at quality 82. Keep credits, original file links and license notices with each adaptation. The first ten hexadecimal digits of each WebP’s SHA-256 identify its version.
 
@@ -63,4 +63,4 @@ Two photographs from NASA’s Image and Video Library are distributed locally fo
 - `earth-limb.jpg` — [ISS022-E-062672](https://images.nasa.gov/details/iss022e062672), NASA / Expedition 22 crew. Space shuttle Endeavour against Earth’s atmospheric layers.
 - `blue-marble.jpg` — [AS17-148-22727](https://images.nasa.gov/details/as17-148-22727), NASA / Apollo 17 crew, 1972.
 
-The landscape galleries reuse Discover photographs with their individual authors, source links and licenses in the lesson credits and `src/atlas/photos.json`.
+The landscape galleries reuse Discover photographs with their individual authors, source links and licenses in About → Photography & Illustrations and `src/atlas/photos.json`.
