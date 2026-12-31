@@ -94,7 +94,26 @@ const orbitLines = new Float32Array(
       ).flat(),
     ),
 )
-function Body({ index }: { index: number }) {
+export function OrbitPaths({ count = paths.length - 1 }: { count?: number }) {
+  const positions = useMemo(
+    () => orbitLines.subarray(0, count * 128 * 2 * 3),
+    [count],
+  )
+  return (
+    <lineSegments>
+      <bufferGeometry key={count}>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial
+        transparent
+        opacity={0.32}
+        color="#b5d3ee"
+        depthWrite={false}
+      />
+    </lineSegments>
+  )
+}
+export function Body({ index }: { index: number }) {
   const invalidate = useThree((state) => state.invalidate)
   const shader = useRef<ShaderMaterial>(null)
   const uniforms = useMemo(
@@ -356,20 +375,7 @@ export default function Solar({ earth, state: s }: SceneProps) {
   })
   return (
     <group ref={system}>
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[orbitLines, 3]}
-          />
-        </bufferGeometry>
-        <lineBasicMaterial
-          transparent
-          opacity={0.32}
-          color="#b5d3ee"
-          depthWrite={false}
-        />
-      </lineSegments>
+      <OrbitPaths />
       {radii.map((_, i) => (
         <Body key={i} index={i} />
       ))}

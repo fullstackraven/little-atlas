@@ -2078,6 +2078,79 @@ test('Planetcraft groups a stroke for undo and switches to navigation until both
 })
 
 import { fresh, valid, load, write } from '../src/craft/storage.ts'
+import { orbitMeshes } from '../src/craft/orbitMesh.ts'
+test('orbital relief preserves the saved coastline, snow and one independent mesh per world', () => {
+  const model = orbitMeshes()
+  const w = fresh()
+  w.heights[0] = floor
+  w.heights[1] = peak
+  const before = w.heights.slice()
+  const mesh = model.land(w)
+  const position = mesh.attributes.position
+  assert.equal(position.count, 1026)
+  assert.equal(mesh.index.count, 2048 * 3)
+  const v = (i) => new Vector3().fromBufferAttribute(position, i)
+  const ids = [...Array(position.count).keys()]
+  const north = ids.find((i) => v(i).y > 0.9 && v(i).x === 0 && v(i).z === 0)
+  const south = ids.find((i) => v(i).y < -0.9 && v(i).x === 0 && v(i).z === 0)
+  assert.ok(v(north).y < sea + 1)
+  assert.ok(Math.abs(v(south).length() - (1 + peak)) < 1e-6)
+  assert.equal(mesh.attributes.color.getX(south), 1)
+  for (let i = 0; i < mesh.index.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((n) => v(mesh.index.getX(i + n)))
+    assert.ok(b.sub(a).cross(c.sub(a)).dot(a) > 0)
+  }
+  model.land(fresh())
+  assert.ok(v(north).y < sea + 1)
+  assert.deepEqual(w.heights, before)
+})
+import {
+  MAX_SAVED_PLANETS,
+  checkSave,
+  migrate,
+  SystemFull,
+} from '../src/craft/storage.ts'
+test('legacy Planetcraft migration keeps exact terrain and distinguishes edits from new worlds', () => {
+  const old = {
+    ...fresh(),
+    name: 'Quark',
+    stage: 6,
+    preview: 'data:image/webp;base64,test',
+  }
+  delete old.id
+  old.heights[24] = -0.04
+  const draft = { ...structuredClone(old), stage: 4 }
+  draft.heights[24] = 0.11
+  const migrated = migrate(old, draft)
+  assert.deepEqual(migrated.planets, [{ ...old, id: 'saved', revision: 1 }])
+  assert.deepEqual(migrate(migrated.planets[0], draft), migrated)
+  assert.equal(migrated.draft.id, migrated.planets[0].id)
+  assert.notEqual(migrated.draft.heights[24], migrated.planets[0].heights[24])
+  const next = migrate(old, { ...draft, created: old.created + 100 })
+  assert.notEqual(next.draft.id, next.planets[0].id)
+  assert.equal(next.draft.revision, undefined)
+  assert.throws(() => migrate({ ...old, version: 2 }))
+})
+test('full systems accept edits but reject extra, duplicate, stale and deleted worlds', () => {
+  const order = Array.from({ length: MAX_SAVED_PLANETS }, () => fresh().id)
+  assert.equal(new Set(order).size, MAX_SAVED_PLANETS)
+  const current = { ...fresh(), stage: 6, id: order[1], revision: 3 }
+  const renamed = { ...current, name: 'Another name' }
+  checkSave(order, renamed, current)
+  assert.throws(() => checkSave(order, fresh()), SystemFull)
+  assert.throws(
+    () => checkSave(order, { ...fresh(), id: current.id }, current),
+    /Duplicate/,
+  )
+  assert.throws(
+    () => checkSave(order, { ...current, revision: 2 }, current),
+    /changed/,
+  )
+  order.splice(1, 1)
+  assert.throws(() => checkSave(order, renamed), /changed/)
+  checkSave(order, fresh())
+  assert.equal(order.indexOf(current.id), -1)
+})
 test('Editable world snapshots validate topology and reproduce displaced positions exactly', () => {
   const world = fresh()
   world.colors[0] = '#e772a9'

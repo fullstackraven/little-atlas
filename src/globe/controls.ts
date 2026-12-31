@@ -388,6 +388,21 @@ export function controls(
   )
   return {
     solar,
+    // Re-enter a personal system without playing the educational Earth flight.
+    resumeSolar(
+      trip: Trip,
+      rotation: Quaternion,
+      magnification: number,
+      offset: Vector2,
+    ) {
+      current = trip
+      q.copy(rotation)
+      zoom = target = magnification
+      solar.reset(true)
+      solar.pan(offset.x, offset.y, target)
+      solar.step(1)
+      draw()
+    },
     aim(lat: number, lon: number, z: number) {
       stop()
       cancelTap()

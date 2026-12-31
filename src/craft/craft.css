@@ -644,3 +644,77 @@ body:has(.craft) {
   color: #c5d8e7;
   margin-top: 16px;
 }
+.studio .system-link {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff55;
+  color: #f4d17a;
+}
+.personal .science-tags b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 118px;
+}
+.personal .craft-panel:not(dialog) {
+  padding-bottom: 9px;
+}
+.personal .primary svg {
+  color: #f4d17a;
+}
+dialog.manage-worlds {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(80dvh, 650px);
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+dialog.manage-worlds:not([open]) {
+  display: none;
+}
+.manage-worlds::backdrop {
+  background: #081e36ab;
+}
+.manage-worlds form,
+.world-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.manage-worlds form .primary {
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 0 12px;
+}
+.manage-worlds .planet-name {
+  flex: 1;
+  min-width: 0;
+}
+.manage-worlds .planet-name input {
+  font-size: 16px;
+}
+.world-entry {
+  border-top: 1px solid #17394720;
+  padding-top: 6px;
+}
+.world-entry button:first-child {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.world-entry img,
+.world-entry i {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+}
+.manage-worlds .remove {
+  color: #903d31;
+}

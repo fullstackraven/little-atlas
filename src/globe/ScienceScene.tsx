@@ -29,7 +29,7 @@ export type SceneProps = {
   state: Exhibit
 }
 
-export function tags(s: Exhibit) {
+export function tags(s: Pick<Exhibit, 'labels' | 'mode' | 'selected'>) {
   const nodes = s.labels.current?.children
   const occupied: number[][] = []
   if (nodes) for (const item of nodes) (item as HTMLElement).hidden = true

@@ -42,7 +42,11 @@ The [editor](../src/craft/Planetcraft.tsx) owns a separate Three.js [scene](../s
 
 [Gestures](../src/craft/gestures.ts) map hits into local space and interpolate brush samples along a stroke. Two fingers switch to navigation. Undo covers up to 20 completed strokes. The scene renders on demand, scheduling frames during active animation. [Idle rotation](../src/craft/rotation.ts) turns the completed exterior once every 90 seconds, pauses during interaction and waits three seconds before resuming. Reduced motion disables it.
 
-[IndexedDB storage](../src/craft/storage.ts) keeps a draft and one saved world in `little-atlas-planetcraft`. Version 1 records pair the `octa-6` topology with heights, colors, stage, name and timestamps. The preview is optional. Construction changes and completed strokes checkpoint the draft. Explicit saving replaces the completed world and clears the draft in one transaction. Clearing site data can remove both.
+[IndexedDB storage](../src/craft/storage.ts) keeps up to eight worlds and one active draft in the existing `little-atlas-planetcraft` database. Each world has an independent ID. The system record holds the optional name and an ordered list of IDs, from inner to outer orbit. The first transaction upgrades the original world at its existing `saved` key and associates a legacy draft with that world if their creation timestamps match. A different creation time indicates a new world. The system record marks successful migration. A transaction failure rolls back all three changes.
+
+Draft checkpoints snapshot the mutable heights. Edits carry the saved revision. A completed save checks identity, revision and capacity, writes the world and clears its draft atomically. Removing an ID compacts orbital order without rewriting other terrain. Clearing site data can remove the entire system.
+
+[My solar system](../src/craft/OrbitScene.tsx) uses the educational Solar System’s Sun, paths, orbit math, controls, labels and picking. It draws a lower-detail subset of each saved mesh using the same elevation colors. Opening a world returns to the full-resolution editor. Orbital time, view and cutaway selection are transient.
 
 ## Offline behavior
 

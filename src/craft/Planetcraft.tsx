@@ -10,7 +10,19 @@ import {
   useLayoutEffect,
   useEffect,
 } from 'react'
-import { fresh, load, write, type World } from './storage'
+import {
+  fresh,
+  load,
+  write,
+  beginWorld,
+  discardDraft,
+  MAX_SAVED_PLANETS,
+  SystemFull,
+  type Collection,
+  type World,
+} from './storage'
+import { System } from './System'
+import { Quaternion, Vector2, Vector3 } from 'three'
 import type { Tool } from './gestures'
 import {
   Mountain,
@@ -71,26 +83,58 @@ export default function Planetcraft({
 }) {
   // The checkbox changes the next visit, never the open page.
   const [welcome, showWelcome] = useState(!hideWelcome)
-  const [initial, ready] = useState<Awaited<ReturnType<typeof load>>>()
+  const [data, change] = useState<Collection>()
+  const [active, open] = useState<World>()
+  const [from, origin] = useState<string>()
+  const [manageInitially, manage] = useState(false)
   const [error, warn] = useState('')
+  const [memory] = useState(() => ({
+    rotation: new Quaternion().setFromAxisAngle(
+      new Vector3(1, 0, 0),
+      Math.PI / 3,
+    ),
+    zoom: 1,
+    time: 0,
+    count: 0,
+    offset: new Vector2(),
+  }))
+  function enter(collection: Collection) {
+    const { planets, draft } = collection
+    warn('')
+    change(collection)
+    if (draft || planets.length) showWelcome(false)
+    if (draft && !draft.revision && planets.length >= MAX_SAVED_PLANETS)
+      open(undefined)
+    else
+      open(draft ?? (planets.length > 1 ? undefined : (planets[0] ?? fresh())))
+  }
   useEffect(() => {
     load()
-      .then((data) => {
-        ready(data)
-        if (data.damaged) warn('Some planet data could not be read.')
-      })
-      .catch(() => {
-        ready({ world: fresh(), damaged: false, empty: true })
-        warn(storageUnavailable)
-      })
+      .then(enter)
+      .catch(() => warn(storageUnavailable))
   }, [])
-  if (!initial)
+  if (!data)
     return (
       <section className="craft">
         <button onClick={() => history.back()}>Close Planetcraft</button>
+        {error && (
+          <div className="craft-panel">
+            <p role="alert">Your worlds couldn’t be opened.</p>
+            <button
+              className="primary"
+              onClick={() =>
+                load()
+                  .then(enter)
+                  .catch(() => warn(storageUnavailable))
+              }
+            >
+              Try again
+            </button>
+          </div>
+        )}
       </section>
     )
-  if (initial.empty && welcome)
+  if (welcome)
     return (
       <Welcome
         hiddenNextTime={hideWelcome}
@@ -98,8 +142,71 @@ export default function Planetcraft({
         begin={() => showWelcome(false)}
       />
     )
+  function system(id?: string, full = false) {
+    origin(id)
+    manage(full)
+    open(undefined)
+  }
+  function visit(w: World) {
+    warn('')
+    open(w)
+  }
+  async function start() {
+    try {
+      const next = await beginWorld()
+      enter(next)
+      if (!next.draft) system(undefined, true)
+    } catch {
+      warn('Couldn’t start a new world. Please try again.')
+    }
+  }
+  if (!active)
+    return (
+      <System
+        {...{
+          data,
+          memory,
+          reduced,
+          from,
+          start,
+          change,
+          error,
+          manageInitially,
+        }}
+        visit={(w) => {
+          if (!data.draft) visit(w)
+        }}
+      />
+    )
+  async function makeRoom() {
+    const next = await load()
+    change(next)
+    system(undefined, true)
+  }
+  function saved(w: World) {
+    if (!data) return
+    const planets = data.planets.some((p) => p.id === w.id)
+      ? data.planets.map((p) => (p.id === w.id ? w : p))
+      : [...data.planets, w]
+    change({ ...data, planets, draft: undefined })
+    open(w)
+  }
+  function discarded(next: Collection, id: string) {
+    change(next)
+    const previous = next.planets.find((w) => w.id === id)
+    if (previous) visit(previous)
+    else enter(next)
+  }
   return (
-    <Editor reduced={reduced} initial={initial} error={error} warn={warn} />
+    <Editor
+      key={active.id}
+      initial={active}
+      reduced={reduced}
+      error={error}
+      warn={warn}
+      {...{ system, start, saved, discarded, makeRoom }}
+      full={data.planets.length >= MAX_SAVED_PLANETS}
+    />
   )
 }
 function Editor({
@@ -107,14 +214,25 @@ function Editor({
   reduced,
   error,
   warn,
+  system,
+  start,
+  saved,
+  discarded,
+  makeRoom,
+  full,
 }: {
-  initial: Awaited<ReturnType<typeof load>>
+  makeRoom: () => Promise<void>
+  initial: World
   reduced: boolean
   error: string
   warn: Dispatch<SetStateAction<string>>
+  system: (id: string, manage?: boolean) => void
+  start: () => void
+  saved: (w: World) => void
+  discarded: (next: Collection, id: string) => void
+  full: boolean
 }) {
-  const [world, set] = useState(initial.world)
-  const [saved, store] = useState(initial.saved)
+  const [world, set] = useState(() => structuredClone(initial))
   const [busy, wait] = useState(false)
   const [failed, fail] = useState(false)
   const [lost, signal] = useState(false)
@@ -200,15 +318,29 @@ function Editor({
       preview: view.current?.preview(),
     }
     try {
-      await write(complete)
-      store(structuredClone(complete))
-      latest.current = complete
-      set(complete)
+      const record = await write(complete)
+      saved(record)
+      latest.current = {
+        ...complete,
+        revision: record.revision,
+        modified: record.modified,
+      }
+      set(latest.current)
       pending.current = false
       warn('')
       window.dispatchEvent(new Event('planet-saved'))
-    } catch {
+    } catch (error) {
       pending.current = true
+      if (error instanceof SystemFull) {
+        try {
+          await write(latest.current)
+          pending.current = false
+          await makeRoom()
+          return
+        } catch {
+          pending.current = true
+        }
+      }
       warn('Could not save. Check device storage and try again.')
     } finally {
       committing.current = false
@@ -218,8 +350,7 @@ function Editor({
   async function discard() {
     if (
       committing.current ||
-      !saved ||
-      !confirm('Discard this draft and return to ' + saved.name + '?')
+      !confirm('Discard your unfinished changes? Saved worlds will stay safe.')
     )
       return
     committing.current = true
@@ -228,10 +359,16 @@ function Editor({
     pending.current = false
     view.current?.input.stop()
     try {
-      await write()
-      latest.current = structuredClone(saved)
-      set(latest.current)
-      remember(false)
+      const next = await discardDraft(world)
+      discarded(next, world.id)
+      if (world.revision) {
+        const previous = next.planets.find((p) => p.id === world.id)
+        if (previous) {
+          latest.current = structuredClone(previous)
+          set(latest.current)
+          remember(false)
+        }
+      }
       warn('')
     } catch {
       pending.current = true
@@ -240,20 +377,6 @@ function Editor({
       committing.current = false
       wait(false)
     }
-  }
-  function start() {
-    if (
-      !confirm(
-        'Start a new planet? Your current one stays safe until you save.',
-      )
-    )
-      return
-    collapse(false)
-    look(false)
-    remember(false)
-    choose('Raise')
-    pick(3)
-    edit(fresh())
   }
   const [tool, choose] = useState<Tool>('Raise')
   const [size, brush] = useState(0.25)
@@ -367,7 +490,33 @@ function Editor({
             Planetcraft
           </>
         )}
-        {saved && stage < 6 && (
+        {stage === 6 && (
+          <button
+            className="system-link"
+            aria-label="My solar system"
+            onClick={() => system(world.id)}
+          >
+            <svg
+              viewBox="0 0 32 32"
+              width="28"
+              height="28"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <circle cx="16" cy="16" r="4" />
+              <g
+                transform="rotate(-33 16 16)"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <ellipse cx="16" cy="16" rx="15" ry="8" />
+                <circle cx="26" cy="10" r="2.6" fill="currentColor" />
+              </g>
+            </svg>
+          </button>
+        )}
+        {stage < 6 && (
           <button className="discard" disabled={busy} onClick={discard}>
             Discard
           </button>
@@ -432,9 +581,12 @@ function Editor({
                 {inside ? 'Back outside' : 'Look inside'}
               </button>
             </div>
-            <button className="new-world" onClick={start}>
+            <button
+              className="new-world"
+              onClick={full ? () => system(world.id, true) : start}
+            >
               <Sparkles size={18} />
-              Craft a new planet
+              {full ? 'System full · Manage worlds' : 'Craft a new planet'}
             </button>
           </>
         ) : stage === 5 ? (
