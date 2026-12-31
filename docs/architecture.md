@@ -18,7 +18,7 @@ The controls delay a single tap by 350 ms to distinguish double-taps. See [geogr
 
 ## Lessons and discovery
 
-Learn and Settings → Educational overlays launch temporary models. They share the orthographic camera, drag/zoom controls, speech service, card styling and canvas with Inside Our Earth. Switching models retains a single snapshot of the prior Earth view. Return restores that view, including any previous guided trip. Model controls apply only for that visit. The selector is a keyboard-accessible alternative to small touch targets.
+Explore → Educational overlays saves one diagram or model in the existing overlay preference. Turning off Show educational overlays clears this choice. Learn and Discover trips temporarily take priority and return to the previous reading position on exit. Models share the orthographic camera, drag/zoom controls, speech service, card styling and canvas with Inside Our Earth. Switching models retains a single snapshot of the prior Earth view. Return restores that view, including any previous guided trip. Model controls apply only for that visit. The selector is a keyboard-accessible alternative to small touch targets.
 
 Moving a model tucks its card away. The header chevron does the same. Use the floating information button to reopen it without changing the view, interrupting a reading or losing your place. Selecting a feature or resetting the model also brings its card back.
 

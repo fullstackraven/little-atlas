@@ -1,4 +1,4 @@
-import { overlayIds, type Overlay } from './globe/overlays.ts'
+import { toolIds, type Tool } from './globe/overlays.ts'
 import { styleFor, type StyleId } from './globe/styles.ts'
 import type { Units } from './units'
 export type Mode = 'always' | 'tap' | 'off'
@@ -6,7 +6,8 @@ export const defaults = {
   hideCraftWelcome: false,
   discoverRows: 1 as 1 | 2,
   units: 'us' as Units,
-  overlay: 'none' as Overlay,
+  overlay: 'none' as Tool,
+  showOverlays: true,
   mode: 'tap' as Mode,
   narration: true,
   speed: 'normal' as 'slow' | 'normal' | 'fast',
@@ -33,7 +34,8 @@ export function read(): Preferences {
       prefs.speed = data.speed
     if (data?.discoverRows === 2) prefs.discoverRows = 2
     if (data?.units === 'metric') prefs.units = 'metric'
-    if (overlayIds.includes(data?.overlay)) prefs.overlay = data.overlay
+    if (data?.showOverlays === false) prefs.showOverlays = false
+    else if (toolIds.includes(data?.overlay)) prefs.overlay = data.overlay
     prefs.style =
       data?.style === undefined && data?.terrain === true
         ? 'physical'
