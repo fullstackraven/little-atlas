@@ -26,10 +26,8 @@ const options = {
 const notes = {
   volcano: volcanoOverview,
   plates: 'Tap a plate. Arrows compare neighbors at one spot.',
-  field:
-    'Invisible field and wind. The tail points away from the Sun. Not to scale.',
-  solar:
-    'Sizes, distances and speeds are not to scale. Positions are examples.',
+  field: 'Invisible field and wind. The tail points away from the Sun.',
+  solar: 'Positions are examples.',
 }
 type Hit = (x: number, y: number, p?: Vector3) => number | undefined
 export function useExhibit(

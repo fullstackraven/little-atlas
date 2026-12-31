@@ -10,8 +10,7 @@ export const inside: Trip = {
   style: 'basic',
   overlay: 'none',
 }
-export const modelNote =
-  'The crust is drawn thicker so you can see it. The colors are clues, not a view from a camera.'
+export const modelNote = 'The colors are clues, not a view from a camera.'
 type Layer = Pick<Entry, 'name' | 'intro' | 'facts' | 'sources'> & {
   size: string
   heat: string

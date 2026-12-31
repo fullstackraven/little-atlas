@@ -174,8 +174,9 @@ function Earth({
       size.height,
       parseFloat(style.getPropertyValue('--top')) || 0,
       parseFloat(style.getPropertyValue('--safe')) || 0,
+      !!year,
     )
-  }, [size])
+  }, [size, year])
   useLayoutEffect(() => {
     const scene = host.current?.parentElement
     if (!scene || !trip?.compass) return
@@ -375,18 +376,6 @@ function Earth({
       invalidate()
     }
     const layout = { ...framing, y: framing.y + lift.current }
-    if (year && !(size.height <= 540 && size.width > size.height)) {
-      // Reserve the timeline's extra height without sizing the canvas to it.
-      const extra = Math.max(0, Math.min(size.height * 0.42, 340) - 145)
-      layout.r = Math.max(
-        82,
-        Math.min(
-          layout.r,
-          size.height / 2 - 94 - Math.min(size.height * 0.42, 340) / 2,
-        ),
-      )
-      layout.y += extra / 2
-    }
     const radius = layout.r * zoom * (trip?.mode === 'field' ? 0.29 : 1)
     mesh.position.set(
       layout.x - (trip?.mode === 'field' ? layout.r * 0.19 : 0),
@@ -1041,12 +1030,7 @@ function View({
         />
       )}
       {active && year && (
-        <YearPanel
-          clock={year}
-          reduced={!!prefs.reduced}
-          exit={exit}
-          card={modelCard}
-        />
+        <YearPanel clock={year} exit={exit} card={modelCard} />
       )}
       {active && exhibit.mode && (
         <ExhibitPanel state={exhibit} discover={discover} />

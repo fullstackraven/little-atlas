@@ -33,18 +33,6 @@ function Album({ places }: { places: (keyof typeof photos)[] }) {
           </figure>
         )
       })}
-      <details>
-        <summary>Photo credits</summary>
-        {places.map((k) => {
-          const p = photos[k][0]
-          return (
-            <p key={k}>
-              <a href={p.source}>{p.title}</a> · {p.credit} ·{' '}
-              <a href={p.licenseUrl}>{p.license}</a>
-            </p>
-          )
-        })}
-      </details>
     </div>
   )
 }
@@ -126,7 +114,7 @@ function Diagram({ id }: { id: string }) {
               </g>
             ))}
           </svg>
-          <figcaption>From Mercury to Neptune · Not to scale</figcaption>
+          <figcaption>From Mercury to Neptune</figcaption>
         </figure>
       )
     case 'size':
@@ -183,9 +171,7 @@ function Diagram({ id }: { id: string }) {
             alt="A tiny shuttle silhouette against the glowing layers of Earth’s atmosphere."
             src={base + 'earth-limb.jpg'}
           />
-          <figcaption>
-            Endeavour above Earth’s horizon · NASA, Expedition 22
-          </figcaption>
+          <figcaption>Endeavour above Earth’s horizon</figcaption>
         </figure>
       )
     case 'movement':
@@ -214,9 +200,7 @@ function Diagram({ id }: { id: string }) {
             <circle cx="257" cy="67" r="5" fill="#bcbcb8" />
             <circle cx="269" cy="78" r="3" fill="#bcbcb8" />
           </svg>
-          <figcaption>
-            About one quarter as wide as Earth · Distance not to scale
-          </figcaption>
+          <figcaption>About one quarter as wide as Earth.</figcaption>
         </figure>
       )
     case 'layers':
@@ -235,7 +219,6 @@ function Diagram({ id }: { id: string }) {
               </span>
             ))}
           </div>
-          <small>The crust is drawn thicker so you can see it.</small>
         </>
       )
     case 'change':
@@ -280,7 +263,7 @@ function Diagram({ id }: { id: string }) {
             alt="The blue Earth in space with Africa, Antarctica and swirling clouds."
             src={base + 'blue-marble.jpg'}
           />
-          <figcaption>The Blue Marble · NASA, Apollo 17 crew, 1972</figcaption>
+          <figcaption>The Blue Marble, 1972</figcaption>
         </figure>
       )
   }

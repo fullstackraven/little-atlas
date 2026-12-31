@@ -234,7 +234,7 @@ export function Discover(props: Props) {
         </p>
         {profile && (
           <details className="references">
-            <summary>Sources and photo credits</summary>
+            <summary>Sources</summary>
             {profile.references.map((r) => (
               <div key={r.url}>
                 <a href={r.url} target="_blank" rel="noreferrer">
@@ -243,20 +243,7 @@ export function Discover(props: Props) {
                 {r.claims}
               </div>
             ))}
-            <small>
-              Years indicate the data edition or reference year. Photos resized
-              to WebP under their original licenses.
-            </small>
-            {place.gallery.map((p) => (
-              <div key={p.file}>
-                <a href={p.source} target="_blank" rel="noreferrer">
-                  {p.title} · {p.credit}
-                </a>
-                <a href={p.licenseUrl} target="_blank" rel="noreferrer">
-                  {p.license}
-                </a>
-              </div>
-            ))}
+            <small>Years indicate the data edition or reference year.</small>
           </details>
         )}
       </div>

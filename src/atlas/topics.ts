@@ -27,6 +27,7 @@ export type Trip = Target & {
 export type Section = {
   title: string
   text: string
+  spokenText?: string
   trip?: Trip
   entry?: Entry
 }
@@ -66,6 +67,7 @@ const feature = (entry: Entry): Section => ({
   trip: world.includes(entry) ? featureTrip(entry) : entry,
 })
 const example = (code: string) => feature(countries.find((e) => e.id === code)!)
+const layerPrompt = 'Turn Earth and tap the cut faces to meet each layer. '
 const home: Trip = { lat: 12, lon: -13, zoom: 1, style: 'basic' }
 const terrain: Trip = { ...guideHome, context: 'land', style: 'physical' }
 export const compassOverview =
@@ -101,8 +103,11 @@ export const topics: Topic[] = [
       },
       {
         title: 'Try the model',
-        text:
-          'Turn Earth and tap the cut faces to meet each layer. ' + modelNote,
+        text: layerPrompt + modelNote,
+        spokenText:
+          layerPrompt +
+          'The crust is drawn thicker so you can see it. ' +
+          modelNote,
       },
     ],
   },
@@ -226,7 +231,7 @@ export const topics: Topic[] = [
     title: 'Earth in Motion',
     summary: 'One spin makes a day. One trip makes a year.',
     intro:
-      'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins as it follows the path. The drawing shows the motion, with the sizes and distances changed to fit.',
+      'Earth makes two journeys at once. Think of a spinning top moving around a big circle. It spins as it follows the path.',
     trip: { ...guideHome, year: true, lat: 0, lon: 0 },
     sections: [
       idea('Earth’s rotation'),
