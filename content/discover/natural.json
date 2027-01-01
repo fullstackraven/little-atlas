@@ -1,0 +1,2001 @@
+[
+  {
+    "id": "everest",
+    "name": "Mount Everest",
+    "category": "Mountains",
+    "region": "Himalayas · Asia",
+    "lat": 27.988,
+    "lon": 86.925,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "The highest mountain above sea level rises where Nepal meets China. Its summit is about [[m:8849]] above the sea.",
+    "facts": [
+      "The rocks near the top include limestone that formed in an ancient sea.",
+      "Air is so thin near the summit that each breath gives you much less oxygen."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mount-Everest"
+    ]
+  },
+  {
+    "id": "rockies",
+    "name": "Rocky Mountains",
+    "category": "Mountains",
+    "region": "North America",
+    "lat": 51.42,
+    "lon": -116.18,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Follow this chain of peaks from Canada into the western United States.",
+    "facts": [
+      "Snow melts in spring and feeds rivers far away.",
+      "Along the Continental Divide, rain falling on opposite slopes can travel toward different oceans."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Rocky-Mountains"
+    ]
+  },
+  {
+    "id": "andes",
+    "name": "Andes Mountains",
+    "category": "Mountains",
+    "region": "South America",
+    "lat": -15.8,
+    "lon": -71.3,
+    "zoom": 2,
+    "style": "physical",
+    "intro": "The Andes trace the western edge of South America like a long, wrinkled ribbon.",
+    "facts": [
+      "The chain crosses seven countries.",
+      "Between mountain ridges lies a wide high plain called the Altiplano."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Andes-Mountains"
+    ]
+  },
+  {
+    "id": "alps",
+    "name": "Alps",
+    "category": "Mountains",
+    "region": "Europe",
+    "lat": 46.55,
+    "lon": 9.85,
+    "zoom": 10,
+    "style": "physical",
+    "intro": "The Alps curve across Europe. Deep valleys separate high snowy peaks.",
+    "facts": [
+      "Glaciers carved many of the valleys.",
+      "Water from the Alps feeds the Rhine and the Rhône. These rivers reach different seas."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Alps"
+    ]
+  },
+  {
+    "id": "nile",
+    "name": "Nile River",
+    "category": "Rivers",
+    "region": "Northeast Africa",
+    "lat": 27,
+    "lon": 31.4,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Look for a green ribbon winding north through the dry land of Egypt.",
+    "facts": [
+      "Two major branches, the White Nile and Blue Nile, meet in Sudan.",
+      "Near the Mediterranean Sea, the river spreads out into a fan of rich land called a delta."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Nile-River"
+    ]
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon River",
+    "category": "Rivers",
+    "region": "South America",
+    "lat": -3.13,
+    "lon": -59.9,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Water from the Andes travels east through a great forest to the Atlantic.",
+    "facts": [
+      "More water flows from this river into the sea than from any other river.",
+      "Near Manaus, dark river water and muddy brown water flow side by side before mixing."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Amazon-River"
+    ]
+  },
+  {
+    "id": "mississippi",
+    "name": "Mississippi River",
+    "category": "Rivers",
+    "region": "United States",
+    "lat": 35.14,
+    "lon": -90.07,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "The Mississippi winds from a lake in Minnesota to the Gulf Coast.",
+    "facts": [
+      "The Missouri and Ohio rivers join it along the way.",
+      "Sometimes a bend gets cut off. The old curve can become a crescent-shaped lake."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mississippi-River"
+    ]
+  },
+  {
+    "id": "yangtze",
+    "name": "Yangtze River",
+    "category": "Rivers",
+    "region": "China · Asia",
+    "lat": 30.58,
+    "lon": 114.29,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Asia’s longest river flows from high land in the west of China toward the east coast.",
+    "facts": [
+      "Its Chinese name, Chang Jiang, means Long River.",
+      "It passes through narrow, steep valleys called the Three Gorges."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Yangtze-River"
+    ]
+  },
+  {
+    "id": "great-lakes",
+    "name": "Great Lakes",
+    "category": "Lakes",
+    "region": "Canada and United States",
+    "lat": 45,
+    "lon": -84.5,
+    "zoom": 8,
+    "style": "basic",
+    "intro": "Five enormous freshwater lakes fit together like steps in a staircase.",
+    "facts": [
+      "Their names are Superior, Michigan, Huron, Erie and Ontario.",
+      "Water drops over Niagara Falls between Lake Erie and Lake Ontario."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Great-Lakes"
+    ]
+  },
+  {
+    "id": "victoria",
+    "name": "Lake Victoria",
+    "category": "Lakes",
+    "region": "East Africa",
+    "lat": -1,
+    "lon": 33,
+    "zoom": 10,
+    "style": "basic",
+    "intro": "Africa’s largest lake by area sits close to the Equator.",
+    "facts": [
+      "Its shores belong to Tanzania, Uganda and Kenya.",
+      "Water leaves its northern shore and begins a long journey down the Nile system."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Victoria"
+    ]
+  },
+  {
+    "id": "baikal",
+    "name": "Lake Baikal",
+    "category": "Lakes",
+    "region": "Siberia · Russia",
+    "lat": 53.5,
+    "lon": 108,
+    "zoom": 10,
+    "style": "basic",
+    "intro": "A long split in Earth’s crust holds the deepest lake in the world.",
+    "facts": [
+      "Its deepest water is more than [[m:1000~100]] below the surface.",
+      "A freshwater seal called the nerpa lives here."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Baikal"
+    ]
+  },
+  {
+    "id": "sahara",
+    "name": "Sahara Desert",
+    "category": "Deserts",
+    "region": "North Africa",
+    "lat": 23,
+    "lon": 12,
+    "zoom": 3,
+    "style": "physical",
+    "intro": "Earth’s largest hot desert stretches across northern Africa.",
+    "facts": [
+      "Much of the surface is rock or gravel. Sand dunes cover only part of it.",
+      "Where water reaches the surface, a green patch called an oasis can grow."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Sahara-desert-Africa"
+    ]
+  },
+  {
+    "id": "gobi",
+    "name": "Gobi Desert",
+    "category": "Deserts",
+    "region": "Mongolia and China",
+    "lat": 43,
+    "lon": 105,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Gobi is a cold desert of windy plains and bare rock.",
+    "facts": [
+      "Snow can fall here in winter.",
+      "Scientists have found dinosaur eggs in the desert rocks."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Gobi"
+    ]
+  },
+  {
+    "id": "atacama",
+    "name": "Atacama Desert",
+    "category": "Deserts",
+    "region": "Chile · South America",
+    "lat": -23.4,
+    "lon": -69,
+    "zoom": 7,
+    "style": "physical",
+    "intro": "Between the Pacific and the Andes lies one of the driest places on Earth.",
+    "facts": [
+      "Coastal fog brings tiny drops of water to some plants.",
+      "Clear, dry skies help astronomers see distant stars."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Atacama-Desert"
+    ]
+  },
+  {
+    "id": "canyon",
+    "name": "Grand Canyon",
+    "category": "Natural wonders",
+    "region": "Arizona · United States",
+    "lat": 36.1,
+    "lon": -112.1,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "The Colorado River has cut a deep path through a high plateau.",
+    "facts": [
+      "The stripes in the walls are layers of rock from different times.",
+      "Some rocks near the bottom formed long before dinosaurs lived."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Grand-Canyon"
+    ]
+  },
+  {
+    "id": "reef",
+    "name": "Great Barrier Reef",
+    "category": "Natural wonders",
+    "region": "Coral Sea · Australia",
+    "lat": -18.3,
+    "lon": 147.6,
+    "zoom": 6,
+    "style": "basic",
+    "intro": "Thousands of reefs form a long chain in shallow water off Australia.",
+    "facts": [
+      "Tiny animals called coral polyps build hard skeletons that become part of the reef.",
+      "Sea turtles visit these waters and nest on nearby islands."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Great-Barrier-Reef"
+    ]
+  },
+  {
+    "id": "falls",
+    "name": "Victoria Falls",
+    "category": "Natural wonders",
+    "region": "Zambia and Zimbabwe",
+    "lat": -17.925,
+    "lon": 25.856,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "The Zambezi River plunges into a deep, narrow crack in the rock.",
+    "facts": [
+      "The falling water sends up a cloud of spray that can be seen far away.",
+      "One local name, Mosi-oa-Tunya, means the smoke that thunders."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/509/"
+    ]
+  },
+  {
+    "id": "iceland",
+    "name": "Iceland’s volcanic landscapes",
+    "category": "Natural wonders",
+    "region": "North Atlantic",
+    "lat": 64.64,
+    "lon": -17.53,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "Iceland sits on a ridge where two great pieces of Earth’s crust move apart.",
+    "facts": [
+      "Some volcanoes lie under glaciers.",
+      "Heat from underground warms water that people use to heat homes."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Iceland"
+    ]
+  },
+  {
+    "id": "antarctica",
+    "category": "Remote places",
+    "region": "Southern polar region"
+  },
+  {
+    "id": "greenland",
+    "name": "Greenland",
+    "category": "Remote places",
+    "region": "North America",
+    "lat": 72,
+    "lon": -42,
+    "zoom": 3,
+    "style": "physical",
+    "intro": "Greenland is the largest island in the world. Most of it lies under a giant sheet of ice.",
+    "facts": [
+      "Glaciers flow toward the sea and can break into icebergs.",
+      "Towns cluster along the coast where land is free of ice."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Greenland"
+    ]
+  },
+  {
+    "id": "galapagos",
+    "name": "Galápagos Islands",
+    "category": "Remote places",
+    "region": "Ecuador · Pacific Ocean",
+    "lat": -0.6,
+    "lon": -90.7,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "Volcanoes built these islands far from the coast of South America.",
+    "facts": [
+      "The Equator crosses the island group.",
+      "Marine iguanas swim in the sea and feed on algae."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Galapagos-Islands"
+    ]
+  },
+  {
+    "id": "trench",
+    "name": "Mariana Trench",
+    "category": "Remote places",
+    "region": "Western Pacific",
+    "lat": 11.35,
+    "lon": 142.2,
+    "zoom": 6,
+    "style": "basic",
+    "intro": "Far below these waves is a long, narrow valley in the ocean floor. The globe shows the water above it.",
+    "facts": [
+      "Its deepest known part is called Challenger Deep.",
+      "It is nearly [[m:11000~1000]] deep. Mount Everest would fit inside with water above the summit."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mariana-Trench"
+    ]
+  },
+  {
+    "id": "amazon-forest",
+    "name": "Amazon Rainforest",
+    "category": "Forests",
+    "region": "South America",
+    "lat": -4,
+    "lon": -63,
+    "zoom": 4,
+    "style": "basic",
+    "intro": "A huge tropical forest surrounds the Amazon River and its branches.",
+    "facts": [
+      "The tops of trees form a leafy roof called the canopy.",
+      "In the wet season, fish can swim among trees in flooded parts of the forest."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Amazon-Rainforest"
+    ]
+  },
+  {
+    "id": "congo",
+    "name": "Congo Rainforest",
+    "category": "Forests",
+    "region": "Central Africa",
+    "lat": 0,
+    "lon": 22,
+    "zoom": 5,
+    "style": "basic",
+    "intro": "Dense tropical forest grows on both sides of the Equator in the Congo Basin.",
+    "facts": [
+      "The Congo River crosses the Equator twice.",
+      "Forest elephants help new trees grow by spreading seeds from the fruit they eat."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Congo-Basin"
+    ]
+  },
+  {
+    "id": "kilimanjaro",
+    "name": "Mount Kilimanjaro",
+    "category": "Mountains",
+    "region": "Tanzania, Africa",
+    "lat": -3.07583,
+    "lon": 37.35333,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Snow and ice near the Equator? Kilimanjaro reaches air cold enough for glaciers.",
+    "facts": [
+      "Three volcanic cones grew together to form this mountain.",
+      "The middle cone, Kibo, carries the highest summit."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/403/",
+      "https://www.britannica.com/place/Kilimanjaro",
+      "https://en.wikipedia.org/wiki/Mount_Kilimanjaro"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "fuji",
+    "name": "Mount Fuji",
+    "category": "Mountains",
+    "region": "Japan, Asia",
+    "lat": 35.36083,
+    "lon": 138.7275,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Mount Fuji’s long slopes curve up to a crater.",
+    "facts": [
+      "Eruptions piled lava and broken rock into a cone.",
+      "A younger volcano grew over the remains of older ones here."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/1418/",
+      "https://www.britannica.com/place/Mount-Fuji",
+      "https://en.wikipedia.org/wiki/Mount_Fuji"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "denali",
+    "name": "Denali",
+    "category": "Mountains",
+    "region": "Alaska, North America",
+    "lat": 63.06917,
+    "lon": -151.00639,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Denali rises higher above sea level than any other summit in North America.",
+    "facts": [
+      "This giant belongs to the Alaska Range.",
+      "Climbers often start their journey on the Kahiltna Glacier, a slow river of ice."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Denali",
+      "https://www.nps.gov/dena/learn/nature/index.htm",
+      "https://en.wikipedia.org/wiki/Denali"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "appalachians",
+    "name": "Appalachian Mountains",
+    "category": "Mountains",
+    "region": "Eastern North America",
+    "lat": 35.764839,
+    "lon": -82.2651221,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Look for long, rounded ridges along eastern North America.",
+    "facts": [
+      "Long ago, colliding pieces of Earth’s crust folded rock into mountains.",
+      "Water and weather have worn the mountains down and carved valleys between them."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Appalachian-Mountains",
+      "https://www.nps.gov/grsm/learn/nature/geology.htm",
+      "https://en.wikipedia.org/wiki/Appalachian_Mountains",
+      "https://en.wikipedia.org/wiki/Mount_Mitchell"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "atlas",
+    "name": "Atlas Mountains",
+    "category": "Mountains",
+    "region": "Northwestern Africa",
+    "lat": 31.05963,
+    "lon": -7.91513,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Atlas Mountains stretch between the Mediterranean coast and the Sahara.",
+    "facts": [
+      "Some northern slopes catch enough rain for thick forests.",
+      "Farther south, the mountains meet a much drier desert landscape."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Atlas-Mountains",
+      "https://en.wikipedia.org/wiki/Atlas_Mountains"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "urals",
+    "name": "Ural Mountains",
+    "category": "Mountains",
+    "region": "Russia",
+    "lat": 60,
+    "lon": 59,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "The Urals run north to south like a long seam across a map.",
+    "facts": [
+      "Mapmakers often use this range as part of the dividing line between Europe and Asia.",
+      "Rivers start on both sides and carry water away in different directions."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Ural-Mountains",
+      "https://en.wikipedia.org/wiki/Ural_Mountains"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "carpathians",
+    "name": "Carpathian Mountains",
+    "category": "Mountains",
+    "region": "Central and Eastern Europe",
+    "lat": 47,
+    "lon": 25.5,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "This mountain chain bends in a great arc across Europe.",
+    "facts": [
+      "Beech and spruce forests shelter bears and lynx.",
+      "High on the slopes, trees give way to open mountain meadows."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Carpathian-Mountains",
+      "https://en.wikipedia.org/wiki/Carpathian_Mountains"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "aoraki",
+    "name": "Aoraki / Mount Cook",
+    "category": "Mountains",
+    "region": "New Zealand, Oceania",
+    "lat": -43.595,
+    "lon": 170.14194,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "New Zealand’s highest peak rises in the Southern Alps on South Island.",
+    "facts": [
+      "Hooker Glacier flows along one side and Tasman Glacier along the other.",
+      "As glaciers move, they carry broken rock and scrape the valleys beneath them."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mount-Cook",
+      "https://www.usgs.gov/special-topics/water-science-school/science/glaciers-and-icecaps",
+      "https://en.wikipedia.org/wiki/Aoraki_/_Mount_Cook"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "vinson",
+    "name": "Vinson Massif",
+    "category": "Mountains",
+    "region": "Antarctica",
+    "lat": -78.5256,
+    "lon": -85.6172,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "A massif is a group of mountains joined together. This one rises above Antarctic ice.",
+    "facts": [
+      "Mount Vinson, part of the group, is Antarctica’s highest summit.",
+      "The massif belongs to a longer chain called the Ellsworth Mountains."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Vinson-Massif",
+      "https://www.britannica.com/place/Ellsworth-Mountains",
+      "https://en.wikipedia.org/wiki/Vinson_Massif"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "table-mountain",
+    "name": "Table Mountain",
+    "category": "Mountains",
+    "region": "South Africa",
+    "lat": -33.96218,
+    "lon": 18.409883,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "A mountain with a tabletop towers over Cape Town.",
+    "facts": [
+      "Wind and water wore away rock, leaving nearly level beds of tough sandstone on top.",
+      "Cloud sometimes spills over the edge like a tablecloth."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Table-Mountain-South-Africa",
+      "https://en.wikipedia.org/wiki/Table_Mountain"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "zhangjiajie",
+    "name": "Zhangjiajie Mountains",
+    "category": "Mountains",
+    "region": "Hunan, China",
+    "lat": 29.3499204,
+    "lon": 110.435151,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Tall sandstone pillars stand like a stone forest here.",
+    "facts": [
+      "Water and weather widened cracks in the rock over a very long time.",
+      "Deep valleys separate the pillars, and trees grow even on their narrow tops."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/640/",
+      "https://en.wikipedia.org/wiki/Zhangjiajie_National_Forest_Park"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "colorado",
+    "name": "Colorado River",
+    "category": "Rivers",
+    "region": "United States and Mexico",
+    "lat": 36.87944,
+    "lon": -111.51389,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Colorado River curls around steep walls of rock at Horseshoe Bend.",
+    "facts": [
+      "Flowing water carries sand that scrapes at the riverbed.",
+      "Over millions of years, the river cut down through layers of rock to carve the Grand Canyon."
+    ],
+    "sources": [
+      "https://www.nps.gov/grca/learn/nature/geologicformations.htm",
+      "https://www.britannica.com/place/Colorado-River-United-States-Mexico",
+      "https://en.wikipedia.org/wiki/Colorado_River",
+      "https://en.wikipedia.org/wiki/Horseshoe_Bend_(Arizona)"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "danube",
+    "name": "Danube River",
+    "category": "Rivers",
+    "region": "Europe",
+    "lat": 47.49889,
+    "lon": 19.04361,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "The Danube connects ten countries as it crosses Europe.",
+    "facts": [
+      "It passes through Budapest, where bridges join the two banks.",
+      "Near the Black Sea it splits into smaller channels that spread across a delta."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Danube-River",
+      "https://en.wikipedia.org/wiki/Danube",
+      "https://en.wikipedia.org/wiki/Széchenyi_Chain_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "ganges",
+    "name": "Ganges River",
+    "category": "Rivers",
+    "region": "India and Bangladesh",
+    "lat": 25.322382,
+    "lon": 83.034582,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Ganges brings water from the Himalayas to a wide, flat plain.",
+    "facts": [
+      "Heavy summer rains can make the river spill over its banks onto the floodplain.",
+      "Farmers use river water to grow crops in the rich soil."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Ganges-River",
+      "https://en.wikipedia.org/wiki/Ganges",
+      "https://en.wikipedia.org/wiki/Malviya_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "mekong",
+    "name": "Mekong River",
+    "category": "Rivers",
+    "region": "Southeast Asia",
+    "lat": 17.87833,
+    "lon": 102.71556,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "The Mekong swells as the rainy season arrives.",
+    "facts": [
+      "Floodwater spreads into nearby forests where fish can find food.",
+      "Fish from the river help feed families in several countries."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mekong-River",
+      "https://en.wikipedia.org/wiki/Mekong",
+      "https://en.wikipedia.org/wiki/First_Thai–Lao_Friendship_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "congo-river",
+    "name": "Congo River",
+    "category": "Rivers",
+    "region": "Central Africa",
+    "lat": -4.28194,
+    "lon": 15.48861,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Rain falling across a huge tropical forest feeds the Congo River.",
+    "facts": [
+      "Smaller rivers called tributaries carry water into the main river.",
+      "The Congo curves across the Equator twice on its way to the Atlantic Ocean."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Congo-River",
+      "https://en.wikipedia.org/wiki/Congo_River",
+      "https://en.wikipedia.org/wiki/Pool_Malebo"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "zambezi",
+    "name": "Zambezi River",
+    "category": "Rivers",
+    "region": "Southern Africa",
+    "lat": -17.92833,
+    "lon": 25.85722,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Zambezi changes from a wide river to a thundering waterfall at Victoria Falls.",
+    "facts": [
+      "The water drops into a narrow gorge, a valley with steep walls.",
+      "Farther downstream the river spreads into channels that reach the Indian Ocean."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Zambezi-River",
+      "https://en.wikipedia.org/wiki/Zambezi",
+      "https://en.wikipedia.org/wiki/Victoria_Falls_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "rhine",
+    "name": "Rhine River",
+    "category": "Rivers",
+    "region": "Europe",
+    "lat": 47.56,
+    "lon": 7.58972,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "The Rhine is a busy water route from the Alps toward the North Sea.",
+    "facts": [
+      "Boats carry heavy loads between ports along the river.",
+      "Canals connect the Rhine to other rivers so boats can travel even farther inland."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Rhine-River",
+      "https://en.wikipedia.org/wiki/Rhine",
+      "https://en.wikipedia.org/wiki/Middle_Bridge,_Basel"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "yellow-river",
+    "name": "Yellow River",
+    "category": "Rivers",
+    "region": "China",
+    "lat": 36.064846,
+    "lon": 103.814518,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "What gives the Yellow River its name? Look at the soil it carries.",
+    "facts": [
+      "The river picks up fine grains from thick layers of dusty soil called loess.",
+      "When the current slows, grains settle and can build up the riverbed."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Huang-He",
+      "https://en.wikipedia.org/wiki/Yellow_River",
+      "https://en.wikipedia.org/wiki/Zhongshan_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "murray",
+    "name": "Murray River",
+    "category": "Rivers",
+    "region": "Australia",
+    "lat": -35.583333,
+    "lon": 138.883333,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "The Murray carries fresh water through some dry parts of Australia.",
+    "facts": [
+      "Farmers guide water onto fields and into vineyards. This is called irrigation.",
+      "The Darling River joins the Murray, adding water from a different part of Australia."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Murray-River",
+      "https://en.wikipedia.org/wiki/Murray_River",
+      "https://en.wikipedia.org/wiki/Murray_Mouth"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "yukon",
+    "name": "Yukon River",
+    "category": "Rivers",
+    "region": "Canada and Alaska",
+    "lat": 65.87472,
+    "lon": -149.710694,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "This northern river crosses from Canada into Alaska and empties into the Bering Sea.",
+    "facts": [
+      "Salmon swim upstream from the sea to lay their eggs.",
+      "Ice covers much of the river in winter and breaks apart in spring."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Yukon-River",
+      "https://en.wikipedia.org/wiki/Yukon_River",
+      "https://en.wikipedia.org/wiki/E._L._Patton_Yukon_River_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "volga",
+    "name": "Volga River",
+    "category": "Rivers",
+    "region": "Russia, Europe",
+    "lat": 51.51444,
+    "lon": 46.07222,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "The Volga winds across Russia on the longest river journey in Europe.",
+    "facts": [
+      "Many smaller streams join it on the way south.",
+      "Its branches fan out into a delta at the Caspian Sea, far from any ocean."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Volga-River",
+      "https://www.britannica.com/place/Europe/Drainage",
+      "https://en.wikipedia.org/wiki/Volga",
+      "https://en.wikipedia.org/wiki/Saratov_Bridge"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "titicaca",
+    "name": "Lake Titicaca",
+    "category": "Lakes",
+    "region": "Peru and Bolivia",
+    "lat": -15.825,
+    "lon": -69.325,
+    "zoom": 9,
+    "style": "basic",
+    "intro": "High in the Andes, Lake Titicaca holds a vast stretch of fresh water.",
+    "facts": [
+      "Tall reeds grow in the shallow water along its edges.",
+      "Uros families weave and layer these reeds to make floating islands."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Titicaca",
+      "https://en.wikipedia.org/wiki/Lake_Titicaca"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "dead-sea",
+    "name": "Dead Sea",
+    "category": "Lakes",
+    "region": "Jordan, Israel and the West Bank",
+    "lat": 31.5,
+    "lon": 35.5,
+    "zoom": 11,
+    "style": "basic",
+    "intro": "The Dead Sea is actually a very salty lake.",
+    "facts": [
+      "Water evaporates, leaving salt behind. The dense, salty water makes floating easy.",
+      "Fish cannot live in this brine, but some tiny living things can."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Dead-Sea",
+      "https://en.wikipedia.org/wiki/Dead_Sea"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "caspian",
+    "name": "Caspian Sea",
+    "category": "Lakes",
+    "region": "Europe and Asia",
+    "lat": 42,
+    "lon": 50.5,
+    "zoom": 5,
+    "style": "basic",
+    "intro": "The Caspian is the world’s largest inland body of water by area.",
+    "facts": [
+      "Rivers flow into it, but no river carries its water out to the ocean.",
+      "The water is less salty near the mouth of the Volga, where fresh water pours in."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Caspian-Sea",
+      "https://www.britannica.com/science/lake",
+      "https://en.wikipedia.org/wiki/Caspian_Sea"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "tanganyika",
+    "name": "Lake Tanganyika",
+    "category": "Lakes",
+    "region": "East Africa",
+    "lat": -6.1,
+    "lon": 29.5,
+    "zoom": 7,
+    "style": "basic",
+    "intro": "Lake Tanganyika fills a long, deep valley between steep slopes.",
+    "facts": [
+      "Earth’s crust stretched and sank here, making a low place called a rift.",
+      "The lake is so deep that its bottom lies below sea level."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Tanganyika",
+      "https://www.britannica.com/place/East-African-Rift-System",
+      "https://en.wikipedia.org/wiki/Lake_Tanganyika"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "malawi",
+    "name": "Lake Malawi / Lake Nyasa",
+    "category": "Lakes",
+    "region": "Southeastern Africa",
+    "lat": -12,
+    "lon": 34.5,
+    "zoom": 8,
+    "style": "basic",
+    "intro": "One lake has two familiar names and hundreds of kinds of fish.",
+    "facts": [
+      "Many of its colorful fish belong to a family called cichlids.",
+      "Some scrape food off rocks. Many kinds live nowhere else on Earth."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/289/",
+      "https://www.britannica.com/place/Lake-Nyasa",
+      "https://en.wikipedia.org/wiki/Lake_Malawi"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "crater-lake",
+    "name": "Crater Lake",
+    "category": "Lakes",
+    "region": "Oregon, United States",
+    "lat": 42.95,
+    "lon": -122.1,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "A deep blue lake fills a giant hollow in a volcano.",
+    "facts": [
+      "After a huge eruption, the top of Mount Mazama collapsed. The hollow is called a caldera.",
+      "Rain and snow fill the lake. No river flows into it."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Crater-Lake-Oregon",
+      "https://en.wikipedia.org/wiki/Crater_Lake"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "hillier",
+    "name": "Lake Hillier",
+    "category": "Lakes",
+    "region": "Western Australia",
+    "lat": -34.09583,
+    "lon": 123.20278,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "Beside the blue ocean, this salty island lake can look pink.",
+    "facts": [
+      "Tiny living things in the salty water make colorful substances.",
+      "The color can fade as rain changes how salty the lake is."
+    ],
+    "sources": [
+      "https://www.abc.net.au/news/2025-02-02/lake-hillier-esperance-pink-colour-diluted-environment-change/104868956",
+      "https://en.wikipedia.org/wiki/Lake_Hillier"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "geneva",
+    "name": "Lake Geneva",
+    "category": "Lakes",
+    "region": "Switzerland and France",
+    "lat": 46.45,
+    "lon": 6.55,
+    "zoom": 11,
+    "style": "basic",
+    "intro": "Lake Geneva curves like a crescent beside the Alps.",
+    "facts": [
+      "Moving glacier ice helped carve the hollow that holds the lake.",
+      "The Rhône River flows into one end and out of the other."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Geneva-lake-Europe",
+      "https://www.britannica.com/place/Rhone-River",
+      "https://en.wikipedia.org/wiki/Lake_Geneva"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "vostok",
+    "name": "Lake Vostok",
+    "category": "Lakes",
+    "region": "Antarctica",
+    "lat": -77.5,
+    "lon": 106,
+    "zoom": 9,
+    "style": "basic",
+    "intro": "You could stand above this freshwater lake and see only ice.",
+    "facts": [
+      "A thick ice sheet hides the lake. Scientists use radar waves to map it.",
+      "The ice acts like a blanket, trapping heat from Earth below."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Vostok",
+      "https://en.wikipedia.org/wiki/Lake_Vostok"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "toba",
+    "name": "Lake Toba",
+    "category": "Lakes",
+    "region": "Sumatra, Indonesia",
+    "lat": 2.68,
+    "lon": 98.88,
+    "zoom": 10,
+    "style": "basic",
+    "intro": "Lake Toba fills a huge volcanic hollow called a caldera.",
+    "facts": [
+      "The ground sank after powerful eruptions emptied space beneath it.",
+      "Part of the floor rose again. Today Samosir Island stands above the water."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Toba",
+      "https://volcano.si.edu/volcano.cfm?vn=261090",
+      "https://en.wikipedia.org/wiki/Lake_Toba"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "eyre",
+    "name": "Kati Thanda–Lake Eyre",
+    "category": "Lakes",
+    "region": "Australia",
+    "lat": -28.667,
+    "lon": 137.333,
+    "zoom": 9,
+    "style": "basic",
+    "intro": "Sometimes this lake looks like a white plain stretching to the horizon.",
+    "facts": [
+      "After heavy rains far away, rivers can bring floodwater into the lake.",
+      "As the water evaporates, a crust of salt is left behind."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Lake-Eyre",
+      "https://en.wikipedia.org/wiki/Lake_Eyre"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "namib",
+    "name": "Namib Desert",
+    "category": "Deserts",
+    "region": "Southwestern Africa",
+    "lat": -24.75194,
+    "lon": 15.27639,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "In the Namib, great dunes meet the Atlantic coast.",
+    "facts": [
+      "Cool fog can drift inland over sand and gravel even when rain is scarce.",
+      "Tiny drops from fog help desert plants and animals get water."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Namib",
+      "https://en.wikipedia.org/wiki/Namib"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "kalahari",
+    "name": "Kalahari Desert",
+    "category": "Deserts",
+    "region": "Southern Africa",
+    "lat": -23,
+    "lon": 22,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "Grass and thorny shrubs grow across much of the sandy Kalahari.",
+    "facts": [
+      "Parts are semi-arid. They get a little more rain than very dry deserts.",
+      "Antelopes such as gemsbok can get water from the plants they eat."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Kalahari-Desert",
+      "https://www.britannica.com/animal/gemsbok",
+      "https://en.wikipedia.org/wiki/Kalahari_Desert"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "arabian",
+    "name": "Arabian Desert",
+    "category": "Deserts",
+    "region": "Arabian Peninsula",
+    "lat": 20,
+    "lon": 50,
+    "zoom": 4,
+    "style": "physical",
+    "intro": "Imagine a sea made of sand. The Empty Quarter is one part of this huge desert.",
+    "facts": [
+      "Strong winds lift grains and drop them into ridges called dunes.",
+      "Between sandy regions there are also gravel plains and rocky hills."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Arabian-Desert",
+      "https://www.britannica.com/place/Rub-al-Khali",
+      "https://en.wikipedia.org/wiki/Arabian_Desert",
+      "https://en.wikipedia.org/wiki/Rub'_al_Khali"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "mojave",
+    "name": "Mojave Desert",
+    "category": "Deserts",
+    "region": "Southwestern United States",
+    "lat": 35,
+    "lon": -116,
+    "zoom": 7,
+    "style": "physical",
+    "intro": "Look for Joshua trees with spiky leaves and arms that bend toward the sky.",
+    "facts": [
+      "These unusual desert plants belong to a group called yuccas.",
+      "Water sometimes collects in low basins and dries up, leaving salt flats."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Mojave-Desert",
+      "https://www.nps.gov/jotr/learn/nature/jtrees.htm",
+      "https://en.wikipedia.org/wiki/Mojave_Desert"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "sonoran",
+    "name": "Sonoran Desert",
+    "category": "Deserts",
+    "region": "United States and Mexico",
+    "lat": 32.25,
+    "lon": -112.917,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "Tall saguaro cacti rise above the Sonoran Desert.",
+    "facts": [
+      "Their pleated stems expand to store water after rain.",
+      "Many other plants grow here too, including small round barrel cacti."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Sonoran-Desert",
+      "https://www.britannica.com/plant/saguaro",
+      "https://en.wikipedia.org/wiki/Sonoran_Desert"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "great-victoria",
+    "name": "Great Victoria Desert",
+    "category": "Deserts",
+    "region": "Australia",
+    "lat": -29.15,
+    "lon": 129.26,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "Sandy hills stretch across this dry part of Australia’s interior.",
+    "facts": [
+      "Clumps of tough spinifex grass help hold the sand in place.",
+      "Salty hollows lie among the dunes."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Great-Victoria-Desert",
+      "https://en.wikipedia.org/wiki/Great_Victoria_Desert"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "antarctic-desert",
+    "name": "Antarctic Desert",
+    "category": "Deserts",
+    "region": "Antarctica",
+    "lat": -77,
+    "lon": 150,
+    "zoom": 3,
+    "style": "physical",
+    "intro": "A desert can be freezing cold. What matters is how little rain or snow falls.",
+    "facts": [
+      "Very little snow falls in the middle of Antarctica each year.",
+      "So little melts that snow can pile up over many years and turn into thick ice."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Antarctica",
+      "https://www.bas.ac.uk/about/antarctica/geography/weather/",
+      "https://www.britannica.com/science/desert",
+      "https://en.wikipedia.org/wiki/Climate_of_Antarctica",
+      "https://en.wikipedia.org/wiki/Antarctic_Plateau"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "wadi-rum",
+    "name": "Wadi Rum",
+    "category": "Deserts",
+    "region": "Jordan",
+    "lat": 29.59306,
+    "lon": 35.42,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "Sandstone towers rise from sandy valleys in this corner of the desert.",
+    "facts": [
+      "Wind and water wear away softer rock, leaving steep walls.",
+      "Sometimes an opening grows right through a wall, making a natural arch."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/1377/",
+      "https://en.wikipedia.org/wiki/Wadi_Rum"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "thar",
+    "name": "Thar Desert",
+    "category": "Deserts",
+    "region": "India and Pakistan",
+    "lat": 27,
+    "lon": 71,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "Sand dunes and farms share this dry landscape.",
+    "facts": [
+      "Rain comes mostly during a short season and can be hard to predict.",
+      "People bring water through canals to grow crops such as wheat."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Thar-Desert",
+      "https://en.wikipedia.org/wiki/Thar_Desert"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "niagara",
+    "name": "Niagara Falls",
+    "category": "Natural wonders",
+    "region": "United States and Canada",
+    "lat": 43.0799,
+    "lon": -79.0747,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "The Niagara River tumbles over a rocky ledge in three waterfalls.",
+    "facts": [
+      "Water wears away softer rock underneath, so pieces of the hard ledge can break off.",
+      "People guide some river water through machines that spin to make electricity."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Niagara-Falls-waterfall-North-America",
+      "https://en.wikipedia.org/wiki/Niagara_Falls"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "iguazu",
+    "name": "Iguazú Falls",
+    "category": "Natural wonders",
+    "region": "Argentina and Brazil",
+    "lat": -25.68667,
+    "lon": -54.44472,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "A whole family of waterfalls spreads across the Iguazú River.",
+    "facts": [
+      "Wooded islands split the rushing water into many separate streams.",
+      "The streams plunge over steps of dark volcanic rock called basalt."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/303/",
+      "https://www.britannica.com/place/Iguacu-Falls",
+      "https://en.wikipedia.org/wiki/Iguazu_Falls"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "angel",
+    "name": "Angel Falls",
+    "category": "Natural wonders",
+    "region": "Venezuela",
+    "lat": 5.9675,
+    "lon": -62.53556,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Water leaps from the edge of a flat-topped mountain in Venezuela.",
+    "facts": [
+      "It falls an unusually long way through the air before hitting rock.",
+      "Some water breaks into mist during the fall."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Angel-Falls",
+      "https://en.wikipedia.org/wiki/Angel_Falls"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "yellowstone",
+    "name": "Yellowstone",
+    "category": "Natural wonders",
+    "region": "United States",
+    "lat": 44.46047,
+    "lon": -110.82814,
+    "zoom": 10,
+    "style": "physical",
+    "intro": "Heat deep underground warms water beneath Yellowstone’s geysers and hot springs.",
+    "facts": [
+      "In a geyser, steam pushes bursts of hot water into the air.",
+      "Old Faithful is a geyser. Its spray is water, even though volcanic heat powers it."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/28/",
+      "https://www.britannica.com/place/Yellowstone-National-Park",
+      "https://en.wikipedia.org/wiki/Yellowstone_National_Park",
+      "https://en.wikipedia.org/wiki/Old_Faithful"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "causeway",
+    "name": "Giant’s Causeway",
+    "category": "Natural wonders",
+    "region": "Northern Ireland",
+    "lat": 55.24083,
+    "lon": -6.51167,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Stone columns fit together like puzzle pieces along this coast.",
+    "facts": [
+      "As hot lava cooled, it shrank and cracked into columns of basalt.",
+      "Count the sides. Many tops have six, but others have more or fewer."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/369/",
+      "https://www.britannica.com/place/Giants-Causeway",
+      "https://www.nps.gov/depo/learn/nature/geology.htm",
+      "https://en.wikipedia.org/wiki/Giant's_Causeway"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "uyuni",
+    "name": "Salar de Uyuni",
+    "category": "Natural wonders",
+    "region": "Bolivia",
+    "lat": -20.133775,
+    "lon": -67.4891333,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "A bright salt flat covers the floor of an ancient lake.",
+    "facts": [
+      "When shallow water spreads over the flat salt, it can reflect the sky like a mirror.",
+      "Under the crust is very salty water called brine."
+    ],
+    "sources": [
+      "https://earthobservatory.nasa.gov/images/144976/lithium-harvesting-at-salar-de-uyuni",
+      "https://en.wikipedia.org/wiki/Salar_de_Uyuni"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "uluru",
+    "name": "Uluru",
+    "category": "Natural wonders",
+    "region": "Australia",
+    "lat": -25.345,
+    "lon": 131.03611,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Uluru is a great sandstone rock and a sacred place for the Aṉangu people.",
+    "facts": [
+      "Aṉangu are the traditional owners and help care for this living cultural landscape.",
+      "Iron in the rock reacts with air and water, coloring the surface rusty red."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/447/",
+      "https://www.britannica.com/place/Uluru-Ayers-Rock",
+      "https://en.wikipedia.org/wiki/Uluru"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "pamukkale",
+    "name": "Pamukkale",
+    "category": "Natural wonders",
+    "region": "Türkiye",
+    "lat": 37.92389,
+    "lon": 29.12333,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Warm spring water spills down a hillside of white steps.",
+    "facts": [
+      "As the water flows, a mineral called calcium carbonate comes out of the water.",
+      "The mineral builds rims around little pools. This new rock is called travertine."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/485/",
+      "https://en.wikipedia.org/wiki/Pamukkale"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "waitomo",
+    "name": "Waitomo Glowworm Caves",
+    "category": "Natural wonders",
+    "region": "New Zealand",
+    "lat": -38.2608,
+    "lon": 175.1036,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "Tiny blue lights shine on the cave ceiling like stars.",
+    "facts": [
+      "These glowworms are young flies. They make their own light, called bioluminescence.",
+      "The light draws small insects toward sticky threads hanging from the ceiling."
+    ],
+    "sources": [
+      "https://www.waitomo.com/glowworms-and-caves/waitomo-glowworm-caves",
+      "https://teara.govt.nz/en/glow-worms",
+      "https://en.wikipedia.org/wiki/Waitomo_Glowworm_Caves"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "ha-long",
+    "name": "Ha Long Bay",
+    "category": "Natural wonders",
+    "region": "Vietnam",
+    "lat": 20.9,
+    "lon": 107.2,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "Steep limestone islands rise from the sea in Ha Long Bay.",
+    "facts": [
+      "Rainwater slowly dissolves limestone, widening cracks into caves.",
+      "Tall towers of rock remain between the flooded valleys. This kind of landscape is called karst."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/672/",
+      "https://www.britannica.com/place/Ha-Long-Bay",
+      "https://en.wikipedia.org/wiki/Hạ_Long_Bay"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "etna",
+    "name": "Mount Etna",
+    "category": "Natural wonders",
+    "region": "Sicily, Italy",
+    "lat": 37.755,
+    "lon": 14.995,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "An active volcano towers over the island of Sicily.",
+    "facts": [
+      "Etna has openings called vents high on the mountain and along its sides.",
+      "Lava cools into rock, changing the shape of the slopes."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/1427/",
+      "https://www.britannica.com/place/Mount-Etna",
+      "https://en.wikipedia.org/wiki/Mount_Etna"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "mammoth",
+    "name": "Mammoth Cave",
+    "category": "Natural wonders",
+    "region": "Kentucky, United States",
+    "lat": 37.18694,
+    "lon": -86.10111,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "A maze of passages winds through limestone beneath the hills.",
+    "facts": [
+      "Water picks up gas from the soil and becomes slightly acidic.",
+      "As it trickles through cracks, it slowly dissolves rock and makes room for underground streams."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/150/",
+      "https://www.britannica.com/place/Mammoth-Cave-National-Park",
+      "https://en.wikipedia.org/wiki/Mammoth_Cave_National_Park"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "rapa-nui",
+    "name": "Rapa Nui / Easter Island",
+    "category": "Remote places",
+    "region": "Southeastern Pacific Ocean",
+    "lat": -27.12,
+    "lon": -109.35,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "This volcanic island is home to the Rapa Nui people and their living Polynesian culture.",
+    "facts": [
+      "Lava from different volcanoes joined to form a roughly triangular island.",
+      "Rapa Nui artists carved large figures called moai, many from hardened volcanic ash."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/715/",
+      "https://www.britannica.com/place/Easter-Island",
+      "https://en.wikipedia.org/wiki/Easter_Island"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "socotra",
+    "name": "Socotra Island",
+    "category": "Remote places",
+    "region": "Yemen, Arabian Sea",
+    "lat": 12.51,
+    "lon": 53.92,
+    "zoom": 10,
+    "style": "physical",
+    "intro": "Some trees on Socotra look like umbrellas turned inside out.",
+    "facts": [
+      "Dragon’s blood trees make a deep red substance called resin.",
+      "Ocean water separates the island from the mainland. Many plants here grow wild nowhere else."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/1263/",
+      "https://www.britannica.com/place/Socotra",
+      "https://en.wikipedia.org/wiki/Socotra"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "svalbard",
+    "name": "Svalbard",
+    "category": "Remote places",
+    "region": "Arctic Ocean",
+    "lat": 78.22,
+    "lon": 15.65,
+    "zoom": 6,
+    "style": "physical",
+    "intro": "On these far northern islands, the Sun can shine at midnight in summer.",
+    "facts": [
+      "During the polar night in winter, the Sun stays below the horizon even at noon.",
+      "Earth’s tilt gives the islands these long seasons of light and darkness."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Svalbard",
+      "https://en.visitsvalbard.com/visitor-information/seasons",
+      "https://en.wikipedia.org/wiki/Svalbard"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "madagascar",
+    "name": "Madagascar",
+    "category": "Remote places",
+    "region": "Western Indian Ocean",
+    "lat": -20,
+    "lon": 47,
+    "zoom": 5,
+    "style": "physical",
+    "intro": "Ocean water has separated Madagascar from other lands for a very long time.",
+    "facts": [
+      "Lemurs developed into many different species here.",
+      "Several kinds of baobab trees with huge trunks grow naturally only on this island."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Madagascar",
+      "https://www.britannica.com/animal/lemur-primate-suborder",
+      "https://en.wikipedia.org/wiki/Madagascar"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "tristan",
+    "name": "Tristan da Cunha",
+    "category": "Remote places",
+    "region": "South Atlantic Ocean",
+    "lat": -37.115,
+    "lon": -12.285,
+    "zoom": 12,
+    "style": "physical",
+    "intro": "A small community lives on the slopes of a remote volcanic island.",
+    "facts": [
+      "The village is called Edinburgh of the Seven Seas.",
+      "Ships bring people and supplies across a wide stretch of ocean. There is no airport."
+    ],
+    "sources": [
+      "https://www.tristandc.com/settlement.php",
+      "https://www.tristandc.com/visits.php",
+      "https://en.wikipedia.org/wiki/Tristan_da_Cunha"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "kerguelen",
+    "name": "Kerguelen Islands",
+    "category": "Remote places",
+    "region": "Southern Indian Ocean",
+    "lat": -49.25,
+    "lon": 69.15,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "Strong winds sweep across these chilly islands north of Antarctica.",
+    "facts": [
+      "Seabirds come ashore to nest on land after traveling over the ocean.",
+      "A hardy plant called Kerguelen cabbage grows here, even where trees cannot."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Kerguelen-Islands",
+      "https://www.britannica.com/plant/Kerguelen-cabbage",
+      "https://en.wikipedia.org/wiki/Kerguelen_Islands"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "south-georgia",
+    "name": "South Georgia",
+    "category": "Remote places",
+    "region": "South Atlantic Ocean",
+    "lat": -54.4,
+    "lon": -36.7,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "Icy mountains rise just behind beaches crowded with king penguins.",
+    "facts": [
+      "Penguins come ashore to raise their chicks and swim out to sea to find food.",
+      "Glaciers flow down from the mountains toward the coast."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/South-Georgia",
+      "https://en.wikipedia.org/wiki/South_Georgia"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "pitcairn",
+    "name": "Pitcairn Islands",
+    "category": "Remote places",
+    "region": "South Pacific Ocean",
+    "lat": -25.067,
+    "lon": -130.1,
+    "zoom": 11,
+    "style": "physical",
+    "intro": "Several faraway islands make up this small group in the Pacific.",
+    "facts": [
+      "Only Pitcairn Island has a permanent community, in a village called Adamstown.",
+      "Pitcairn is volcanic, while nearby Ducie is a ring of coral around a lagoon."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Pitcairn-Island",
+      "https://en.wikipedia.org/wiki/Pitcairn_Islands"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "nemo",
+    "name": "Point Nemo",
+    "category": "Remote places",
+    "region": "South Pacific Ocean",
+    "lat": -48.876667,
+    "lon": -123.393333,
+    "zoom": 3,
+    "style": "physical",
+    "intro": "Point Nemo is a spot people calculated on a map of the ocean. There is no island there.",
+    "facts": [
+      "The nearest land is about [[km:2688~10]] away.",
+      "Three small islands in different directions are about equally far from this point."
+    ],
+    "sources": [
+      "https://oceanservice.noaa.gov/facts/nemo.html",
+      "https://en.wikipedia.org/wiki/Pole_of_inaccessibility"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "dry-valleys",
+    "name": "McMurdo Dry Valleys",
+    "category": "Remote places",
+    "region": "Antarctica",
+    "lat": -77.467,
+    "lon": 162.517,
+    "zoom": 9,
+    "style": "physical",
+    "intro": "Bare rock and gravel cover much of these Antarctic valleys, even with ice all around them.",
+    "facts": [
+      "Very little snow falls, and dry winds help remove moisture.",
+      "In summer, melting glacier ice can feed short streams."
+    ],
+    "sources": [
+      "https://earthobservatory.nasa.gov/images/2140/mcmurdo-dry-valleys",
+      "https://en.wikipedia.org/wiki/McMurdo_Dry_Valleys"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "daintree",
+    "name": "Daintree Rainforest",
+    "category": "Forests",
+    "region": "Queensland, Australia",
+    "lat": -16.2,
+    "lon": 145.4,
+    "zoom": 11,
+    "style": "basic",
+    "intro": "A tropical forest grows between mountains and the sea in northern Australia.",
+    "facts": [
+      "Some plants belong to families that go back to ancient forests.",
+      "A large flightless bird called a cassowary eats fruit and spreads seeds."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/486/",
+      "https://parks.qld.gov.au/parks/daintree/about",
+      "https://en.wikipedia.org/wiki/Daintree_Rainforest"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "borneo",
+    "name": "Borneo Rainforest",
+    "category": "Forests",
+    "region": "Southeast Asia",
+    "lat": 4.917,
+    "lon": 117.667,
+    "zoom": 5,
+    "style": "basic",
+    "intro": "On Borneo, rainforest trees form a leafy roof called a canopy.",
+    "facts": [
+      "Some tall trees reach above this roof into bright sunshine.",
+      "Orangutans use their long arms to travel between branches and find fruit."
+    ],
+    "sources": [
+      "https://www.oneearth.org/ecoregions/borneo-lowland-rainforests/",
+      "https://en.wikipedia.org/wiki/Borneo_lowland_rain_forests",
+      "https://en.wikipedia.org/wiki/Danum_Valley_Conservation_Area"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "boreal",
+    "name": "Canadian Boreal Forest",
+    "category": "Forests",
+    "region": "Canada",
+    "lat": 59.383,
+    "lon": -112.983,
+    "zoom": 3,
+    "style": "basic",
+    "intro": "A broad belt of forest stretches across northern Canada.",
+    "facts": [
+      "Spruce trees keep their needles through long winters and can use sunlight as soon as spring warms up.",
+      "Wetlands and lakes make openings among the trees."
+    ],
+    "sources": [
+      "https://www.britannica.com/science/taiga",
+      "https://en.wikipedia.org/wiki/Boreal_forest_of_Canada",
+      "https://en.wikipedia.org/wiki/Wood_Buffalo_National_Park"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "taiga",
+    "name": "Siberian Taiga",
+    "category": "Forests",
+    "region": "Russia",
+    "lat": 62.35694,
+    "lon": 90.66417,
+    "zoom": 3,
+    "style": "basic",
+    "intro": "Taiga is another name for the northern forest. Siberia has huge stretches of it.",
+    "facts": [
+      "Larches grow even where the ground stays frozen deep down.",
+      "Unlike many trees with needles, larches drop theirs before winter."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Siberia",
+      "https://www.oneearth.org/ecoregions/east-siberian-taiga/",
+      "https://www.britannica.com/plant/larch",
+      "https://en.wikipedia.org/wiki/East_Siberian_taiga",
+      "https://en.wikipedia.org/wiki/Central_Siberia_Nature_Reserve"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "redwoods",
+    "name": "Redwood Forests",
+    "category": "Forests",
+    "region": "California, United States",
+    "lat": 41.3,
+    "lon": -124,
+    "zoom": 11,
+    "style": "basic",
+    "intro": "Coast redwoods grow taller than any other kind of tree.",
+    "facts": [
+      "They grow near the Pacific, where summer fog brings moisture.",
+      "Their tall, straight trunks carry leafy branches high above the forest floor."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/134/",
+      "https://www.britannica.com/place/Redwood-National-Park",
+      "https://www.nps.gov/redw/learn/nature/about-the-trees.htm",
+      "https://en.wikipedia.org/wiki/Redwood_National_and_State_Parks"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "sequoias",
+    "name": "Giant Sequoia Groves",
+    "category": "Forests",
+    "region": "California, United States",
+    "lat": 36.562445,
+    "lon": -118.751487,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "Giant sequoias stand in groups called groves in the Sierra Nevada mountains.",
+    "facts": [
+      "Coast redwoods can grow taller, but giant sequoias pack an enormous amount of wood into thick trunks.",
+      "Some have lived for thousands of years."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Sequoia-National-Park",
+      "https://www.nps.gov/seki/learn/nature/sherman.htm",
+      "https://www.nps.gov/seki/learn/nature/bigtrees.htm",
+      "https://en.wikipedia.org/wiki/Giant_Forest"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "black-forest",
+    "name": "Black Forest",
+    "category": "Forests",
+    "region": "Germany",
+    "lat": 48.25,
+    "lon": 8.05,
+    "zoom": 8,
+    "style": "basic",
+    "intro": "Wooded mountains rise above the Rhine Valley in this temperate forest.",
+    "facts": [
+      "Dense stands of fir and spruce can make the forest floor look dark.",
+      "Streams from these mountains help form the Danube River."
+    ],
+    "sources": [
+      "https://www.britannica.com/place/Black-Forest-mountain-region-Germany",
+      "https://en.wikipedia.org/wiki/Black_Forest"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "bamboo",
+    "name": "Arashiyama Bamboo Grove",
+    "category": "Forests",
+    "region": "Kyoto, Japan",
+    "lat": 35.01667,
+    "lon": 135.67167,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "A path through this grove passes between tall green stems.",
+    "facts": [
+      "Bamboo belongs to the grass family, even when it grows as tall as a tree.",
+      "Look for the rings where sections of each hollow stem meet."
+    ],
+    "sources": [
+      "https://www.britannica.com/plant/bamboo",
+      "https://en.wikipedia.org/wiki/Bamboo_Forest_(Kyoto,_Japan)"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "sundarbans",
+    "name": "Sundarbans",
+    "category": "Forests",
+    "region": "India and Bangladesh",
+    "lat": 21.75,
+    "lon": 88.75,
+    "zoom": 8,
+    "style": "basic",
+    "intro": "In this mangrove forest, the tide flows in and out between trees.",
+    "facts": [
+      "Some trees grow roots that stick up from the mud to take in air.",
+      "Bengal tigers live among the islands and swim across channels."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/452/",
+      "https://www.britannica.com/place/Sundarbans",
+      "https://en.wikipedia.org/wiki/Sundarbans"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "monteverde",
+    "name": "Monteverde Cloud Forest",
+    "category": "Forests",
+    "region": "Costa Rica",
+    "lat": 10.3025,
+    "lon": -84.79556,
+    "zoom": 12,
+    "style": "basic",
+    "intro": "Here in the mountains, clouds drift right through the trees.",
+    "facts": [
+      "Tiny drops of mist collect on leaves and drip into the forest.",
+      "Many orchids grow on branches, using trees as a place to reach the light."
+    ],
+    "sources": [
+      "https://cloudforestmonteverde.com/",
+      "https://en.wikipedia.org/wiki/Monteverde_Cloud_Forest_Reserve"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "valdivian",
+    "name": "Valdivian Rainforest",
+    "category": "Forests",
+    "region": "Chile and Argentina",
+    "lat": -41.3301083,
+    "lon": -73.6613778,
+    "zoom": 5,
+    "style": "basic",
+    "intro": "Rainforests can grow in cooler places too. This one has a temperate climate.",
+    "facts": [
+      "Moist air arrives from the Pacific and drops rain near the mountains.",
+      "Ferns and bamboo grow in the shade beneath tall trees."
+    ],
+    "sources": [
+      "https://www.oneearth.org/ecoregions/valdivian-temperate-forests/",
+      "https://en.wikipedia.org/wiki/Valdivian_temperate_forests"
+    ],
+    "postcard": true
+  },
+  {
+    "id": "bialowieza",
+    "name": "Białowieża Forest",
+    "category": "Forests",
+    "region": "Poland and Belarus",
+    "lat": 52.75,
+    "lon": 23.95,
+    "zoom": 10,
+    "style": "basic",
+    "intro": "European bison roam this woodland on both sides of a border.",
+    "facts": [
+      "In old-growth areas, young trees rise beside great old trunks.",
+      "Fallen trees stay on the ground, feeding fungi and sheltering insects as they decay."
+    ],
+    "sources": [
+      "https://whc.unesco.org/en/list/33/",
+      "https://en.wikipedia.org/wiki/Białowieża_Forest"
+    ],
+    "postcard": true
+  }
+]

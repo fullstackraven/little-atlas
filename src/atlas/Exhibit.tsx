@@ -1,3 +1,4 @@
+import { lessons } from './topics'
 import { modelId, passage } from '../narration/ids'
 import { Text } from './Measure'
 import { useEffect, useRef, useState } from 'react'
@@ -7,7 +8,6 @@ import type { Vector3 } from 'three'
 import {
   plates,
   readings,
-  lessons,
   volcanoOverview,
   eruptionText,
   models,

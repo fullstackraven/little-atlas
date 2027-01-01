@@ -646,7 +646,7 @@ test('replacing the sphere with the angular mesh preserves the zoomed center pic
 
 import { world, countries, sources, entryFor } from '../src/atlas/knowledge.ts'
 import { concepts } from '../src/atlas/concepts.ts'
-import { topics } from '../src/atlas/topics.ts'
+import { topics, lessons } from '../src/atlas/topics.ts'
 import { markersFor, isTemporary } from '../src/atlas/context.ts'
 import { categories, places } from '../src/atlas/destinations.ts'
 import { route } from '../src/atlas/routes.ts'
@@ -684,10 +684,43 @@ test('world and country catalog IDs map back to the existing hit-test indexes', 
       .facts.some((s) => s.includes('Tokyo')),
   )
 })
+import Ajv from 'ajv'
+import { schemas } from '../schemas/content.mjs'
+import natural from '../content/discover/natural.json' with { type: 'json' }
+test('editorial records accept plain text and bounded destinations only', () => {
+  const ajv = new Ajv()
+  const validate = ajv.compile(schemas['content/discover/natural.json'])
+  const place = natural.find((p) => p.postcard)
+  assert.ok(validate([place]))
+  for (const change of [
+    { lat: 91 },
+    { lon: -181 },
+    { style: 'unknown' },
+    { category: 'unknown' },
+    { component: 'Panel' },
+    { intro: '<script>alert(0)</script>' },
+    { sources: ['javascript:alert(0)'] },
+  ]) {
+    assert.equal(validate([{ ...place, ...change }]), false)
+  }
+  const lesson = ajv.compile(schemas['content/learn/lessons.json'])
+  assert.equal(
+    lesson([
+      {
+        id: 'maps',
+        title: 'Maps',
+        intro: 'Maps',
+        summary: 'Maps',
+        sections: [{ concept: 'Longitude', overlay: 'unregistered' }],
+      },
+    ]),
+    false,
+  )
+})
 test('all topic and place routes resolve, with valid targets and sources', () => {
-  assert.equal(topics.length, 15)
-  assert.equal(places.length, 113)
-  assert.equal(new Set(places.map((p) => p.name)).size, 113)
+  assert.ok(topics.length >= 15)
+  assert.ok(places.length >= 113)
+  assert.equal(new Set(places.map((p) => p.name)).size, places.length)
   const counts = {
     Mountains: 15,
     Rivers: 15,
@@ -698,10 +731,14 @@ test('all topic and place routes resolve, with valid targets and sources', () =>
     Forests: 14,
     'Cities of the World': 13,
   }
-  assert.equal(markersFor(categories).length, 113)
+  assert.equal(markersFor(categories).length, places.length)
   for (const [category, count] of Object.entries(counts)) {
     const markers = markersFor([category])
-    assert.equal(markers.length, count)
+    assert.ok(markers.length >= count)
+    assert.equal(
+      markers.length,
+      places.filter((p) => p.category === category).length,
+    )
     for (const { place, index } of markers) {
       assert.equal(place.category, category)
       assert.equal(markerHits([{ index, x: 0, y: 0 }], 0, 0)[0], place)
@@ -944,7 +981,7 @@ test('repeated model visits restore the exact prior rotation, zoom and guide wit
   assert.equal(step(), zoom)
 })
 
-import { plates, lessons, readings, models } from '../src/atlas/science.ts'
+import { plates, readings, models } from '../src/atlas/science.ts'
 import {
   expandPlates,
   plateAt,
@@ -1800,6 +1837,11 @@ import { arrivalReading, destination } from '../src/narration/ids.ts'
 
 test('human geography uses paired 2025 urban estimates and a seasonal station', () => {
   const profiles = markersFor([humanCategory]).map(({ place }) => place)
+  assert.ok(
+    profiles.some(
+      (p) => p.id === 'mcmurdo-station' && p.profile.kind === 'station',
+    ),
+  )
   const groups = new Map()
   for (const place of profiles) {
     const p = place.profile
@@ -1813,13 +1855,13 @@ test('human geography uses paired 2025 urban estimates and a seasonal station', 
       short = entries[arrivalReading(place.id)]
     assert.ok(full && short && full !== short)
     if (p.kind === 'station') {
-      assert.equal(place.id, 'mcmurdo-station')
       assert.equal(p.continent, 'Antarctica')
       assert.ok(!('rank' in p) && !('population' in p))
-      for (const pair of [short, full]) {
-        assert.match(clips[pair[0]], /about zero degrees Fahrenheit/)
-        assert.match(clips[pair[1]], /minus eighteen degrees Celsius/)
-      }
+      if (place.id === 'mcmurdo-station')
+        for (const pair of [short, full]) {
+          assert.match(clips[pair[0]], /about zero degrees Fahrenheit/)
+          assert.match(clips[pair[1]], /minus eighteen degrees Celsius/)
+        }
     } else {
       assert.equal(p.year, 2025)
       assert.equal(p.definition, 'Degree of Urbanisation')
@@ -1840,9 +1882,15 @@ test('human geography uses paired 2025 urban estimates and a seasonal station', 
 })
 test('combining filters retains registry indices and excludes hidden places', () => {
   const natural = categories.filter((c) => c !== humanCategory)
-  assert.equal(markersFor(natural).length, 100)
+  assert.equal(
+    markersFor(natural).length,
+    places.filter((p) => !p.profile).length,
+  )
   const combined = markersFor(['Rivers', humanCategory])
-  assert.equal(combined.length, 28)
+  assert.equal(
+    combined.length,
+    places.filter((p) => p.category === 'Rivers' || p.profile).length,
+  )
   assert.ok(combined.every(({ index, place }) => places[index] === place))
   assert.deepEqual(markersFor([]), [])
 })

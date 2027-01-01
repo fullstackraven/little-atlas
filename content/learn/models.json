@@ -1,0 +1,294 @@
+{
+  "field": [
+    {
+      "name": "Magnetic field",
+      "intro": "Moving liquid metal deep inside Earth helps create this invisible field.",
+      "facts": [
+        "The curved lines are a drawing in space. A compass needle follows the field nearby."
+      ]
+    },
+    {
+      "name": "Magnetic north pole",
+      "intro": "Near the northern magnetic pole, the field points down into Earth.",
+      "facts": [
+        "Our marker shows the north end of a simple tilted magnet model. The real magnetic pole wanders and differs from this point."
+      ]
+    },
+    {
+      "name": "Magnetic south pole",
+      "intro": "Near the southern magnetic pole, the field points up out of Earth.",
+      "facts": [
+        "This model places the two magnetic poles exactly opposite each other. The real magnetic poles are not exactly opposite."
+      ]
+    },
+    {
+      "name": "Solar wind",
+      "intro": "The Sun constantly sends out tiny charged particles. The golden trails show their paths. Some particles can slip inside the shield.",
+      "facts": [
+        "The field steers many particles away. It lets sunlight through."
+      ]
+    },
+    {
+      "name": "Magnetosphere",
+      "intro": "This huge region around Earth is shaped by our magnetic field and the solar wind.",
+      "facts": [
+        "The wind squashes the sunny side and stretches a tail far behind Earth. The tail reaches much farther than this model can show."
+      ]
+    },
+    {
+      "name": "Auroras",
+      "intro": "Energetic particles can follow the field into the upper atmosphere. Gases glow when particles bump into them.",
+      "facts": [
+        "The shimmering curtains show where these lights often appear. Oxygen can glow green or red."
+      ]
+    }
+  ],
+  "volcano": [
+    {
+      "name": "Magma chamber",
+      "intro": "Magma can gather here in the crust before it rises.",
+      "facts": [
+        "We show one pocket. Real storage regions can be a network of cracks filled with melted rock and solid crystals."
+      ]
+    },
+    {
+      "name": "Main vent",
+      "intro": "Magma and gas travel up a passage called a conduit. The opening at the top is a vent.",
+      "facts": [
+        "The passage may bend as it follows cracks in the rock."
+      ]
+    },
+    {
+      "name": "Side vent",
+      "intro": "Sometimes magma takes a different path and escapes through the side of the mountain.",
+      "facts": [
+        "A smaller cone can grow around this opening."
+      ]
+    },
+    {
+      "name": "Crater",
+      "intro": "Look for a bowl near the top of the mountain. This hollow is called a crater.",
+      "facts": [
+        "Eruptions can blast rock away and leave a crater around a vent."
+      ]
+    },
+    {
+      "name": "Lava flow",
+      "intro": "Melted rock underground is magma. When it reaches the surface, we call it lava.",
+      "facts": [
+        "Lava flows downhill. As it cools, it turns into solid rock."
+      ]
+    },
+    {
+      "name": "Ash cloud",
+      "intro": "Some eruptions send gases and tiny pieces of rock and volcanic glass into the sky.",
+      "facts": [
+        "Volcanic ash comes from shattered material. Wood ash comes from burning wood."
+      ]
+    },
+    {
+      "name": "Volcanic rock layers",
+      "intro": "Each stripe tells part of the mountain’s story. One eruption might leave lava that hardens. Another might leave ash.",
+      "facts": [
+        "Many eruptions can build a tall mountain, layer by layer."
+      ]
+    },
+    {
+      "name": "Earth’s crust",
+      "intro": "This rocky shell lies beneath our feet. Cracks in it can give magma a path to the surface.",
+      "facts": [
+        "Magma forms when some rock in the mantle or crust melts. It does not come from Earth’s core."
+      ]
+    }
+  ],
+  "solar": [
+    {
+      "name": "Sun",
+      "kind": "Star",
+      "km": 1400000,
+      "period": "",
+      "intro": "Our star gives us light and warmth.",
+      "facts": [
+        "Deep inside, hydrogen joins to make helium, releasing energy.",
+        "Its light takes about eight minutes to reach Earth."
+      ]
+    },
+    {
+      "name": "Mercury",
+      "kind": "Rocky planet",
+      "km": 4880,
+      "period": "88 Earth days",
+      "intro": "The smallest planet races closest to the Sun.",
+      "facts": [
+        "Space rocks left many round craters.",
+        "Nights can be freezing cold."
+      ]
+    },
+    {
+      "name": "Venus",
+      "kind": "Rocky planet",
+      "km": 12100,
+      "period": "225 Earth days",
+      "intro": "A thick blanket of gas traps heat on Venus.",
+      "facts": [
+        "It is hotter than Mercury.",
+        "One slow spin takes longer than a trip around the Sun."
+      ]
+    },
+    {
+      "name": "Earth",
+      "kind": "Rocky planet",
+      "km": 12742,
+      "period": "365¼ days",
+      "intro": "Our home has oceans of liquid water.",
+      "facts": [
+        "Water covers most of its surface.",
+        "Earth has one natural moon."
+      ]
+    },
+    {
+      "name": "Mars",
+      "kind": "Rocky planet",
+      "km": 6780,
+      "period": "687 Earth days",
+      "intro": "Rusty minerals give Mars its red color.",
+      "facts": [
+        "Ice caps sit near the poles.",
+        "Two small moons circle Mars."
+      ]
+    },
+    {
+      "name": "Jupiter",
+      "kind": "Gas giant",
+      "km": 140000,
+      "period": "12 Earth years",
+      "intro": "Jupiter is the largest planet.",
+      "facts": [
+        "Its Great Red Spot is a huge storm.",
+        "A day lasts only about ten hours."
+      ]
+    },
+    {
+      "name": "Saturn",
+      "kind": "Gas giant",
+      "km": 120500,
+      "period": "29½ Earth years",
+      "intro": "Bright rings circle Saturn.",
+      "facts": [
+        "The rings are mostly pieces of ice.",
+        "Its moon Titan has lakes of liquid methane and ethane."
+      ]
+    },
+    {
+      "name": "Uranus",
+      "kind": "Ice giant",
+      "km": 51100,
+      "period": "84 Earth years",
+      "intro": "Uranus spins almost on its side.",
+      "facts": [
+        "Methane in its air absorbs red light.",
+        "It has faint rings too."
+      ]
+    },
+    {
+      "name": "Neptune",
+      "kind": "Ice giant",
+      "km": 49500,
+      "period": "165 Earth years",
+      "intro": "Neptune is the most distant major planet.",
+      "facts": [
+        "Powerful winds blow through its clouds.",
+        "Its large moon Triton travels opposite to Neptune’s spin."
+      ]
+    },
+    {
+      "name": "Pluto",
+      "kind": "Dwarf planet",
+      "km": 2380,
+      "period": "248 Earth years",
+      "intro": "Pluto is a small world of ice and rock.",
+      "facts": [
+        "A bright area looks like a heart.",
+        "Its oval path sometimes brings it closer to the Sun than Neptune."
+      ]
+    },
+    {
+      "name": "Moon",
+      "kind": "Earth’s natural satellite",
+      "km": 3480,
+      "period": "27 days around Earth",
+      "intro": "Our nearest neighbor shines by reflecting sunlight.",
+      "facts": [
+        "The Moon spins once during each orbit around Earth.",
+        "Its dark patches are ancient plains of cooled lava."
+      ]
+    }
+  ],
+  "notes": {
+    "AF": "Much of Africa and part of the Atlantic ride together. The East African Rift marks a slow split from the Somalia Plate.",
+    "AN": "Antarctica and the ocean floor around it travel together. New seafloor grows along much of the edge.",
+    "SO": "Eastern Africa and part of the Indian Ocean are slowly separating from the rest of Africa.",
+    "IN": "India pushes into Eurasia. Rock folds and thickens, lifting the Himalayas.",
+    "AU": "Australia and nearby ocean floor move north. This model separates India and Australia.",
+    "EU": "Much of Europe and Asia rides on this plate. Its spreading edge with North America crosses Iceland.",
+    "NA": "North America and part of the Atlantic share a plate. Its edge crosses Iceland.",
+    "SA": "South America rides with part of the Atlantic floor. The Nazca Plate dives beneath its western edge.",
+    "NZ": "This Pacific seafloor dives under South America. That helps build the Andes and feed volcanoes.",
+    "PA": "The biggest plate lies mostly under the Pacific Ocean. Its edges include deep trenches and volcanic island chains.",
+    "CA": "Much of the Caribbean Sea sits here. The eastern edge curves along a chain of volcanic islands.",
+    "CO": "This plate dives under Central America. Volcanoes rise above the sinking plate.",
+    "AR": "The Arabian Peninsula moves away from Africa. The Red Sea grows wider between them.",
+    "PS": "This ocean plate lies east of the Philippines. Deep trenches mark parts of its edge.",
+    "JF": "Off the Pacific Northwest, new seafloor forms at a ridge and older seafloor sinks under North America.",
+    "SC": "This plate lies between southern South America and Antarctica. Long stretches of its edges slide past neighboring plates."
+  },
+  "regions": {
+    "SU": "Southeast Asia",
+    "TI": "Timor",
+    "KE": "the Kermadec Islands",
+    "TO": "Tonga",
+    "NI": "Tonga",
+    "WL": "New Guinea",
+    "MO": "western New Guinea",
+    "SB": "New Britain",
+    "SS": "the Solomon Sea",
+    "NB": "the Bismarck Sea",
+    "NH": "Vanuatu",
+    "OK": "the Sea of Okhotsk",
+    "AP": "the central Andes",
+    "ND": "the northern Andes",
+    "ON": "southern Japan",
+    "AM": "northeast Asia",
+    "CL": "the western Pacific",
+    "MA": "the Mariana Trench",
+    "FT": "Futuna",
+    "SL": "the Antarctic Peninsula",
+    "AS": "Greece",
+    "AT": "Türkiye",
+    "YA": "southern China",
+    "BU": "Myanmar",
+    "RI": "western Mexico",
+    "BH": "western New Guinea",
+    "MS": "Indonesia",
+    "BS": "the Banda Sea",
+    "MN": "Manus Island",
+    "CR": "Fiji",
+    "BR": "Fiji",
+    "EA": "Easter Island",
+    "JZ": "the southeast Pacific",
+    "GP": "the Galápagos Islands",
+    "SW": "the South Sandwich Islands",
+    "PM": "Panama"
+  },
+  "links": {
+    "NA": "iceland",
+    "EU": "iceland",
+    "NZ": "andes",
+    "SA": "andes",
+    "IN": "everest",
+    "MA": "trench"
+  },
+  "volcanoOverview": "Look inside a layered mountain called a stratovolcano. Tap a part to explore.",
+  "eruptionText": "Watch magma rise. Gas and ash escape. Lava runs downhill. This is one way a volcano can erupt.",
+  "compassOverview": "Hold your device flat. The little triangle marks the way you face. Turn slowly to find north. Spinning the globe won’t turn the compass."
+}

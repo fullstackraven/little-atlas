@@ -19,7 +19,7 @@ Previously, a Web Audio path played 14 continent, ocean and pole names generated
 | Compass overview | topics.ts | — | 1 |
 | Learn detail pages | topics.ts | — | 15 |
 | Earth facts, chapters and challenge | homePlanet.ts | — | 14 |
-| Interactive year | catalog.mjs | — | 1 |
+| Interactive year | content/learn/narration.json | — | 1 |
 | Discover detail and Arrival | destinations.ts, human.ts | — | 126 |
 | Little Atlas welcome | catalog.mjs | — | 1 |
 | Planetcraft welcome | catalog.mjs | — | 1 |
@@ -31,7 +31,7 @@ Our Planet Earth plays its opening, quick facts, twelve chapters and challenge i
 
 ## Building and updating
 
-Node 24 reads the existing TypeScript records directly. The browser manifest is a generated projection of `catalog.mjs`. IDs come from `src/narration/ids.ts`. A scalar value selects one content hash. A pair selects US customary first and metric second. Only the ID map ships in JavaScript. The complete build-time registry exposes the text by hash in `clips`, optional pronunciation hints in `hints`, and a shared voice configuration. The category is the ID prefix. File names are the first 20 hex characters of SHA-256 over the configuration, normalized spoken text and matching hints.
+Node 24 loads the [content records](../../docs/studio-readiness.md) through the same TypeScript adapters as the app. The browser manifest is a generated projection of `catalog.mjs`. IDs come from `src/narration/ids.ts`. A scalar value selects one content hash. A pair selects US customary first and metric second. Only the ID map ships in JavaScript. The complete build-time registry exposes the text by hash in `clips`, optional pronunciation hints in `hints`, and a shared voice configuration. The category is the ID prefix. File names are the first 20 hex characters of SHA-256 over the configuration, normalized spoken text and matching hints.
 
 1. Edit the source records. For new feature types, add a stable ID and register the reading in the catalog. For a new indexed model feature, extend the matching stable key list in the same order. Use `voice.identify(id)` from an intentional tap or `<Listen id={...} />` for explicit reading.
 2. Run `npm run narration:check` to list missing, truncated, obsolete or stale files. Run `npm test` for routing, variants, interruption and preference checks.
