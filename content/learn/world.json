@@ -1,0 +1,156 @@
+[
+  {
+    "id": "africa",
+    "lat": 6,
+    "lon": 20,
+    "zoom": 1.25,
+    "intro": "Africa is the second largest continent. It stretches across the Equator from the Mediterranean Sea to the meeting of two oceans.",
+    "facts": [
+      "The Sahara is the largest hot desert on Earth.",
+      "Near the Equator, rain feeds the thick forests of the Congo Basin."
+    ]
+  },
+  {
+    "id": "europe",
+    "lat": 51,
+    "lon": 18,
+    "zoom": 2,
+    "intro": "Europe is the second smallest continent. It shares a huge stretch of land with Asia.",
+    "facts": [
+      "The Alps rise above green valleys in the south.",
+      "In the north, glaciers carved deep valleys that the sea filled. We call these fjords."
+    ]
+  },
+  {
+    "id": "asia",
+    "lat": 45,
+    "lon": 89,
+    "zoom": 1.1,
+    "intro": "Asia is the largest continent. Its lands reach from the icy Arctic to tropical islands.",
+    "facts": [
+      "Mount Everest rises higher above sea level than any other mountain.",
+      "The Gobi Desert can be freezing cold in winter."
+    ]
+  },
+  {
+    "id": "north-america",
+    "lat": 45,
+    "lon": -103,
+    "zoom": 1.18,
+    "intro": "North America is the third largest continent. It stretches from Arctic islands to the narrow land of Central America.",
+    "facts": [
+      "The Rocky Mountains form a long chain in the west.",
+      "Five huge freshwater lakes sit near the border of Canada and the United States."
+    ]
+  },
+  {
+    "id": "south-america",
+    "lat": -14,
+    "lon": -57,
+    "zoom": 1.35,
+    "intro": "South America is the fourth largest continent. It lies between the Atlantic and Pacific oceans.",
+    "facts": [
+      "The Andes run along its western edge.",
+      "Warm rain helps the Amazon rainforest grow. Just across the Andes is the dry Atacama Desert."
+    ]
+  },
+  {
+    "id": "australia",
+    "lat": -25,
+    "lon": 134,
+    "zoom": 1.75,
+    "intro": "Australia is the smallest continent in our seven-continent atlas. Oceania is a wider region that includes Australia and many Pacific islands.",
+    "facts": [
+      "Dry deserts cover much of the middle.",
+      "A long chain of coral reefs grows off the northeast coast."
+    ]
+  },
+  {
+    "id": "antarctica",
+    "lat": -78,
+    "lon": 50,
+    "zoom": 1.55,
+    "intro": "Antarctica is the fifth largest continent. It is a land of ice surrounded by the Southern Ocean.",
+    "facts": [
+      "Very little snow falls in the middle. It is a cold desert.",
+      "A thick ice sheet hides mountains and valleys."
+    ]
+  },
+  {
+    "id": "atlantic-ocean",
+    "lat": 7,
+    "lon": -34,
+    "zoom": 1.22,
+    "intro": "The Atlantic is the second largest ocean. It lies between the Americas on one side and Europe and Africa on the other.",
+    "facts": [
+      "A long mountain chain runs under the water.",
+      "In Iceland, parts of this ridge rise above the waves."
+    ]
+  },
+  {
+    "id": "indian-ocean",
+    "lat": -18,
+    "lon": 71,
+    "zoom": 1.18,
+    "intro": "The Indian Ocean is the third largest. Africa, Asia and Australia wrap around it.",
+    "facts": [
+      "Seasonal winds called monsoons change direction and help move the water.",
+      "The Maldives are islands built on coral reefs."
+    ]
+  },
+  {
+    "id": "pacific-ocean",
+    "lat": 0,
+    "lon": -155,
+    "zoom": 1,
+    "intro": "The Pacific is the largest ocean. It stretches from Asia and Australia to the Americas.",
+    "facts": [
+      "The deepest known place in the ocean is in the Mariana Trench.",
+      "Many volcanoes line the edges of the Pacific."
+    ]
+  },
+  {
+    "id": "southern-ocean",
+    "lat": -60,
+    "lon": 5,
+    "zoom": 1.2,
+    "intro": "The Southern Ocean is the fourth largest. It circles Antarctica, south of Africa, Australia and South America.",
+    "facts": [
+      "A strong current flows all the way around Antarctica.",
+      "Tiny animals called krill feed penguins and whales."
+    ]
+  },
+  {
+    "id": "arctic-ocean",
+    "lat": 78,
+    "lon": 90,
+    "zoom": 1.65,
+    "intro": "The Arctic is the smallest ocean. North America, Europe and Asia nearly surround it.",
+    "facts": [
+      "Sea ice spreads in winter and shrinks in summer.",
+      "Polar bears use the ice as a place to hunt."
+    ]
+  },
+  {
+    "id": "north-pole",
+    "lat": 90,
+    "lon": 0,
+    "zoom": 2,
+    "intro": "The north end of Earth’s spin line, or axis, meets the surface at 90° north. The Arctic here is an ocean covered by moving ice.",
+    "facts": [
+      "Sunlight arrives at a low angle and spreads out, so the poles stay cold.",
+      "A compass follows Earth’s magnetic field. Magnetic north moves and is different from the geographic North Pole."
+    ]
+  },
+  {
+    "id": "south-pole",
+    "lat": -90,
+    "lon": 0,
+    "zoom": 2,
+    "intro": "The south end of Earth’s axis meets Antarctica at 90° south. Under the ice is land, unlike the ocean at the North Pole.",
+    "facts": [
+      "Low sunlight and a long dark winter keep this high, icy place cold.",
+      "The geographic pole marks where Earth spins. The magnetic pole moves as Earth’s magnetic field changes."
+    ]
+  }
+]

@@ -1,20 +1,21 @@
+import config from '../content/configuration.json' with { type: 'json' }
 import { toolIds, type Tool } from './globe/overlays.ts'
 import { styleFor, type StyleId } from './globe/styles.ts'
 import type { Units } from './units'
 export type Mode = 'always' | 'tap' | 'off'
 export const defaults = {
   hideCraftWelcome: false,
-  discoverRows: 1 as 1 | 2,
-  units: 'us' as Units,
+  discoverRows: config.discoverRows as 1 | 2,
+  units: config.units as Units,
   overlay: 'none' as Tool,
   showOverlays: true,
   mode: 'tap' as Mode,
   narration: true,
-  speed: 'normal' as 'slow' | 'normal' | 'fast',
+  speed: config.speed as 'slow' | 'normal' | 'fast',
   speak: true,
   compass: true,
   liveCompass: null as boolean | null,
-  style: 'basic' as StyleId,
+  style: config.style as StyleId,
   outlines: false,
   auto: false,
   reduced: null as boolean | null,
@@ -32,14 +33,15 @@ export function read(): Preferences {
     )
     if (['slow', 'normal', 'fast'].includes(data?.speed))
       prefs.speed = data.speed
-    if (data?.discoverRows === 2) prefs.discoverRows = 2
-    if (data?.units === 'metric') prefs.units = 'metric'
+    if (data?.discoverRows === 1 || data?.discoverRows === 2)
+      prefs.discoverRows = data.discoverRows
+    if (data?.units === 'metric' || data?.units === 'us')
+      prefs.units = data.units
     if (data?.showOverlays === false) prefs.showOverlays = false
     else if (toolIds.includes(data?.overlay)) prefs.overlay = data.overlay
-    prefs.style =
-      data?.style === undefined && data?.terrain === true
-        ? 'physical'
-        : styleFor(data?.style).id
+    if (data?.style !== undefined) prefs.style = styleFor(data.style).id
+    else if (typeof data?.terrain === 'boolean')
+      prefs.style = data.terrain ? 'physical' : 'basic'
     if (['always', 'tap', 'off'].includes(data?.mode)) prefs.mode = data.mode
     else if (typeof data?.labels === 'boolean')
       prefs.mode = data.labels ? 'always' : 'off'

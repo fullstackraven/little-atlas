@@ -1,8 +1,8 @@
+import scripts from '../../content/learn/narration.json' with { type: 'json' }
 import {
   introduction,
   chapters,
   challenge,
-  diameter,
 } from '../../src/atlas/homePlanet.ts'
 import { definition, sizeText } from '../../src/atlas/human.ts'
 import { hemispheres } from '../../src/atlas/context.ts'
@@ -213,28 +213,15 @@ for (const e of places) {
   ])
 }
 register('learn.planet', [
-  'Welcome to our amazing planet Earth!',
-  'Have you ever wondered how big our world really is? Or why we have seasons, and what might be hiding deep beneath your feet?',
+  ...scripts.welcome,
   ...introduction,
-  'Come along as we discover what makes our little planet so extraordinary.',
+  scripts.invitation,
 ])
-register('planet.facts', [
-  'Meet your home planet. Earth is the third planet from the Sun. Its average diameter is about ' +
-    diameter +
-    '. A day lasts about 24 hours. A year lasts about 365¼ days. We have one natural moon. Earth is about 4.54 billion years old.',
-])
+register('planet.facts', [scripts.facts])
 for (const c of chapters)
   register('planet.' + c.id, [c.title, ...c.text.split('\n'), c.aside])
 register('planet.challenge', ['Little Atlas challenge', challenge])
-register('motion.year', [
-  'Did you know that Earth is always moving?',
-  'Our planet spins around an imaginary line called its axis. Each day, our spin brings different parts of Earth into sunlight and then into night.',
-  'But look closely. Earth’s axis is tilted a little, by about 23.4 degrees.',
-  'As Earth travels around the Sun, its axis keeps pointing in almost the same direction. Sometimes the northern half of Earth leans toward the Sun, and sometimes the southern half does.',
-  'This changes how directly sunlight reaches each half of Earth and how long its days are. These changes help create our seasons.',
-  'Move the slider to take Earth on a journey around the Sun. Can you discover when summer begins in the Northern Hemisphere? What season is beginning in the Southern Hemisphere at the same time?',
-  'One complete journey around the Sun is one whole year!',
-])
+register('motion.year', scripts.year)
 for (const t of topics.filter((t) => t.id !== 'planet'))
   register(lesson(t.id), [
     t.title,
