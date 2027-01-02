@@ -95,7 +95,10 @@ if (step === 'stage') {
     'Split this edit before rendering',
   )
   writeFileSync(plan, JSON.stringify({ pending, remove }))
-  for (const key of remove) unlinkSync(audio + key + '.mp3')
+  for (const key of remove) {
+    const path = audio + key + '.mp3'
+    if (lstatSync(path, { throwIfNoEntry: false })) unlinkSync(path)
+  }
   output('count', pending.length)
 } else if (step === 'collect' || step === 'restore') {
   const { pending } = JSON.parse(readFileSync(plan))

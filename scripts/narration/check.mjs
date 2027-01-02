@@ -27,8 +27,16 @@ for (const key of Object.keys(clips)) {
 }
 // Give the offline renderer only clips which need to be created or repaired.
 if (process.argv.includes('--pending')) {
+  // A damaged stream can retain a plausible Info header and length.
+  const registry = 'scripts/narration/studio.json'
+  const known = existsSync(registry)
+    ? JSON.parse(readFileSync(registry)).files
+    : {}
   const pending = Object.fromEntries(
-    Object.entries(clips).filter(([key]) => !valid.has(key)),
+    Object.entries(clips).filter(
+      ([key]) =>
+        !valid.has(key) || (known[key] && known[key].blob !== files[key].blob),
+    ),
   )
   console.log(JSON.stringify({ config, clips: pending, hints }))
   process.exitCode = 0
