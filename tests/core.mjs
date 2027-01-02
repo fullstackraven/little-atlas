@@ -836,8 +836,7 @@ test('only a completed flight reports arrival, once even with reduced motion', (
 })
 
 test('each destination has local gallery media with captions and credit records', () => {
-  const sources = new Set()
-  const images = new Set()
+  const images = new Map()
   for (const place of places) {
     if (place.postcard) {
       assert.equal(place.postcard, 'postcards/' + place.id + '.svg')
@@ -849,8 +848,8 @@ test('each destination has local gallery media with captions and credit records'
         place.facts.every((f) => f.trim()) && new Set(place.facts).size >= 2,
       )
     }
-    assert.ok(place.gallery.length >= (place.postcard ? 1 : 2), place.id)
-    for (const [i, photo] of place.gallery.entries()) {
+    assert.ok(place.gallery.length >= 1, place.id)
+    for (const photo of place.gallery) {
       for (const key of [
         'title',
         'alt',
@@ -860,26 +859,29 @@ test('each destination has local gallery media with captions and credit records'
         'license',
       ])
         assert.ok(photo[key].trim(), photo.file)
-      if (place.id === 'nemo') {
+      if (photo.file === 'nemo.svg') {
+        assert.equal(place.id, 'nemo')
         assert.match(readFileSync('public/' + photo.file, 'utf8'), /Point Nemo/)
         assert.match(photo.caption, /Diagram/)
         assert.equal(new URL(photo.source).hostname, 'oceanservice.noaa.gov')
         continue
       }
-      if (place.postcard)
-        assert.ok(photo.file.startsWith('photography/field/' + place.id + '-'))
-      else assert.equal(photo.file, `photography/${place.id}-${i + 1}.webp`)
+      assert.match(photo.file, /^photography\/(field\/)?[a-z0-9-]+\.webp$/)
       const bytes = readFileSync('public/' + photo.file)
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
       const hash = createHash('sha256').update(bytes).digest('hex')
-      assert.ok(!images.has(hash), photo.file)
-      images.add(hash)
-      if (place.postcard)
-        assert.ok(photo.file.endsWith('-' + hash.slice(0, 10) + '.webp'))
-      assert.equal(new URL(photo.source).hostname, 'commons.wikimedia.org')
-      assert.equal(new URL(photo.licenseUrl).hostname, 'creativecommons.org')
-      assert.ok(!sources.has(photo.source))
-      sources.add(photo.source)
+      if (images.has(hash)) assert.equal(images.get(hash), photo.file)
+      images.set(hash, photo.file)
+      if (photo.file.startsWith('photography/field/'))
+        assert.ok(
+          photo.file.endsWith(
+            '-' +
+              (photo.file.includes('/studio-') ? hash : hash.slice(0, 10)) +
+              '.webp',
+          ),
+        )
+      assert.equal(new URL(photo.source).protocol, 'https:')
+      assert.equal(new URL(photo.licenseUrl).protocol, 'https:')
     }
   }
 })
@@ -1845,7 +1847,7 @@ test('human geography uses paired 2025 urban estimates and a seasonal station', 
   const groups = new Map()
   for (const place of profiles) {
     const p = place.profile
-    assert.equal(place.gallery.length, 3)
+    assert.ok(place.gallery.length >= 1)
     assert.ok(place.facts.length >= 4 && p.history && p.life)
     assert.ok(
       p.references.every((r) => r.claims && r.title && r.publisher && r.year),
@@ -2526,4 +2528,70 @@ test('Explore restores legacy diagrams and model choices, but never a disabled o
   assert.equal(read().overlay, 'none')
   save({ ...read(), overlay: 'missing' })
   assert.equal(read().overlay, 'none')
+})
+
+import { verify, permitted } from '../scripts/narration/guard.mjs'
+import { obsolete, contract, blob } from '../scripts/narration/management.mjs'
+import { verifyPhoto } from '../scripts/photography.mjs'
+test('administration catalog pins audio bytes and never retires shared variants', () => {
+  const data = JSON.parse(readFileSync('scripts/narration/studio.json'))
+  assert.deepEqual(data.config, {
+    model: 'kokoro-v1.0.int8',
+    voice: 'af_heart',
+    language: 'en-us',
+    speed: 0.96,
+    revision: 1,
+  })
+  assert.equal(
+    contract(data.files),
+    readFileSync('scripts/narration/studio.json', 'utf8'),
+  )
+  const [us, metric] = entries['solar.earth.read']
+  assert.deepEqual(obsolete({ old: [us, metric] }, { shared: metric }), [us])
+  assert.equal(
+    data.files[us].blob,
+    blob(readFileSync('public/narration/' + us + '.mp3')),
+  )
+  assert.notEqual(blob(Buffer.from('invalid')), data.files[us].blob)
+  assert.equal(data.owners['discover.everest'], 'discover:everest')
+})
+test('generation rejects stale heads, spoofed origins, executable and protected paths', () => {
+  const repo = { id: 1513323737, full_name: 'fullstackraven/little-atlas' }
+  const id = 'c'.repeat(64),
+    head = 'a'.repeat(40),
+    base = 'b'.repeat(40)
+  const pr = {
+    number: 4,
+    user: { type: 'Bot', login: 'atlas[bot]' },
+    state: 'open',
+    head: { ref: 'studio/content/' + id, repo, sha: head },
+    base: { ref: 'main', repo, sha: base },
+    body: '<!-- studio:' + id + ' --> Base: ' + base,
+  }
+  const check = (x) => verify(x, '4', head, base, 'atlas[bot]')
+  assert.equal(check(pr), pr.head.ref)
+  for (const patch of [
+    { user: { type: 'User', login: 'atlas[bot]' } },
+    { body: '' },
+    { head: { ...pr.head, sha: base } },
+    { head: { ...pr.head, ref: 'main' } },
+    { head: { ...pr.head, repo: { id: 1 } } },
+    { state: 'closed' },
+  ])
+    assert.throws(() => check({ ...pr, ...patch }))
+  for (const f of [
+    'package.json',
+    'content/configuration.json',
+    'content/learn/../../code.js',
+    '.github/workflows/pages.yml',
+    'public/narration/a.mp3',
+  ])
+    assert.equal(permitted(f), false)
+  assert.ok(permitted('content/discover/natural.json'))
+  assert.throws(() =>
+    verifyPhoto(
+      'photography/field/studio-' + id + '.webp',
+      Buffer.from('invalid'),
+    ),
+  )
 })

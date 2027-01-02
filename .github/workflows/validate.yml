@@ -1,9 +1,22 @@
 name: Validate Little Atlas
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Studio validation · {0} · {1} · {2}', inputs.pr, inputs.head, inputs.base) || github.event.pull_request.title }}
 on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        required: true
+        type: string
+      head:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
   pull_request:
     branches: [main]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   validate:
     name: Validate Little Atlas
@@ -16,6 +29,17 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Verify dispatched validation targets
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          BASE_SHA: ${{ inputs.base }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ && "$GITHUB_REF_NAME" =~ ^studio/content/[a-f0-9]{64}$ && "$HEAD_SHA" == "$GITHUB_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" | jq -e '.state=="open" and .base.ref=="main" and .base.sha==env.BASE_SHA and .head.repo.full_name==env.GITHUB_REPOSITORY and .head.sha==env.HEAD_SHA and .head.ref==env.GITHUB_REF_NAME'
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - run: npm ci
       - run: npm run lint
       - run: npm test

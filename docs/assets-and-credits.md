@@ -64,3 +64,5 @@ Two photographs from NASA’s Image and Video Library are distributed locally fo
 - `blue-marble.jpg` — [AS17-148-22727](https://images.nasa.gov/details/as17-148-22727), NASA / Apollo 17 crew, 1972.
 
 The landscape galleries reuse Discover photographs with their individual authors, source links and licenses in About → Photography & Illustrations and `src/atlas/photos.json`.
+
+Studio galleries retain the original title, credit (including adaptations), source, license and license link in photos.json. Verify rights before merging. The first entry leads the gallery and can also illustrate Earth. Studio uploads use immutable SHA-256 WebP names under photography/field, quality 82, at most 1100 × 1550 and 512 KiB. Install FFmpeg for local validation of these additions. Active and stored WebP budgets are 36 and 48 MiB respectively. Unreferenced gallery WebPs stay in Git for review but are omitted from the built offline inventory. Narration has a separate 96 MiB budget.

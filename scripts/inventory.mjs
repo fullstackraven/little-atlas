@@ -36,3 +36,29 @@ export async function inventory(files, directory = 'dist') {
   })
   return { manifest, warnings: [] }
 }
+
+import { readdirSync, unlinkSync } from 'node:fs'
+import photos from '../src/atlas/photos.json' with { type: 'json' }
+export const publishedPhotography = {
+  name: 'published-photography',
+  // Retain historical originals in Git, never ship uncredited gallery orphans.
+  writeBundle(options) {
+    if (!options.dir) return
+    const folder = options.dir + '/photography/'
+    const active = new Set(
+      Object.values(photos)
+        .flat()
+        .map((p) => p.file),
+    )
+    for (const name of readdirSync(folder, {
+      recursive: true,
+      encoding: 'utf8',
+    })) {
+      if (
+        name.endsWith('.webp') &&
+        !active.has('photography/' + name.replaceAll('\\', '/'))
+      )
+        unlinkSync(folder + name)
+    }
+  },
+}
