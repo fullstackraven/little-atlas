@@ -902,8 +902,8 @@
       "792cc6a1f0f170ddc3bb"
     ],
     "discover.everest": [
-      "eac68a91796d2556803c",
-      "c696e15feeebea57b519"
+      "f44ed91c9f23a37e607e",
+      "52ea951b4de03471a16a"
     ],
     "discover.rockies": "b79c0e3f6a3eb16fe91a",
     "discover.andes": "473a891980dcd0e24745",
@@ -2694,8 +2694,8 @@
     "3d0165e29bc35e486429": "Sandwich Plate. Look near the South Sandwich Islands for this small piece of Earth's moving shell. At our sample point, this plate moves roughly east compared with the South America Plate. Here the model gives a speed of about seven point six centimeters a year. The speed and direction can change across a plate.",
     "c341f3de1fe07aac0d04": "Panama Plate. Look near Panama for this small piece of Earth's moving shell. At our sample point, this plate moves roughly north compared with the Caribbean Plate. Here the model gives a speed of about zero point four three inches a year. The speed and direction can change across a plate.",
     "792cc6a1f0f170ddc3bb": "Panama Plate. Look near Panama for this small piece of Earth's moving shell. At our sample point, this plate moves roughly north compared with the Caribbean Plate. Here the model gives a speed of about one point one centimeters a year. The speed and direction can change across a plate.",
-    "eac68a91796d2556803c": "Mount Everest. Himalayas, Asia. The highest mountain above sea level rises where Nepal meets China. Its summit is about twenty-nine thousand thirty-two feet above the sea. The rocks near the top include limestone that formed in an ancient sea. Air is so thin near the summit that each breath gives you much less oxygen.",
-    "c696e15feeebea57b519": "Mount Everest. Himalayas, Asia. The highest mountain above sea level rises where Nepal meets China. Its summit is about eight thousand eight hundred forty-nine meters above the sea. The rocks near the top include limestone that formed in an ancient sea. Air is so thin near the summit that each breath gives you much less oxygen.",
+    "f44ed91c9f23a37e607e": "Mount Everest. Himalayas, Asia. The highest mountain above sea level rises where Nepal meets China. Its summit is about twenty-nine thousand thirty-two feet above the sea. Believe it or not, some of the rocks at the very top of Mount Everest once lay beneath an ancient sea! Millions of years ago, the Indian and Eurasian tectonic plates collided, slowly pushing these rocks high into the sky and forming the Himalayan mountains. Scientists have even discovered fossils of ancient sea creatures in Everest's limestone. Imagine finding evidence of ocean life on the highest mountain in the world! Air is so thin near the summit that each breath gives you much less oxygen.",
+    "52ea951b4de03471a16a": "Mount Everest. Himalayas, Asia. The highest mountain above sea level rises where Nepal meets China. Its summit is about eight thousand eight hundred forty-nine meters above the sea. Believe it or not, some of the rocks at the very top of Mount Everest once lay beneath an ancient sea! Millions of years ago, the Indian and Eurasian tectonic plates collided, slowly pushing these rocks high into the sky and forming the Himalayan mountains. Scientists have even discovered fossils of ancient sea creatures in Everest's limestone. Imagine finding evidence of ocean life on the highest mountain in the world! Air is so thin near the summit that each breath gives you much less oxygen.",
     "b79c0e3f6a3eb16fe91a": "Rocky Mountains. North America. Follow this chain of peaks from Canada into the western United States. Snow melts in spring and feeds rivers far away. Along the Continental Divide, rain falling on opposite slopes can travel toward different oceans.",
     "473a891980dcd0e24745": "Andes Mountains. South America. The Andes trace the western edge of South America like a long, wrinkled ribbon. The chain crosses seven countries. Between mountain ridges lies a wide high plain called the Altiplano.",
     "8f429f81093232025397": "Alps. Europe. The Alps curve across Europe. Deep valleys separate high snowy peaks. Glaciers carved many of the valleys. Water from the Alps feeds the Rhine and the Rhône. These rivers reach different seas.",
@@ -6063,13 +6063,13 @@
       "bytes": 120524,
       "blob": "c86a47d2f166d1fe9eecc817307ed109297e5854"
     },
-    "eac68a91796d2556803c": {
-      "bytes": 144212,
-      "blob": "9ae9c660079d980e53981d0c795d96e18d997124"
+    "f44ed91c9f23a37e607e": {
+      "bytes": 299108,
+      "blob": "786d11c2bda9c7daf0fb2c32c3db83efa24da21c"
     },
-    "c696e15feeebea57b519": {
-      "bytes": 146732,
-      "blob": "f9b150fdb1d285aa6f7d11721c441de3fb0bc723"
+    "52ea951b4de03471a16a": {
+      "bytes": 301460,
+      "blob": "3f66c890c5182498425fc2b571c41eddb5cd4b37"
     },
     "b79c0e3f6a3eb16fe91a": {
       "bytes": 119180,
