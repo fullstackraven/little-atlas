@@ -1,7 +1,7 @@
 <p align="center"><img src="public/mark.svg" width="80" alt=""></p>
 <h1 align="center">Little Atlas</h1>
 <p align="center"><em>A whole world to discover.</em></p>
-<p align="center"><a href="https://fullstackraven.github.io/little-atlas/">Open Little Atlas</a></p>
+<p align="center"><a href="https://littleatlas.io/">Open Little Atlas</a></p>
 
 Little Atlas is an interactive educational atlas designed to nurture curiosity about Earth, geography and the wonders of our universe.
 
@@ -65,7 +65,7 @@ npm run lint
 npm run build
 ```
 
-Deploy the generated `dist/` directory to a compatible HTTPS static host.
+GitHub Pages deploys the validated build from main. See [domain setup](docs/development.md#production-domain).
 
 ## Documentation & acknowledgments
 

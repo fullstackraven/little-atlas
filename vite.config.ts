@@ -20,7 +20,9 @@ export default defineConfig({
       manifest: {
         name: 'Little Atlas',
         short_name: 'Little Atlas',
+        // Let identity default to the resolved start URL on either Pages mount.
         start_url: './',
+        scope: './',
         display: 'standalone',
         theme_color: '#10253f',
         background_color: '#10253f',

@@ -20,9 +20,16 @@ npm run build
 
 The Node tests cover round trips, transformed ray picking, label visibility, gesture classification, framing, feature identification, label selections, speech decisions and preference migration. The [core suite](../tests/core.mjs) also checks Planetcraft. Follow the [narration guide](../scripts/narration/README.md) for catalog changes and audio generation. The build runs TypeScript and Vite.
 
-## Publishing
+## Production domain
 
-Publish **dist/** as a static site over HTTPS. In Cloudflare Pages use the command `npm run build` with output directory `dist`. GitHub Pages uses the [deployment workflow](../.github/workflows/pages.yml) on every push to main. Keep Settings → Pages → Source set to GitHub Actions. To redeploy, select Actions → Deploy Little Atlas to GitHub Pages → Run workflow and choose main. The Vite base, service worker scope and manifest start URL are relative, so a repository subdirectory works. No keys or runtime services are needed. The workflow installs dependencies, checks narration and builds before publishing from main.
+[GitHub Pages](../.github/workflows/pages.yml) publishes the validated **dist/** artifact on main, including merged Studio proposals. Keep Settings → Pages → Source set to GitHub Actions. Use the existing Pages workflow on main for recovery. No CNAME file is needed.
+
+1. In GitHub account Settings → Pages, add `littleatlas.io` for verification. Add the exact TXT challenge GitHub displays in Cloudflare DNS, verify it in GitHub and retain that TXT record.
+2. In the little-atlas repository open Settings → Pages → Custom domain. Enter `littleatlas.io` and save before pointing traffic at Pages.
+3. In Cloudflare → littleatlas.io → DNS → Records, replace conflicting web records for `@` and `www` only. Add four **DNS only** A records at `@`, one each for `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. Remove conflicting apex AAAA records or use [GitHub’s current IPv6 set](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Set one **DNS only** CNAME at `www` to `fullstackraven.github.io` without a path. Keep mail, verification and Studio records intact. Do not add a wildcard or separate redirect rule.
+4. Wait for the Pages DNS check and certificate, then enable **Enforce HTTPS**. Verify that both HTTP and HTTPS on www reach the HTTPS apex and that Studio still requires Access. Update Studio’s public links only after these checks.
+
+The canonical URL identifies the public site. Runtime assets, manifest start and scope, registration, lazy modules and offline keys resolve from the current directory. Identity defaults to the resolved start URL. The same artifact runs at the repository subdirectory and at the apex. Hash routes stay within that directory. Moving origins gives each browser a fresh installation with separate preferences, welcome state, Planetcraft worlds and caches. Install from the new origin and let offline preparation finish. Old installed copies can still serve cached content. Removing old site data may lose old worlds.
 
 ## Offline and device checks
 
