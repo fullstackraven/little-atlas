@@ -1,4 +1,4 @@
-import { inventory } from './scripts/inventory.mjs'
+import { publishedPhotography, inventory } from './scripts/inventory.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    publishedPhotography,
     VitePWA({
       registerType: 'autoUpdate',
       strategies: 'injectManifest',

@@ -1,3 +1,4 @@
+import {photography} from './photography.mjs'
 import Ajv from 'ajv'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
@@ -24,6 +25,7 @@ for (const [path, schema] of Object.entries(schemas)) {
 const learn = (name) => files['content/learn/' + name + '.json']
 const ids = (records) => records.map((r) => r.id)
 const photos = files['src/atlas/photos.json']
+photography(photos)
 const destinations = [
   ...files['content/discover/natural.json'],
   ...files['content/discover/profiles.json'].places,
